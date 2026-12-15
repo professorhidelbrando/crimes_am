@@ -2,6 +2,18 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.1.0] - 2026-12-15
+
+### Adicionado / Melhorado (Fase 1 — UX & Dashboard 2.0)
+- Layout migrado para `bslib::page_navbar()` (Bootstrap 5 nativo) com `nav_menu` agrupando *Operação* e *Projeto* e alternador de modo claro/escuro (`bslib::input_dark_mode()`).
+- **Monitor Dinâmico 2.0** (`R/mod_dashboard.R`):
+  - Sidebar recolhível (`bslib::sidebar()`) com filtros reativos instantâneos, busca por palavra-chave (`debounce(300)`), seleção múltipla de portais, filtros por categoria/gênero, botão *Limpar filtros* e toggle *Apenas crimes violentos* ativo por padrão.
+  - 4 `bslib::value_box()` modernos (Notícias, Crimes Letais, Gravidade Crítica e Portais/Top Tipos).
+  - Gráficos em **Plotly nativo** dentro de `bslib::card(full_screen = TRUE)`: Série Temporal com seletor de granularidade (*Diária/Semanal/Mensal*) e média móvel (7 períodos); Top 15 Tipos colorido pela gravidade semântica; distribuição por Categoria; Perfil das Vítimas (*Gênero × Faixa Etária*); e Cobertura *Portal × Categoria*.
+  - Tabela de Notícias com **títulos clicáveis** (com sanitização XSS e validação `^https?://`), badges coloridos de gravidade e download CSV compatível com Excel BR (`write_excel_csv`).
+- **Relatórios & Auditoria dinâmicos** (`R/mod_relatorios.R`): cards `bslib` expansíveis, gráfico de letalidade mensal em Plotly nativo e cálculo dinâmico sobre a base carregada (com fallback para CSVs estáticos).
+- Novo Design System em `www/style.css` com tokens CSS, paleta semântica de gravidade e suporte a modo escuro.
+
 ## [1.0.0] - 2026-12-15
 
 ### Segurança

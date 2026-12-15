@@ -26,6 +26,13 @@ test_that("modulos Shiny inicializam sem erros (smoke test)", {
   expect_silent(invisible(mod_controle_coleta_ui("coleta")))
   expect_silent(invisible(mod_equipes_e_parcerias_ui("equipes")))
 
+  # Helpers XSS-safe do Dashboard 2.0
+  link_ok <- titulo_link_html("Teste <script>alert(1)</script>", "https://exemplo.com/noticia")
+  expect_false(grepl("<script>", link_ok, fixed = TRUE))
+  expect_match(link_ok, "https://exemplo\\.com/noticia")
+  link_bad <- titulo_link_html("Titulo", "javascript:alert(1)")
+  expect_false(grepl("href=", link_bad, fixed = TRUE))
+
   # 2. Inicializacao dos servers
   df_enr <- shiny::reactiveVal(carregar_principal())
   df_est <- shiny::reactiveVal(carregar_estaticos())
@@ -33,17 +40,23 @@ test_that("modulos Shiny inicializam sem erros (smoke test)", {
   shiny::testServer(mod_dashboard_server, args = list(dados_enr = df_enr), {
     session$setInputs(
       filtro_data = c(as.Date("2025-01-01"), Sys.Date()),
-      filtro_portal = "Todos",
+      filtro_busca = "",
+      filtro_violento = TRUE,
       filtro_vida = FALSE,
+      filtro_portal = character(0),
+      filtro_categoria = "Todas",
       filtro_tipo = "Todos",
       filtro_gravidade = "Todas",
-      btn_aplicar = 1
+      filtro_genero = "Todos",
+      serie_gran = "day",
+      serie_mm = TRUE
     )
     session$flushReact()
     expect_true(is.character(output$kpi_total))
+    expect_true(is.character(output$kpi_criticos))
   })
 
-  shiny::testServer(mod_relatorios_server, args = list(dados_est = df_est), {
+  shiny::testServer(mod_relatorios_server, args = list(dados_est = df_est, dados_enr = df_enr), {
     session$flushReact()
     expect_true(TRUE)
   })
