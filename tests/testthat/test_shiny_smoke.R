@@ -31,6 +31,14 @@ test_that("modulos Shiny inicializam sem erros (smoke test)", {
   df_est <- shiny::reactiveVal(carregar_estaticos())
 
   shiny::testServer(mod_dashboard_server, args = list(dados_enr = df_enr), {
+    session$setInputs(
+      filtro_data = c(as.Date("2025-01-01"), Sys.Date()),
+      filtro_portal = "Todos",
+      filtro_vida = FALSE,
+      filtro_tipo = "Todos",
+      filtro_gravidade = "Todas",
+      btn_aplicar = 1
+    )
     session$flushReact()
     expect_true(is.character(output$kpi_total))
   })

@@ -1,6 +1,6 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 0.0.9 - Arquitetura modular  
+# Versao 1.0.0 - Arquitetura modular  
 ############################################################
 library(shiny)
 source("global.R")

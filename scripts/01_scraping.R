@@ -209,6 +209,34 @@ coletar_datas_json <- function(obj) {
   out
 }
 
+parse_iso_date_safe <- function(x) {
+  if (is.null(x) || length(x) == 0) return(NA_Date_)
+  x <- as.character(x)
+  x <- x[!is.na(x) & nzchar(trimws(x))]
+  if (length(x) == 0) return(NA_Date_)
+
+  # 1. Extracao direta de ISO-8601 (YYYY-MM-DD, inclusive seguido de 'T')
+  iso <- stringr::str_extract(x, "\\d{4}-\\d{2}-\\d{2}")
+  iso <- iso[!is.na(iso)]
+  if (length(iso) > 0) {
+    d <- suppressWarnings(as.Date(iso[1]))
+    if (!is.na(d)) return(d)
+  }
+
+  # 2. Fallback seguro com lubridate (sem token 'T' duplicado)
+  parsed <- tryCatch(
+    suppressWarnings(lubridate::parse_date_time(
+      x,
+      orders = c("Ymd HMS", "Ymd HM", "Ymd", "dmY HMS", "dmY HM", "dmY"),
+      tz = "UTC"
+    )),
+    error = function(e) as.POSIXct(NA)
+  )
+  parsed <- parsed[!is.na(parsed)]
+  if (length(parsed) == 0) return(NA_Date_)
+  as.Date(parsed[1])
+}
+
 extrair_data_jsonld <- function(doc) {
   if (!requireNamespace("jsonlite", quietly = TRUE)) return(NA_Date_)
   nodes <- rvest::html_elements(doc, "script[type='application/ld+json']")
@@ -221,16 +249,7 @@ extrair_data_jsonld <- function(doc) {
     if (is.null(json)) next
     datas <- c(datas, coletar_datas_json(json))
   }
-  datas <- datas[!is.na(datas) & nzchar(datas)]
-  if (length(datas) == 0) return(NA_Date_)
-  parsed <- suppressWarnings(lubridate::parse_date_time(
-    datas,
-    orders = c("Y-m-d H:M:S", "Y-m-d\\TH:M:S", "Y-m-d H:M", "Y-m-d\\TH:M", "Y-m-d"),
-    tz = "UTC"
-  ))
-  parsed <- parsed[!is.na(parsed)]
-  if (length(parsed) == 0) return(NA_Date_)
-  as.Date(parsed[1])
+  parse_iso_date_safe(datas)
 }
 
 extrair_data_publicacao <- function(doc) {
@@ -244,12 +263,8 @@ extrair_data_publicacao <- function(doc) {
   if (length(meta_nodes) > 0) {
     dt_attr <- rvest::html_attr(meta_nodes, "content")[1]
     if (!is.na(dt_attr) && dt_attr != "") {
-      d <- suppressWarnings(lubridate::parse_date_time(
-        dt_attr,
-        orders = c("Y-m-d H:M:S", "Y-m-d\\TH:M:S", "Y-m-d H:M", "Y-m-d\\TH:M", "Y-m-d"),
-        tz = "UTC"
-      ))
-      if (!is.na(d)) return(as.Date(d))
+      d <- parse_iso_date_safe(dt_attr)
+      if (!is.na(d)) return(d)
     }
   }
 
@@ -257,17 +272,13 @@ extrair_data_publicacao <- function(doc) {
   if (length(time_nodes) > 0) {
     dt_attr <- rvest::html_attr(time_nodes, "datetime")[1]
     if (!is.na(dt_attr) && dt_attr != "") {
-      d <- suppressWarnings(lubridate::parse_date_time(
-        dt_attr,
-        orders = c("Y-m-d H:M:S", "Y-m-d\\TH:M:S", "Y-m-d H:M", "Y-m-d\\TH:M", "Y-m-d"),
-        tz = "UTC"
-      ))
-      if (!is.na(d)) return(as.Date(d))
+      d <- parse_iso_date_safe(dt_attr)
+      if (!is.na(d)) return(d)
     }
     txt_time <- rvest::html_text(time_nodes[1], trim = TRUE)
     if (!is.na(txt_time) && txt_time != "") {
-      d <- suppressWarnings(lubridate::parse_date_time(txt_time, orders = c("d/m/Y", "Y-m-d")))
-      if (!is.na(d)) return(as.Date(d))
+      d <- parse_iso_date_safe(txt_time)
+      if (!is.na(d)) return(d)
     }
   }
 
@@ -428,7 +439,11 @@ coletar_acritica_novo <- function(data_inicio, data_fim, config = list()) {
   log_event("INFO", sprintf("--- Iniciando busca em '%s' ---", base_url))
 
   for (pagina_atual in seq_len(max_paginas)) {
-    url_listagem <- paste0(base_url, "?page=", pagina_atual)
+    url_listagem <- if (pagina_atual == 1) {
+      base_url
+    } else {
+      sprintf("%s/pagina/%d/", sub("/$", "", base_url), pagina_atual)
+    }
     log_event("DEBUG", sprintf(">> Processando pagina %d...", pagina_atual))
 
     resp <- fazer_get_seguro(url_listagem)
@@ -440,7 +455,7 @@ coletar_acritica_novo <- function(data_inicio, data_fim, config = list()) {
     pagina_html <- httr::content(resp, as = "text", encoding = "UTF-8")
     doc <- xml2::read_html(pagina_html)
 
-    links_nodes <- rvest::html_elements(doc, "h3 a")
+    links_nodes <- rvest::html_elements(doc, "h2 a, h3 a, article a, a[href*='/policia/']")
     if (length(links_nodes) == 0) {
       log_event("INFO", sprintf("Nenhum link encontrado na pagina %d. Fim da paginacao.", pagina_atual))
       break
@@ -450,8 +465,18 @@ coletar_acritica_novo <- function(data_inicio, data_fim, config = list()) {
       texto = rvest::html_text(links_nodes, trim = TRUE),
       href  = rvest::html_attr(links_nodes, "href")
     ) %>%
-      filter(!is.na(href), href != "") %>%
+      filter(
+        !is.na(href),
+        href != "",
+        grepl("/policia/[^/]+", href),
+        !grepl("/policia/pagina/", href)
+      ) %>%
       distinct(href, .keep_all = TRUE)
+
+    if (nrow(df_links) == 0) {
+      log_event("INFO", sprintf("Nenhum link de noticia valido encontrado na pagina %d. Fim da paginacao.", pagina_atual))
+      break
+    }
 
     log_event("INFO", sprintf("Encontrados %d links na listagem.", nrow(df_links)))
 
@@ -538,7 +563,11 @@ coletar_acritica_final <- function(data_inicio, data_fim, config = list()) {
   log_event("INFO", sprintf("--- Iniciando busca (final) em '%s' ---", base_url))
 
   for (pagina_atual in seq_len(max_paginas)) {
-    url_listagem <- paste0(base_url, "?page=", pagina_atual)
+    url_listagem <- if (pagina_atual == 1) {
+      base_url
+    } else {
+      sprintf("%s/pagina/%d/", sub("/$", "", base_url), pagina_atual)
+    }
     log_event("DEBUG", sprintf(">> Processando pagina %d...", pagina_atual))
 
     resp <- fazer_get_seguro(url_listagem)
@@ -550,7 +579,7 @@ coletar_acritica_final <- function(data_inicio, data_fim, config = list()) {
     pagina_html <- httr::content(resp, as = "text", encoding = "UTF-8")
     doc <- xml2::read_html(pagina_html)
 
-    links_nodes <- rvest::html_elements(doc, "h3 a")
+    links_nodes <- rvest::html_elements(doc, "h2 a, h3 a, article a, a[href*='/policia/']")
     if (length(links_nodes) == 0) {
       log_event("INFO", sprintf("Nenhum link encontrado na pagina %d. Fim da paginacao.", pagina_atual))
       break
@@ -560,8 +589,18 @@ coletar_acritica_final <- function(data_inicio, data_fim, config = list()) {
       texto = rvest::html_text(links_nodes, trim = TRUE),
       href  = rvest::html_attr(links_nodes, "href")
     ) %>%
-      filter(!is.na(href), href != "") %>%
+      filter(
+        !is.na(href),
+        href != "",
+        grepl("/policia/[^/]+", href),
+        !grepl("/policia/pagina/", href)
+      ) %>%
       distinct(href, .keep_all = TRUE)
+
+    if (nrow(df_links) == 0) {
+      log_event("INFO", sprintf("Nenhum link de noticia valido encontrado na pagina %d. Fim da paginacao.", pagina_atual))
+      break
+    }
 
     log_event("INFO", sprintf("Encontrados %d links na listagem.", nrow(df_links)))
 
@@ -1263,8 +1302,14 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
                               format(data_inicio, "%d/%m/%Y"),
                               format(data_fim, "%d/%m/%Y")))
 
-    df <- coletor(data_inicio, data_fim)
-    if (nrow(df) == 0) return(tibble())
+    df <- tryCatch(
+      coletor(data_inicio, data_fim),
+      error = function(e) {
+        log_event("ERROR", sprintf("[%s] Falha na coleta: %s", portal, conditionMessage(e)))
+        tibble()
+      }
+    )
+    if (!is.data.frame(df) || nrow(df) == 0) return(tibble())
 
     nome_arquivo <- sprintf("noticias_raw_%s_%s_%s.csv",
                             portal,

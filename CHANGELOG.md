@@ -2,7 +2,7 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
-## [Não lançado] - Manutenção técnica e arquitetura
+## [1.0.0] - 2026-12-15
 
 ### Segurança
 - Removidas credenciais hardcoded de `configurar_rsconnect.R` (leitura via `RSCONNECT_ACCOUNT`, `RSCONNECT_TOKEN` e `RSCONNECT_SECRET`).
@@ -10,6 +10,8 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 - Adicionada proteção para `.Renviron` e `.env*` em `.gitignore` e `.rscignore`.
 
 ### Corrigido
+- Corrigida extração de datas ISO-8601 (`parse_iso_date_safe()`) e isolamento de falhas por portal (`tryCatch`) em `scripts/01_scraping.R`, restaurando coleta com datas exatas no **Em Tempo** e atualizando seletor/paginação de **A Crítica** (4/4 portais operacionais).
+- Movidos `01_exportar_para_validacao.R` e `02_aplicar_validacao.R` de `R/` para `scripts/`, evitando auto-execução ao iniciar o Shiny.
 - Corrigido bug de scoping no `dplyr` (`filter(.data$portal == .env$portal)`) em `R/visualizacao_lacunas.R`, `R/exportacao_relatorios.R` e `R/gestao_arquivos_raw.R`.
 - Corrigida geração de anomalias em `scripts/04_analysis.R` (passou a filtrar `df` em vez de `viol`).
 - Corrigido classificador heurístico em `R/classification_utils.R` (remoção de código morto/mojibake, inclusão de `feminicidio`/`chacina` na regra principal, fronteiras de palavra `\b`, tratamento `"faça"` vs `"faca"`, normalização em `extrair_genero()` e correção de `"Violência Letal Contextual"`).
@@ -21,7 +23,7 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 - Modularização de `R/mod_controle_coleta.R` em `R/mod_coleta_execucao.R`, `R/mod_coleta_inventario.R` e `R/mod_coleta_metricas_relatorios.R`.
 - Persistência automática de validações manuais (`R/validacao_overrides.R`) reaplicadas em `scripts/03_cleaning.R`.
 - Camada de persistência SQLite opcional com fallback transparente para CSV (`R/storage_db.R`).
-- CI no GitHub Actions (`.github/workflows/ci.yml`), testes de regressão e smoke test dos módulos Shiny (`tests/testthat/`).
+- CI no GitHub Actions (`.github/workflows/ci.yml`), testes de regressão e smoke test completo dos módulos Shiny (`49/49` testes passando).
 - Organização da raiz: docs auxiliares movidos para `doc/` e scripts de deploy redundantes arquivados em `scripts/legacy/`.
 
 ## [0.0.9] - 2026-01-03
