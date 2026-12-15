@@ -322,7 +322,7 @@ cat("Cruzamentos adicionais salvos em outputs/04_*.csv\n")
 # 9. Anomalias da classificação
 ############################################################
 
-anomalias <- viol %>%
+anomalias <- df %>%
   filter(categoria == "Outros") %>%
   select(data_publicacao, portal, titulo, tipo_principal, categoria, gravidade)
 

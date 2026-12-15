@@ -45,7 +45,7 @@ preparar_calendario_lacunas <- function(
   dados_filtrados <- dados_processados
   if (!is.null(portal)) {
     dados_filtrados <- dados_filtrados %>%
-      filter(.data$portal == portal)
+      filter(.data$portal == .env$portal)
   }
   
   if (nrow(dados_filtrados) == 0) {

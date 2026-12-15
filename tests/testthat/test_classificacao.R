@@ -27,4 +27,17 @@ test_that("funções auxiliares enriquecem variáveis demográficas", {
   expect_equal(classificar_faixa_etaria(idade), "30-59 (adulto)")
 
   expect_equal(extrair_genero("Mulher é vítima de agressão"), "feminino")
+  expect_equal(extrair_genero("Mãe denuncia violência em Manaus"), "feminino")
+})
+
+test_that("classificador evita falsos positivos por falta de fronteira de palavra", {
+  res_faca <- classificar_crime_completo("Polícia orienta que população faça denúncia anônima")
+  expect_equal(res_faca$categoria, "Outros")
+
+  res_obj <- classificar_crime_completo("Polícia devolve objeto encontrado em delegacia")
+  expect_equal(res_obj$categoria, "Outros")
+
+  res_acerto <- classificar_crime_completo("Homem é morto em acerto de contas na zona leste")
+  expect_equal(res_acerto$categoria, "Violência Letal Contextual")
+  expect_equal(res_acerto$tipo_principal, "Acerto de Contas")
 })

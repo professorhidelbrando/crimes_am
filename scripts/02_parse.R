@@ -80,22 +80,39 @@ parse_raw_files <- function(dir_raw = DIR_RAW, dedup_dias = 7, dedup_por = c("po
 
   lista_dfs <- map(arquivos_raw, function(arq) {
     message(" - ", arq)
-    df <- readr::read_csv(arq, show_col_types = FALSE)
+    df <- tryCatch(
+      readr::read_csv(
+        arq,
+        col_types = readr::cols(.default = readr::col_character()),
+        show_col_types = FALSE
+      ),
+      error = function(e) {
+        warning("Falha ao ler arquivo raw '", basename(arq), "': ", e$message)
+        NULL
+      }
+    )
+    if (is.null(df) || nrow(df) == 0) return(NULL)
     df$arquivo_origem <- basename(arq)
     df
   })
+  lista_dfs <- purrr::compact(lista_dfs)
+  if (length(lista_dfs) == 0) {
+    stop("Nenhum registro valido encontrado nos arquivos de data/raw.")
+  }
 
-  df_raw <- bind_rows(lista_dfs) %>%
-    distinct(portal, data_publicacao, titulo, url, .keep_all = TRUE) %>%
-    mutate(
-      data_publicacao = as.Date(data_publicacao)
-    )
+  df_raw <- bind_rows(lista_dfs)
 
   cols_essenciais <- c("portal", "data_publicacao", "titulo", "url")
   faltando <- setdiff(cols_essenciais, names(df_raw))
   if (length(faltando) > 0) {
     stop("Colunas essenciais ausentes em df_raw: ", paste(faltando, collapse = ", "))
   }
+
+  df_raw <- df_raw %>%
+    mutate(
+      data_publicacao = as.Date(data_publicacao)
+    ) %>%
+    distinct(portal, data_publicacao, titulo, url, .keep_all = TRUE)
 
   message("Total de registros brutos apos juncao/deduplicacao: ", nrow(df_raw))
 

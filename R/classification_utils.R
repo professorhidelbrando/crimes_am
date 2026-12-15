@@ -27,9 +27,9 @@ normalizar_texto <- function(texto) {
 }
 
 extrair_genero <- function(titulo) {
-  txt <- tolower(titulo %||% "")
-  if (str_detect(txt, "mulher|menina|garota|moca|idosa|mae|filha|esposa")) return("feminino")
-  if (str_detect(txt, "homem|menino|rapaz|garoto|idoso|pai|filho")) return("masculino")
+  txt <- normalizar_texto(titulo)
+  if (str_detect(txt, "\\b(mulher|menina|garota|moca|idosa|mae|filha|esposa|namorada|companheira)\\b")) return("feminino")
+  if (str_detect(txt, "\\b(homem|menino|rapaz|garoto|idoso|pai|filho|marido|namorado|companheiro)\\b")) return("masculino")
   "indefinido"
 }
 
@@ -53,26 +53,8 @@ classificar_crime_completo <- function(titulo) {
   txt <- normalizar_texto(titulo)
 
   # ===== CRIMES LETAIS =====
-  if (FALSE && str_detect(txt, "latrocinio|roubo seguido morte|roubo com morte")) {
-    return(list(
-      categoria = "Roubo Violento",
-      tipo_principal = "Latroc¡nio",
-      tipo_detalhado = "Roubo seguido de morte",
-      gravidade = "extrema"
-    ))
-  }
-
-  if (FALSE && str_detect(txt, "tentativa de homicidio|tentou matar|tentou assassinar|tentativa de morte")) {
-    return(list(
-      categoria = "Crime Letal Violento",
-      tipo_principal = "Tentativa de Homic¡dio",
-      tipo_detalhado = "Homic¡dio tentado",
-      gravidade = "muito alta"
-    ))
-  }
-
-  if (str_detect(txt, "homicidio|assassin|executado|execucao|morto|morte|matou|matar") &&
-      !str_detect(txt, "tentativa de homicidio|tentou matar|tentou assassinar|tentativa de morte|latrocinio|roubo seguido morte|roubo com morte")) {
+  if (str_detect(txt, "homicidio|feminicidio|chacina|massacre|assassin|executado|execucao|morto|morte|matou|matar") &&
+      !str_detect(txt, "tentativa de homicidio|tentou matar|tentou assassinar|tentativa de morte|latrocinio|roubo seguido de morte|roubo seguido morte|roubo com morte")) {
     if (str_detect(txt, "feminicidio|mulher morta|esposa morta|namorada morta|companheira morta")) {
       return(list(
         categoria = "Crime Letal Violento",
@@ -86,6 +68,14 @@ classificar_crime_completo <- function(titulo) {
         categoria = "Crime Letal Violento",
         tipo_principal = "Chacina",
         tipo_detalhado = "Homicídio múltiplo",
+        gravidade = "extrema"
+      ))
+    }
+    if (str_detect(txt, "acerto de contas|rixa|pistoleiros")) {
+      return(list(
+        categoria = "Violência Letal Contextual",
+        tipo_principal = "Acerto de Contas",
+        tipo_detalhado = "Execução por disputa/vingança",
         gravidade = "extrema"
       ))
     }
@@ -107,15 +97,6 @@ classificar_crime_completo <- function(titulo) {
   }
 
   # ===== VIOLÊNCIA SEXUAL =====
-  if (FALSE && str_detect(txt, "tentativa de estupro|tentou estuprar")) {
-    return(list(
-      categoria = "Violˆncia Sexual",
-      tipo_principal = "Tentativa de Estupro",
-      tipo_detalhado = "Estupro tentado",
-      gravidade = "muito alta"
-    ))
-  }
-
   if (str_detect(txt, "estupro|estuprada|estuprando|violencia sexual") &&
       !str_detect(txt, "tentativa de estupro|tentou estuprar")) {
     if (str_detect(txt, "crianca|menor|adolescente|criada|filha")) {
@@ -153,16 +134,8 @@ classificar_crime_completo <- function(titulo) {
   }
 
   # ===== VIOLÊNCIA DOMÉSTICA =====
-  if (str_detect(txt, "esposa|marido|companheiro|companheira|namorado|namorada|ex-|ex ")) {
-    if (str_detect(txt, "agred|bateu|bater|socc|tapas")) {
-      if (str_detect(txt, "morto|morte|matou")) {
-        return(list(
-          categoria = "Violência Doméstica",
-          tipo_principal = "Feminicídio Doméstico",
-          tipo_detalhado = "Homicídio por parceiro íntimo",
-          gravidade = "extrema"
-        ))
-      }
+  if (str_detect(txt, "\\b(esposa|marido|companheiro|companheira|namorado|namorada|ex-marido|ex-esposa|ex-companheiro|ex-companheira|ex-namorado|ex-namorada)\\b")) {
+    if (str_detect(txt, "agred|bateu|bater|soco|socos|tapas")) {
       return(list(
         categoria = "Violência Doméstica",
         tipo_principal = "Agressão Doméstica",
@@ -173,7 +146,7 @@ classificar_crime_completo <- function(titulo) {
   }
 
   # ===== ROUBO VIOLENTO =====
-  if (str_detect(txt, "latrocinio|roubo seguido morte|roubo com morte")) {
+  if (str_detect(txt, "latrocinio|roubo seguido de morte|roubo seguido morte|roubo com morte")) {
     return(list(
       categoria = "Roubo Violento",
       tipo_principal = "Latrocínio",
@@ -191,7 +164,7 @@ classificar_crime_completo <- function(titulo) {
     ))
   }
 
-  if (str_detect(txt, "assalto|roubo|saidinha|arrastao")) {
+  if (str_detect(txt, "\\b(assalto|assaltos|roubo|roubos|saidinha|arrastao)\\b")) {
     return(list(
       categoria = "Roubo Violento",
       tipo_principal = "Roubo/Assalto",
@@ -201,7 +174,8 @@ classificar_crime_completo <- function(titulo) {
   }
 
   # ===== LESÃO CORPORAL GRAVE =====
-  if (str_detect(txt, "esfaqueado|esfaqueada|facada|facadas|faca")) {
+  if (str_detect(txt, "\\b(esfaqueado|esfaqueada|facada|facadas)\\b") ||
+      str_detect(tolower(titulo %||% ""), "\\bfaca\\b")) {
     return(list(
       categoria = "Lesão Corporal Grave",
       tipo_principal = "Esfaqueamento",
@@ -210,7 +184,7 @@ classificar_crime_completo <- function(titulo) {
     ))
   }
 
-  if (str_detect(txt, "espancado|espancada|espancamento|apedrejado|apedrejada")) {
+  if (str_detect(txt, "\\b(espancado|espancada|espancamento|apedrejado|apedrejada)\\b")) {
     return(list(
       categoria = "Lesão Corporal Grave",
       tipo_principal = "Espancamento",
@@ -219,7 +193,7 @@ classificar_crime_completo <- function(titulo) {
     ))
   }
 
-  if (str_detect(txt, "agredido com|atingido com|batido com|objeto")) {
+  if (str_detect(txt, "agredido com|atingido com|batido com|objeto contundente")) {
     return(list(
       categoria = "Lesão Corporal Grave",
       tipo_principal = "Agressão com Objeto",
@@ -229,7 +203,7 @@ classificar_crime_completo <- function(titulo) {
   }
 
   # ===== OUTRAS FORMAS DE VIOLÊNCIA =====
-  if (str_detect(txt, "sequestro|sequestrada|sequestrado|carcere privado")) {
+  if (str_detect(txt, "\\b(sequestro|sequestrada|sequestrado)\\b|carcere privado")) {
     return(list(
       categoria = "Privação de Liberdade",
       tipo_principal = "Sequestro/Cárcere Privado",
@@ -238,7 +212,7 @@ classificar_crime_completo <- function(titulo) {
     ))
   }
 
-  if (str_detect(txt, "trafico|faccao|cv|pcc|comando vermelho|primeiro comando")) {
+  if (str_detect(txt, "\\b(trafico|faccao|faccoes|cv|pcc)\\b|comando vermelho|primeiro comando")) {
     return(list(
       categoria = "Crime Organizado",
       tipo_principal = "Tráfico de Drogas/Facções",
@@ -247,9 +221,9 @@ classificar_crime_completo <- function(titulo) {
     ))
   }
 
-  if (str_detect(txt, "acerto de contas|rixa|execucao|pistoleiros")) {
+  if (str_detect(txt, "acerto de contas|\\brixa\\b|pistoleiros")) {
     return(list(
-      categoria = "Violência Lethal Contextual",
+      categoria = "Violência Letal Contextual",
       tipo_principal = "Acerto de Contas",
       tipo_detalhado = "Execução por disputa/vingança",
       gravidade = "extrema"

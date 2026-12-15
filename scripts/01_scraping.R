@@ -21,7 +21,7 @@ options(stringsAsFactors = FALSE)
 if (file.exists("R/paths.R")) source("R/paths.R")
 if (exists("crimes_am_set_paths")) crimes_am_set_paths()
 
-UA_NUPEC  <- "NUPEC-LAMAPP-MonitorCrimes/1.1 (+https://github.com/nupec-lamapp/crimes_am)"
+UA_NUPEC  <- "NUPEC-LAMAPP-MonitorCrimes/1.1 (+https://github.com/professorhidelbrando/crimes_am)"
 GET_CACHE <- new.env(parent = emptyenv())
 if (!exists("DIR_RAW", inherits = TRUE))  DIR_RAW  <- file.path("data", "raw")
 if (!exists("DIR_LOGS", inherits = TRUE)) DIR_LOGS <- "logs"

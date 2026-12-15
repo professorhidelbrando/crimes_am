@@ -11,6 +11,8 @@ suppressPackageStartupMessages({
 
 options(stringsAsFactors = FALSE)
 
+if (file.exists("R/validacao_overrides.R")) source("R/validacao_overrides.R")
+
 DIR_PROCESSED <- file.path("data", "processed")
 DIR_EXPORTS   <- file.path("data", "exports")
 
@@ -74,5 +76,9 @@ if (nrow(dv_aplicar) == 0) {
   message("Backup salvo em: ", backup_path)
 
   readr::write_csv(df2, arq_class)
+  if (exists("salvar_validacoes_manuais", mode = "function")) {
+    arq_ov <- salvar_validacoes_manuais(dv_aplicar, dir_processed = DIR_PROCESSED)
+    message("Validacoes manuais persistidas em: ", arq_ov)
+  }
   message("Atualizado crimes_classificados.csv com correções da validação (arquivo aplicado: ", basename(arq_val), ").")
 }

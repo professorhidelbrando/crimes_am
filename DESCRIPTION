@@ -35,9 +35,12 @@ Imports:
 Suggests:
     testthat (>= 3.0.0),
     rsconnect,
-    targets
-URL: https://github.com/nupec-lamapp/crimes_am
-BugReports: https://github.com/nupec-lamapp/crimes_am/issues
+    targets,
+    callr,
+    DBI,
+    RSQLite
+URL: https://github.com/professorhidelbrando/crimes_am
+BugReports: https://github.com/professorhidelbrando/crimes_am/issues
 Encoding: UTF-8
 LazyData: true
 

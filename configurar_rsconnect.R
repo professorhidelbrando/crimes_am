@@ -8,11 +8,23 @@ library(rsconnect)
 cat("=== CONFIGURAÇÃO DO RSCONNECT ===\n\n")
 cat("Configurando conta shinyapps.io...\n\n")
 
-# Configurar conta
+# Configurar conta via variaveis de ambiente (nunca versionar credenciais)
+account_name   <- Sys.getenv("RSCONNECT_ACCOUNT", unset = "nupec")
+account_token  <- Sys.getenv("RSCONNECT_TOKEN", unset = "")
+account_secret <- Sys.getenv("RSCONNECT_SECRET", unset = "")
+
+if (!nzchar(account_token) || !nzchar(account_secret)) {
+  stop(
+    "Defina as variaveis de ambiente RSCONNECT_TOKEN e RSCONNECT_SECRET antes de executar este script.\n",
+    "Exemplo no R:\n",
+    "  Sys.setenv(RSCONNECT_TOKEN = '...', RSCONNECT_SECRET = '...')"
+  )
+}
+
 rsconnect::setAccountInfo(
-  name = 'nupec',
-  token = '4ABCB213E3D7D8D1477BC0D752EF4E02',
-  secret = 'XEeRJaE+/2EhskTGm75QS6bKcJ0sZldLbQjZppTk'
+  name = account_name,
+  token = account_token,
+  secret = account_secret
 )
 
 cat("✓ Conta 'nupec' configurada com sucesso!\n\n")

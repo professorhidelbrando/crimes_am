@@ -5,12 +5,19 @@
 
 library(rsconnect)
 
-# Configurações
-APP_DIR <- getwd()
-APP_NAME <- "crimes_am"
-ACCOUNT <- "nupec"
-SERVER <- "shinyapps.io"
+# Configurações (parametrizáveis via variáveis de ambiente)
+APP_DIR   <- getwd()
+APP_NAME  <- Sys.getenv("RSCONNECT_APP_NAME", unset = "crimes_am")
+ACCOUNT   <- Sys.getenv("RSCONNECT_ACCOUNT", unset = "nupec")
+SERVER    <- Sys.getenv("RSCONNECT_SERVER", unset = "shinyapps.io")
 APP_TITLE <- "Monitor de Crimes Violentos - Amazonas"
+
+if (!file.exists("app.R")) {
+  stop("ERRO: app.R não encontrado no diretório atual!")
+}
+if (!file.exists(".rscignore")) {
+  warning("AVISO: arquivo .rscignore não encontrado; o pacote de deploy pode incluir arquivos desnecessários.")
+}
 
 cat("=== DEPLOY - Monitor de Crimes Violentos ===\n\n")
 cat(sprintf("Diretório: %s\n", APP_DIR))

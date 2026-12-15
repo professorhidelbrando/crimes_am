@@ -1,5 +1,5 @@
 ---
-title: "Boletim de Crimes Violentos na Mídia – "
+title: "Boletim de Crimes Violentos na Mídia – Amazonas"
 author: "NUPEC / LAMAPP – Coord. Hidelbrando Ferreira Rodrigues"
 date: "`r format(Sys.Date(), '%d/%m/%Y')`"
 output:

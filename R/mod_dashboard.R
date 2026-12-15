@@ -16,14 +16,14 @@ mod_dashboard_ui <- function(id) {
           dateRangeInput(
             ns("filtro_data"),
             "Periodo:",
-            start = as.Date("2025-01-01"),
-            end   = as.Date("2025-12-31"),
+            start = as.Date(format(Sys.Date(), "%Y-01-01")),
+            end   = Sys.Date(),
             format = "dd/mm/yyyy",
             language = "pt-BR"
           ),
           div(
             class = "d-flex gap-1 mb-2",
-            actionButton(ns("btn_range_ano"), "Ano 2025", class = "btn btn-outline-secondary btn-sm"),
+            actionButton(ns("btn_range_ano"), "Todo o período", class = "btn btn-outline-secondary btn-sm"),
             actionButton(ns("btn_range_30d"), "Últimos 30 dias", class = "btn btn-outline-secondary btn-sm")
           ),
           selectInput(ns("filtro_portal"), "Portal:", choices = "Todos"),
@@ -103,8 +103,9 @@ mod_dashboard_server <- function(id, dados_enr) {
       df <- dados_enr()
       if (is.null(df) || nrow(df) == 0) return()
 
-      start_default <- as.Date("2025-01-01")
-      end_default   <- as.Date("2025-12-31")
+      datas_validas <- df$data_pub[!is.na(df$data_pub)]
+      start_default <- if (length(datas_validas) > 0) min(datas_validas) else as.Date(format(Sys.Date(), "%Y-01-01"))
+      end_default   <- if (length(datas_validas) > 0) max(datas_validas) else Sys.Date()
 
       updateDateRangeInput(
         session,
@@ -201,11 +202,15 @@ mod_dashboard_server <- function(id, dados_enr) {
   })
 
   observeEvent(input$btn_range_ano, {
+    df <- dados_enr()
+    datas_validas <- if (!is.null(df) && "data_pub" %in% names(df)) df$data_pub[!is.na(df$data_pub)] else as.Date(character())
+    start_dt <- if (length(datas_validas) > 0) min(datas_validas) else as.Date(format(Sys.Date(), "%Y-01-01"))
+    end_dt   <- if (length(datas_validas) > 0) max(datas_validas) else Sys.Date()
     updateDateRangeInput(
       session,
       "filtro_data",
-      start = as.Date("2025-01-01"),
-      end = as.Date("2025-12-31")
+      start = start_dt,
+      end = end_dt
     )
   })
 

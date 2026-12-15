@@ -19,6 +19,8 @@ suppressPackageStartupMessages({
 
 options(stringsAsFactors = FALSE)
 
+if (file.exists("R/validacao_overrides.R")) source("R/validacao_overrides.R")
+
 DIR_PROCESSED <- "data/processed"
 DIR_EXPORTS   <- "data/exports"
 
@@ -162,8 +164,7 @@ server <- function(input, output, session) {
                            gravidade_corrigida, gravidade),
         fonte_classificacao = ifelse(flag_validado & !is.na(fonte_classificacao),
                                      fonte_classificacao, "automatico")
-      ) %>%
-      select(-flag_validado)
+      )
 
     # Backup e escrita
     arq_class <- file.path(DIR_PROCESSED, "crimes_classificados.csv")
@@ -172,7 +173,12 @@ server <- function(input, output, session) {
     file.copy(arq_class, backup, overwrite = TRUE)
     readr::write_csv(df_final, arq_class)
 
-    output$msg <- renderText(paste("Correções aplicadas. Backup salvo em:", backup))
+    if (exists("salvar_validacoes_manuais", mode = "function")) {
+      df_validados <- df[flag_validado, , drop = FALSE]
+      salvar_validacoes_manuais(df_validados, dir_processed = DIR_PROCESSED)
+    }
+
+    output$msg <- renderText(paste("Correções aplicadas e persistidas. Backup salvo em:", backup))
   })
 }
 

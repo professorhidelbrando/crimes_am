@@ -28,10 +28,25 @@ Monitoramento automatizado de noticias sobre crimes violentos no Amazonas, com c
 - `scripts/04_analysis.R`: indicadores e saídas em `outputs/`.
 - `run_pipeline.R`: orquestrador CLI (`Rscript run_pipeline.R 2025-11-20 2025-11-21`).
 
-### App
+### App e Módulos (`R/`)
 
 - `app.R`: app Shiny principal.
-- `R/mod_*`: módulos do app.
+- `R/mod_dashboard.R`, `R/mod_relatorios.R`, `R/mod_equipes_e_parcerias.R`: módulos principais do painel.
+- `R/mod_controle_coleta.R`: orquestrador do painel de coleta, modularizado em:
+  - `R/mod_coleta_execucao.R` (execução assíncrona via `callr::r_bg()` com cancelamento real e proteção opcional via `CRIMES_AM_PIPELINE_KEYS`),
+  - `R/mod_coleta_inventario.R` (inventário e gestão de arquivos `raw`),
+  - `R/mod_coleta_metricas_relatorios.R` (KPIs, alertas e exportação).
+- `R/validacao_overrides.R`: persistência e reaplicação automática de validações manuais (`data/processed/validacoes_manuais_aplicadas.csv`).
+- `R/storage_db.R`: camada de persistência SQLite (`crimes_am.sqlite`, ativada quando `DBI` + `RSQLite` estão instalados) com fallback transparente para CSV.
+
+### Testes e CI
+
+```sh
+Rscript --vanilla tests/testthat.R
+```
+
+- Workflow de CI em `.github/workflows/ci.yml` (validação sintática + `testthat`).
+- Documentação auxiliar em `doc/` e scripts legados arquivados em `scripts/legacy/`.
 
 ## Requisitos
 

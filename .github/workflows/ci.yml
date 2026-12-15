@@ -1,0 +1,50 @@
+name: CI - crimes_am
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  r-check-and-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "release"
+          use-public-rspm: true
+
+      - name: Install R dependencies
+        shell: Rscript {0}
+        run: |
+          pkgs <- c(
+            "testthat", "dplyr", "readr", "tibble", "purrr",
+            "stringr", "stringi", "lubridate", "xml2", "rvest", "httr"
+          )
+          missing <- setdiff(pkgs, rownames(installed.packages()))
+          if (length(missing) > 0) install.packages(missing)
+
+      - name: Check R syntax
+        shell: Rscript --vanilla {0}
+        run: |
+          files <- c(
+            list.files(".", pattern = "\\.R$", full.names = TRUE),
+            list.files("R", pattern = "\\.R$", full.names = TRUE),
+            list.files("scripts", pattern = "\\.R$", full.names = TRUE)
+          )
+          files <- unique(files[file.exists(files)])
+          for (f in files) {
+            parse(file = f)
+          }
+          cat("Sintaxe OK em", length(files), "arquivos R.\n")
+
+      - name: Run testthat suite
+        shell: Rscript --vanilla {0}
+        run: |
+          source("tests/testthat.R")

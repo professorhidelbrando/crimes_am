@@ -243,7 +243,7 @@ verificar_dados_consolidados <- function(arquivo, dados_processados, dir_raw = f
   
   dados_no_intervalo <- dados_processados %>%
     filter(
-      .data$portal == portal,
+      .data$portal == .env$portal,
       .data[[col_data]] >= data_inicio,
       .data[[col_data]] <= data_fim
     )

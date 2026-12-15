@@ -2,11 +2,10 @@
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
 # Versao 0.0.9 - Arquitetura modular  
 ############################################################
-
+library(shiny)
 source("global.R")
 source("R/mod_dashboard.R")
 source("R/mod_relatorios.R") 
-source("R/mod_controle_pipeline.R")
 source("R/mod_controle_coleta.R")
 source("R/mod_equipes_e_parcerias.R")
 
@@ -181,8 +180,13 @@ server <- function(input, output, session) {
   }, ignoreInit = TRUE)
 
   output$ultima_atualizacao <- renderText({
-    paste0("Ultima atualizacao: ",
-           format(Sys.time(), "%d/%m/%Y %H:%M"))
+    dados_enr()
+    arq <- localizar_arquivo(DIR_PROCESSED, "crimes_classificados.csv")
+    if (!is.null(arq) && file.exists(arq)) {
+      mtime <- file.info(arq)$mtime
+      return(paste0("Ultima atualizacao dos dados: ", format(mtime, "%d/%m/%Y %H:%M")))
+    }
+    "Base de dados ainda nao carregada"
   })
 
   output$apresentacao_md <- renderUI({
@@ -272,7 +276,6 @@ server <- function(input, output, session) {
 
   mod_dashboard_server("dashboard", dados_enr)
   mod_relatorios_server("relatorios", dados_est)
-  mod_controle_pipeline_server("pipeline", dados_enr, dados_est)
   mod_controle_coleta_server("coleta", dados_enr, dados_est)
   mod_equipes_e_parcerias_server("equipes")
 }

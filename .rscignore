@@ -20,6 +20,7 @@ testthat.R
 # Renv (bibliotecas locais)
 renv/library/
 renv/staging/
+renv.lock
 
 # Arquivos de desenvolvimento
 .Rproj.user
@@ -58,3 +59,11 @@ relat.R
 
 05_boletim_crimes.html
 revisaoES.html
+
+# Arquivos auxiliares e CI adicionados na manutencao
+deploy_final.R
+validador_classificacao.R
+.github/
+.cursor/
+.Renviron
+.env

@@ -27,6 +27,8 @@ options(stringsAsFactors = FALSE)
 
 if (file.exists("R/paths.R")) source("R/paths.R")
 if (exists("crimes_am_set_paths")) crimes_am_set_paths()
+if (file.exists("R/classification_utils.R")) source("R/classification_utils.R")
+if (file.exists("R/storage_db.R")) source("R/storage_db.R")
 
 DIR_PIPELINE  <- "scripts"
 DIR_PROCESSED <- if (exists("DIR_PROCESSED")) DIR_PROCESSED else file.path("data", "processed")
@@ -59,21 +61,27 @@ localizar_arquivo <- function(pasta, nome) {
   NULL
 }
 
-# Heuristicas de genero/faixa etaria especificas da camada visual
+# Reutiliza heuristicas centrais de R/classification_utils.R quando disponiveis
 extrair_genero_app <- function(texto) {
+  if (exists("extrair_genero", mode = "function")) {
+    return(extrair_genero(texto))
+  }
   if (is.na(texto)) return("indefinido")
   texto <- tolower(texto)
-  if (str_detect(texto, "\\b(mulher|esposa|namorada|jovem|menina|senhora|mae|filha|adolescente)\\b")) return("feminino")
-  if (str_detect(texto, "\\b(homem|marido|namorado|rapaz|menino|senhor|pai|filho|suspeito)\\b")) return("masculino")
+  if (str_detect(texto, "\\b(mulher|esposa|namorada|menina|senhora|mae|filha)\\b")) return("feminino")
+  if (str_detect(texto, "\\b(homem|marido|namorado|rapaz|menino|senhor|pai|filho)\\b")) return("masculino")
   "indefinido"
 }
 
 classificar_faixa_app <- function(texto) {
-  if (is.na(texto)) return("idade nao informada")
+  if (exists("extrair_idade", mode = "function") && exists("classificar_faixa_etaria", mode = "function")) {
+    return(classificar_faixa_etaria(extrair_idade(texto)))
+  }
+  if (is.na(texto)) return("idade não informada")
   match <- str_extract(texto, "\\b\\d{1,2}(?=\\s?anos)\\b")
-  if (is.na(match)) return("idade nao informada")
+  if (is.na(match)) return("idade não informada")
   idade <- as.integer(match)
-  if (idade <= 11) return("0-11 (crianca)")
+  if (idade <= 11) return("0-11 (criança)")
   if (idade <= 17) return("12-17 (adolescente)")
   if (idade <= 29) return("18-29 (jovem)")
   if (idade <= 59) return("30-59 (adulto)")
@@ -85,8 +93,13 @@ carregar_principal <- function() {
   if (is.null(arquivo)) return(NULL)
 
   tryCatch({
-    df <- read_csv(arquivo, show_col_types = FALSE) %>%
-      mutate(data_publicacao = as.Date(data_publicacao))
+    df <- if (exists("carregar_base_classificada", mode = "function")) {
+      carregar_base_classificada(dirname(arquivo))
+    } else {
+      read_csv(arquivo, show_col_types = FALSE) %>%
+        mutate(data_publicacao = as.Date(data_publicacao))
+    }
+    if (is.null(df)) return(NULL)
 
     if (!"tipo_principal" %in% names(df)) df$tipo_principal <- "Outros"
     if (!"gravidade" %in% names(df)) df$gravidade <- "indefinida"
@@ -125,106 +138,16 @@ carregar_apresentacao <- function() {
   }
 
   tryCatch({
-    linhas <- readLines(arquivo, encoding = "UTF-8", warn = FALSE)
-    html_parts <- character()
-    in_list <- FALSE
-
-    for (linha in linhas) {
-      if (grepl("^---$", linha)) {
-        if (in_list) {
-          html_parts <- c(html_parts, "</ul>")
-          in_list <- FALSE
-        }
-        html_parts <- c(html_parts, "<hr style='margin:20px 0;' />")
-        next
-      }
-
-      if (grepl("^### ", linha)) {
-        if (in_list) {
-          html_parts <- c(html_parts, "</ul>")
-          in_list <- FALSE
-        }
-        titulo <- gsub("^### ", "", linha)
-        html_parts <- c(html_parts, sprintf(
-          "<h3 style='margin-top:20px; color:#2c3e50;'>%s</h3>", titulo))
-        next
-      }
-      if (grepl("^## ", linha)) {
-        if (in_list) {
-          html_parts <- c(html_parts, "</ul>")
-          in_list <- FALSE
-        }
-        titulo <- gsub("^## ", "", linha)
-        html_parts <- c(html_parts, sprintf(
-          "<h2 style='margin-top:25px; color:#2c3e50; border-bottom:2px solid #667eea; padding-bottom:5px;'>%s</h2>", titulo))
-        next
-      }
-      if (grepl("^# ", linha)) {
-        if (in_list) {
-          html_parts <- c(html_parts, "</ul>")
-          in_list <- FALSE
-        }
-        titulo <- gsub("^# ", "", linha)
-        html_parts <- c(html_parts, sprintf(
-          "<h1 style='margin-top:30px; color:#667eea;'>%s</h1>", titulo))
-        next
-      }
-
-      if (grepl("^- ", linha)) {
-        if (!in_list) {
-          html_parts <- c(html_parts, "<ul style='margin-left:20px;'>")
-          in_list <- TRUE
-        }
-        item <- gsub("^- ", "", linha)
-        item <- gsub("\\*\\*(.*?)\\*\\*", "<strong>\\1</strong>", item)
-        html_parts <- c(html_parts, sprintf(
-          "<li style='margin:5px 0;'>%s</li>", item))
-        next
-      }
-
-      if (trimws(linha) == "") {
-        if (in_list) {
-          html_parts <- c(html_parts, "</ul>")
-          in_list <- FALSE
-        }
-        html_parts <- c(html_parts, "<br />")
-        next
-      }
-
-      if (grepl("^!\\[", linha)) {
-        if (in_list) {
-          html_parts <- c(html_parts, "</ul>")
-          in_list <- FALSE
-        }
-        match <- regmatches(linha, regexpr("!\\[([^\\]]+)\\]\\(([^)]+)\\)", linha))
-        if (length(match) > 0) {
-          alt <- gsub("!\\[([^\\]]+)\\]\\(.*\\)", "\\1", match)
-          src <- gsub("!\\[.*\\]\\(([^)]+)\\)", "\\1", match)
-          html_parts <- c(html_parts, sprintf(
-            "<div style='text-align:center; margin:15px 0;'><img src='%s' alt='%s' style='max-width:250px; height:auto; margin:10px;' /></div>",
-            src, alt))
-        }
-        next
-      }
-
-      if (in_list) {
-        html_parts <- c(html_parts, "</ul>")
-        in_list <- FALSE
-      }
-
-      linha <- gsub("\\*\\*(.*?)\\*\\*", "<strong>\\1</strong>", linha)
-      linha <- gsub("\\[([^\\]]+)\\]\\(([^)]+)\\)", "<a href='\\2' target='_blank'>\\1</a>", linha)
-
-      html_parts <- c(html_parts, sprintf(
-        "<p style='text-align:justify; line-height:1.6; margin:10px 0;'>%s</p>", linha))
+    if (requireNamespace("markdown", quietly = TRUE)) {
+      return(shiny::includeMarkdown(arquivo))
     }
-
-    if (in_list) {
-      html_parts <- c(html_parts, "</ul>")
+    if (requireNamespace("commonmark", quietly = TRUE)) {
+      txt <- paste(readLines(arquivo, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+      return(HTML(commonmark::markdown_html(txt)))
     }
-
-    HTML(paste(html_parts, collapse = "\n"))
+    txt <- paste(readLines(arquivo, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+    tags$pre(txt)
   }, error = function(e) {
-    HTML(sprintf("<p>Erro ao carregar apresentacao: %s</p>", e$message))
+    tags$p(sprintf("Erro ao carregar apresentacao: %s", e$message))
   })
 }

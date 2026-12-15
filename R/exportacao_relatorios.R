@@ -184,7 +184,7 @@ verificar_alertas_lacunas <- function(
   
   # Filtrar por portal se especificado
   if (!is.null(portal)) {
-    dados <- dados %>% filter(.data$portal == portal)
+    dados <- dados %>% filter(.data$portal == .env$portal)
   }
   
   # Criar sequência de dias
@@ -274,6 +274,8 @@ gerar_historico_coletas <- function(inventario) {
   
   historico
 }
+
+
 
 
 

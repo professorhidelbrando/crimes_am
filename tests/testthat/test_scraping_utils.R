@@ -2,7 +2,12 @@ library(testthat)
 library(xml2)
 
 # Garante que as funções definidas no script de scraping estejam disponíveis
-source("scripts/01_scraping.R")
+scraping_script <- if (file.exists("scripts/01_scraping.R")) {
+  "scripts/01_scraping.R"
+} else {
+  file.path("..", "..", "scripts", "01_scraping.R")
+}
+source(scraping_script)
 
 test_that("get_domain extrai dominio corretamente", {
   expect_equal(get_domain("https://www.acritica.com/policia"), "https://www.acritica.com")

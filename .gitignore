@@ -39,9 +39,12 @@ outputs/*
 !outputs/.gitkeep
 # Arquivos gerados automaticamente pelo pipeline
 
-# Deploy (rsconnect)
+# Deploy (rsconnect) e segredos locais
 rsconnect/
 *.dcf
+.Renviron
+.env
+.env.*
 
 # Sistema Operacional
 .DS_Store

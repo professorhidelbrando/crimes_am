@@ -65,7 +65,7 @@ mod_equipes_e_parcerias_ui <- function(id) {
             class = "blue-panel",
             h5("Equipe e parcerias institucionais"),
             p("Coordenação científica: Dr. Hidelbrando Ferreira Rodrigues (UFAM/ICET) e Dr. Luiz Antônio Nascimento de Souza (UFAM/NuPeC)."),
-            p("Equipe técnica: Thiago dos Santos Mendonça (Engenharia de Software) e Gisele Pena da Silva (Engenharia de Produção)."),
+            p("Equipe técnica: Tiago dos Santos Mendonça (Engenharia de Software) e Gisele Pena da Silva (Engenharia de Produção)."),
             p("Parcerias institucionais: LAMAPP, NuPeC, UFAM, ICET e o podcast Tropa dos Amigos ampliam a visibilidade do projeto.")
           )
         )

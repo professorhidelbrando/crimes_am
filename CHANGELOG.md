@@ -2,6 +2,28 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [Não lançado] - Manutenção técnica e arquitetura
+
+### Segurança
+- Removidas credenciais hardcoded de `configurar_rsconnect.R` (leitura via `RSCONNECT_ACCOUNT`, `RSCONNECT_TOKEN` e `RSCONNECT_SECRET`).
+- Aplicada validação efetiva de `CRIMES_AM_PIPELINE_KEYS` / `PIPELINE_AUTH_ENABLED` antes de acionar scraping no painel *Controle da Coleta*.
+- Adicionada proteção para `.Renviron` e `.env*` em `.gitignore` e `.rscignore`.
+
+### Corrigido
+- Corrigido bug de scoping no `dplyr` (`filter(.data$portal == .env$portal)`) em `R/visualizacao_lacunas.R`, `R/exportacao_relatorios.R` e `R/gestao_arquivos_raw.R`.
+- Corrigida geração de anomalias em `scripts/04_analysis.R` (passou a filtrar `df` em vez de `viol`).
+- Corrigido classificador heurístico em `R/classification_utils.R` (remoção de código morto/mojibake, inclusão de `feminicidio`/`chacina` na regra principal, fronteiras de palavra `\b`, tratamento `"faça"` vs `"faca"`, normalização em `extrair_genero()` e correção de `"Violência Letal Contextual"`).
+- Corrigido `select(-flag_validado)` em `validador_classificacao.R` e leitura tolerante a tipos/CSVs vazios em `scripts/02_parse.R`.
+- Corrigidos filtros de data hardcoded em 2025 em `R/mod_dashboard.R`, remoção de blocos duplicados em `R/mod_controle_coleta.R`, `ultima_atualizacao` em `app.R` e remoção do módulo órfão `mod_controle_pipeline`.
+
+### Adicionado / Melhorado
+- Execução assíncrona do scraping/pipeline no Shiny via `callr::r_bg()` com streaming de log e cancelamento real em `R/mod_coleta_execucao.R`.
+- Modularização de `R/mod_controle_coleta.R` em `R/mod_coleta_execucao.R`, `R/mod_coleta_inventario.R` e `R/mod_coleta_metricas_relatorios.R`.
+- Persistência automática de validações manuais (`R/validacao_overrides.R`) reaplicadas em `scripts/03_cleaning.R`.
+- Camada de persistência SQLite opcional com fallback transparente para CSV (`R/storage_db.R`).
+- CI no GitHub Actions (`.github/workflows/ci.yml`), testes de regressão e smoke test dos módulos Shiny (`tests/testthat/`).
+- Organização da raiz: docs auxiliares movidos para `doc/` e scripts de deploy redundantes arquivados em `scripts/legacy/`.
+
 ## [0.0.9] - 2026-01-03
 
 ### Adicionado

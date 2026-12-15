@@ -19,6 +19,8 @@ if (!dir.exists(DIR_PROCESSED)) dir.create(DIR_PROCESSED, recursive = TRUE, show
 
 # Utilitários compartilhados de classificação/enriquecimento
 source("R/classification_utils.R")
+if (file.exists("R/validacao_overrides.R")) source("R/validacao_overrides.R")
+if (file.exists("R/storage_db.R")) source("R/storage_db.R")
 
 ############################################################
 # clean_and_enrich_data()
@@ -49,8 +51,16 @@ clean_and_enrich_data <- function(df_parsed,
       faixa_etaria   = vapply(idade_vitima, classificar_faixa_etaria, character(1))
     )
 
+  if (exists("aplicar_validacoes_salvas", mode = "function")) {
+    df_final <- aplicar_validacoes_salvas(df_final, dir_processed = dir_processed)
+  }
+
   arq_out <- file.path(dir_processed, "crimes_classificados.csv")
-  readr::write_csv(df_final, arq_out)
+  if (exists("salvar_base_classificada", mode = "function")) {
+    salvar_base_classificada(df_final, dir_processed = dir_processed)
+  } else {
+    readr::write_csv(df_final, arq_out)
+  }
   message("Base consolidada salva em: ", arq_out)
 
   dic_observado <- df_final %>%
@@ -79,7 +89,7 @@ clean_and_enrich_data <- function(df_parsed,
       "Lesão Corporal Grave",
       "Privação de Liberdade",
       "Crime Organizado",
-      "Violência Lethal Contextual"
+      "Violência Letal Contextual"
     ),
     tipo_principal = c(
       "Homicídio",
