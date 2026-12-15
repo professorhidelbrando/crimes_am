@@ -2,6 +2,17 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.2.0] - 2026-12-15
+
+### Melhorado (Editorial Design & Data Storytelling)
+- **Nova paleta editorial *Civic Navy & Amazon Teal*** (`www/style.css`, `app.R`): substituição do roxo/índigo por Azul Marinho Editorial (`#1B365D`), Verde-Petróleo Amazônico (`#0F766E`) e tons semânticos sóbrios de gravidade (`#991B1B`, `#C2410C`, `#B45309`).
+- **Camada de Data Storytelling** (`R/mod_dashboard.R`, `R/mod_relatorios.R`):
+  - **Resumo Narrativo Executivo** automático no topo do Monitor Dinâmico (Pirâmide Invertida) com variação percentual vs. período imediatamente anterior (`▲/▼ %`).
+  - KPIs editoriais minimalistas (regra 60-30-10) com destaque visual concentrado no indicador crítico de letalidade.
+  - Subtítulos dinâmicos com achados (*takeaway titles*) nos cards de Série Temporal, Tipos, Categorias e Letalidade Mensal.
+  - Série Temporal enriquecida com linha tracejada de média do período e anotação automática do pico máximo; Índice de Letalidade Mensal com linha de média histórica.
+  - Gráfico de rosca substituído por barras horizontais ordenadas com destaque pré-atentivo na categoria líder.
+
 ## [1.1.0] - 2026-12-15
 
 ### Adicionado / Melhorado (Fase 1 — UX & Dashboard 2.0)

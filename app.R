@@ -1,6 +1,6 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 1.1.0 - Arquitetura modular bslib 5 (Dashboard 2.0)
+# Versao 1.2.0 - Arquitetura modular bslib 5 (Editorial & Storytelling)
 ############################################################
 library(shiny)
 source("global.R")
@@ -16,8 +16,8 @@ ui <- bslib::page_navbar(
   theme = bslib::bs_theme(
     version = 5,
     bootswatch = "flatly",
-    primary = "#4f46e5",
-    secondary = "#7c3aed"
+    primary = "#1B365D",
+    secondary = "#0F766E"
   ),
   header = tags$head(
     tags$link(rel = "stylesheet", href = "style.css")

@@ -1,27 +1,32 @@
 ############################################################
 # mod_dashboard.R
-# Modulo principal de monitoramento dinamico (Dashboard 2.0)
+# Monitor Dinamico 2.0 - Editorial & Data Storytelling
 # Projeto: crimes_am - NUPEC / LAMAPP
 ############################################################
 
 GRAV_COLORS <- c(
-  "extrema"    = "#dc2626",
-  "muito alta" = "#ea580c",
-  "alta"       = "#d97706",
-  "media"      = "#2563eb",
-  "baixa"      = "#16a34a",
-  "indefinida" = "#64748b"
+  "extrema"    = "#991B1B",
+  "muito alta" = "#C2410C",
+  "alta"       = "#B45309",
+  "media"      = "#1D4ED8",
+  "baixa"      = "#0F766E",
+  "indefinida" = "#64748B"
+)
+
+EDITORIAL_PALETTE <- c(
+  "#1B365D", "#0F766E", "#991B1B", "#B45309",
+  "#475569", "#2563EB", "#C2410C", "#64748B"
 )
 
 grav_badge_html <- function(grav) {
   g <- tolower(trimws(ifelse(is.na(grav) | !nzchar(grav), "indefinida", as.character(grav))))
   cls <- dplyr::case_when(
-    g == "extrema"    ~ "grav-extrema",
-    g == "muito alta" ~ "grav-muito-alta",
-    g == "alta"       ~ "grav-alta",
+    g == "extrema"             ~ "grav-extrema",
+    g == "muito alta"          ~ "grav-muito-alta",
+    g == "alta"                ~ "grav-alta",
     g %in% c("media", "média") ~ "grav-media",
-    g == "baixa"      ~ "grav-baixa",
-    TRUE              ~ "grav-indefinida"
+    g == "baixa"               ~ "grav-baixa",
+    TRUE                       ~ "grav-indefinida"
   )
   sprintf("<span class='grav-badge %s'>%s</span>", cls, htmltools::htmlEscape(g))
 }
@@ -48,7 +53,7 @@ mod_dashboard_ui <- function(id) {
     fillable = FALSE,
     sidebar = bslib::sidebar(
       title = tags$span(icon("sliders-h"), " Filtros Analíticos"),
-      width = 310,
+      width = 305,
       open = "desktop",
       textInput(
         ns("filtro_busca"),
@@ -97,47 +102,47 @@ mod_dashboard_ui <- function(id) {
       tableOutput(ns("tab_resumo_portal"))
     ),
 
-    # Area principal: Value Boxes
+    # 1. Piramide Invertida: Resumo Narrativo Automatico (Storytelling)
+    uiOutput(ns("story_brief")),
+
+    # 2. KPIs Editoriais Minimalistas (Regra 60-30-10)
     bslib::layout_column_wrap(
       width = 1 / 4,
       fill = FALSE,
       class = "mb-3",
-      bslib::value_box(
-        title = "Notícias no recorte",
-        value = textOutput(ns("kpi_total")),
-        showcase = icon("newspaper"),
-        theme = "primary",
-        p(class = "mb-0 small", textOutput(ns("kpi_periodo"), inline = TRUE))
+      div(
+        class = "kpi-editorial",
+        div(class = "kpi-editorial-label", "Notícias no recorte"),
+        div(class = "kpi-editorial-value", textOutput(ns("kpi_total"), inline = TRUE)),
+        div(class = "kpi-editorial-sub", textOutput(ns("kpi_periodo"), inline = TRUE))
       ),
-      bslib::value_box(
-        title = "Crimes letais (CLV)",
-        value = textOutput(ns("kpi_letais")),
-        showcase = icon("exclamation-triangle"),
-        theme = "danger",
-        p(class = "mb-0 small", textOutput(ns("kpi_letal_pct"), inline = TRUE))
+      div(
+        class = "kpi-editorial kpi-letal",
+        div(class = "kpi-editorial-label", "Crimes letais (CLV)"),
+        div(class = "kpi-editorial-value", textOutput(ns("kpi_letais"), inline = TRUE)),
+        div(class = "kpi-editorial-sub", textOutput(ns("kpi_letal_pct"), inline = TRUE))
       ),
-      bslib::value_box(
-        title = "Gravidade crítica",
-        value = textOutput(ns("kpi_criticos")),
-        showcase = icon("fire"),
-        theme = "warning",
-        p(class = "mb-0 small", textOutput(ns("kpi_criticos_pct"), inline = TRUE))
+      div(
+        class = "kpi-editorial kpi-alerta",
+        div(class = "kpi-editorial-label", "Gravidade crítica"),
+        div(class = "kpi-editorial-value", textOutput(ns("kpi_criticos"), inline = TRUE)),
+        div(class = "kpi-editorial-sub", textOutput(ns("kpi_criticos_pct"), inline = TRUE))
       ),
-      bslib::value_box(
-        title = "Portais no recorte",
-        value = textOutput(ns("kpi_portais")),
-        showcase = icon("globe"),
-        theme = "info",
-        p(class = "mb-0 small", textOutput(ns("kpi_top_tipos"), inline = TRUE))
+      div(
+        class = "kpi-editorial kpi-teal",
+        div(class = "kpi-editorial-label", "Portais ativos no recorte"),
+        div(class = "kpi-editorial-value", textOutput(ns("kpi_portais"), inline = TRUE)),
+        div(class = "kpi-editorial-sub", textOutput(ns("kpi_top_tipos"), inline = TRUE))
       )
     ),
 
-    # Area principal: Cards com graficos e tabela
+    # 3. Cards Analiticos com Subtitulos de Achado (Takeaways)
     bslib::navset_card_tab(
       id = ns("tabs_dyn"),
       full_screen = TRUE,
       bslib::nav_panel(
-        title = tagList(icon("chart-line"), " Série Temporal"),
+        title = tagList(icon("chart-line"), " Tendência Temporal"),
+        div(class = "story-takeaway", textOutput(ns("takeaway_serie"))),
         div(
           class = "d-flex flex-wrap align-items-center gap-3 mb-2",
           radioButtons(
@@ -147,28 +152,30 @@ mod_dashboard_ui <- function(id) {
             selected = "day",
             inline = TRUE
           ),
-          checkboxInput(ns("serie_mm"), "Exibir média móvel (7 períodos)", value = TRUE)
+          checkboxInput(ns("serie_mm"), "Média móvel (7 períodos)", value = TRUE)
         ),
         plotly::plotlyOutput(ns("plot_serie"), height = "420px")
       ),
       bslib::nav_panel(
-        title = tagList(icon("chart-bar"), " Tipos & Categorias"),
+        title = tagList(icon("chart-bar"), " Composição & Gravidade"),
         bslib::layout_column_wrap(
           width = 1 / 2,
           bslib::card(
             full_screen = TRUE,
-            bslib::card_header("Top 15 Tipos de Crime"),
-            plotly::plotlyOutput(ns("plot_tipo"), height = "420px")
+            bslib::card_header("Top 15 Tipos de Crime (cor = gravidade)"),
+            div(class = "story-takeaway px-2 pt-1", textOutput(ns("takeaway_tipo"))),
+            plotly::plotlyOutput(ns("plot_tipo"), height = "410px")
           ),
           bslib::card(
             full_screen = TRUE,
-            bslib::card_header("Distribuição por Categoria"),
-            plotly::plotlyOutput(ns("plot_categoria"), height = "420px")
+            bslib::card_header("Ranking por Categoria (destaque na líder)"),
+            div(class = "story-takeaway px-2 pt-1", textOutput(ns("takeaway_categoria"))),
+            plotly::plotlyOutput(ns("plot_categoria"), height = "410px")
           )
         )
       ),
       bslib::nav_panel(
-        title = tagList(icon("users"), " Perfil & Portais"),
+        title = tagList(icon("users"), " Perfil & Cobertura Midiática"),
         bslib::layout_column_wrap(
           width = 1 / 2,
           bslib::card(
@@ -178,14 +185,14 @@ mod_dashboard_ui <- function(id) {
           ),
           bslib::card(
             full_screen = TRUE,
-            bslib::card_header("Cobertura por Portal × Categoria"),
+            bslib::card_header("Viés de Cobertura (Portal × Categoria)"),
             plotly::plotlyOutput(ns("plot_portal_cat"), height = "400px")
           )
         )
       ),
       bslib::nav_panel(
-        title = tagList(icon("table"), " Tabela de Notícias"),
-        tags$small(class = "text-muted d-block mb-2", "Clique no título para abrir a notícia original no portal."),
+        title = tagList(icon("table"), " Evidências (Notícias)"),
+        tags$small(class = "text-muted d-block mb-2", "Unidade de análise: notícia publicada. Clique no título para abrir a fonte original."),
         DT::DTOutput(ns("tab_todas"))
       )
     )
@@ -280,8 +287,38 @@ mod_dashboard_server <- function(id, dados_enr) {
         arrange(desc(Total))
     }, rownames = FALSE, spacing = "xs", width = "100%")
 
+    aplicar_filtros_sem_data <- function(df) {
+      if (is.null(df) || nrow(df) == 0) return(df)
+      if (isTRUE(input$filtro_violento) && "crime_violento" %in% names(df)) {
+        df <- df %>% filter(isTRUE(crime_violento) | crime_violento == TRUE)
+      }
+      if (isTRUE(input$filtro_vida) && "categoria" %in% names(df)) {
+        df <- df %>% filter(categoria == "Crime Letal Violento")
+      }
+      if (!is.null(input$filtro_portal) && length(input$filtro_portal) > 0) {
+        df <- df %>% filter(portal %in% input$filtro_portal)
+      }
+      if (!is.null(input$filtro_categoria) && input$filtro_categoria != "Todas") {
+        df <- df %>% filter(categoria == input$filtro_categoria)
+      }
+      if (!is.null(input$filtro_tipo) && input$filtro_tipo != "Todos") {
+        df <- df %>% filter(tipo_principal == input$filtro_tipo)
+      }
+      if (!is.null(input$filtro_gravidade) && input$filtro_gravidade != "Todas") {
+        df <- df %>% filter(gravidade == input$filtro_gravidade)
+      }
+      if (!is.null(input$filtro_genero) && input$filtro_genero != "Todos") {
+        df <- df %>% filter(genero_vitima == input$filtro_genero)
+      }
+      termo <- trimws(if (is.null(busca_debounced())) "" else busca_debounced())
+      if (nzchar(termo) && "titulo" %in% names(df)) {
+        df <- df %>% filter(stringr::str_detect(tolower(titulo), stringr::fixed(tolower(termo))))
+      }
+      df
+    }
+
     dados_filt <- reactive({
-      df <- dados_enr()
+      df <- aplicar_filtros_sem_data(dados_enr())
       if (is.null(df) || nrow(df) == 0) return(df)
 
       if (!is.null(input$filtro_data) && length(input$filtro_data) == 2 && !any(is.na(input$filtro_data))) {
@@ -289,41 +326,88 @@ mod_dashboard_server <- function(id, dados_enr) {
         d2 <- as.Date(input$filtro_data[2])
         df <- df %>% filter(!is.na(data_pub), data_pub >= d1, data_pub <= d2)
       }
-
-      if (isTRUE(input$filtro_violento) && "crime_violento" %in% names(df)) {
-        df <- df %>% filter(isTRUE(crime_violento) | crime_violento == TRUE)
-      }
-
-      if (isTRUE(input$filtro_vida) && "categoria" %in% names(df)) {
-        df <- df %>% filter(categoria == "Crime Letal Violento")
-      }
-
-      if (!is.null(input$filtro_portal) && length(input$filtro_portal) > 0) {
-        df <- df %>% filter(portal %in% input$filtro_portal)
-      }
-
-      if (!is.null(input$filtro_categoria) && input$filtro_categoria != "Todas") {
-        df <- df %>% filter(categoria == input$filtro_categoria)
-      }
-
-      if (!is.null(input$filtro_tipo) && input$filtro_tipo != "Todos") {
-        df <- df %>% filter(tipo_principal == input$filtro_tipo)
-      }
-
-      if (!is.null(input$filtro_gravidade) && input$filtro_gravidade != "Todas") {
-        df <- df %>% filter(gravidade == input$filtro_gravidade)
-      }
-
-      if (!is.null(input$filtro_genero) && input$filtro_genero != "Todos") {
-        df <- df %>% filter(genero_vitima == input$filtro_genero)
-      }
-
-      termo <- trimws(if (is.null(busca_debounced())) "" else busca_debounced())
-      if (nzchar(termo) && "titulo" %in% names(df)) {
-        df <- df %>% filter(stringr::str_detect(tolower(titulo), stringr::fixed(tolower(termo))))
-      }
-
       df
+    })
+
+    # Periodo imediatamente anterior (mesma duracao) para calculo de delta
+    delta_periodo <- reactive({
+      df_all <- aplicar_filtros_sem_data(dados_enr())
+      df_cur <- dados_filt()
+      if (is.null(df_all) || is.null(df_cur) || nrow(df_cur) == 0) return(NULL)
+      if (is.null(input$filtro_data) || length(input$filtro_data) != 2 || any(is.na(input$filtro_data))) return(NULL)
+
+      d1 <- as.Date(input$filtro_data[1])
+      d2 <- as.Date(input$filtro_data[2])
+      span <- as.integer(d2 - d1)
+      if (is.na(span) || span < 1 || span > 366) return(NULL)
+
+      prev_d2 <- d1 - 1
+      prev_d1 <- prev_d2 - span
+      n_prev <- nrow(df_all %>% filter(!is.na(data_pub), data_pub >= prev_d1, data_pub <= prev_d2))
+      if (n_prev == 0) return(NULL)
+
+      pct <- round(100 * (nrow(df_cur) - n_prev) / n_prev, 1)
+      list(n_prev = n_prev, pct = pct)
+    })
+
+    # Resumo Narrativo Automatico (Piramide Invertida)
+    output$story_brief <- renderUI({
+      df <- dados_filt()
+      if (is.null(df) || nrow(df) == 0) {
+        return(div(
+          class = "story-brief",
+          div(class = "story-brief-kicker", "Síntese do Recorte"),
+          p(class = "story-brief-text", "Nenhuma notícia encontrada para os filtros atuais. Experimente ampliar o período ou clicar em 'Limpar filtros'.")
+        ))
+      }
+
+      n_tot <- nrow(df)
+      dmin <- format(min(df$data_pub, na.rm = TRUE), "%d/%m/%Y")
+      dmax <- format(max(df$data_pub, na.rm = TRUE), "%d/%m/%Y")
+      n_letais <- sum(df$categoria == "Crime Letal Violento", na.rm = TRUE)
+      pct_letal <- round(100 * n_letais / n_tot, 1)
+
+      top_tipos <- df %>%
+        count(tipo_principal, sort = TRUE) %>%
+        head(2)
+      texto_tipos <- if (nrow(top_tipos) >= 2) {
+        pct_top2 <- round(100 * sum(top_tipos$n) / n_tot, 1)
+        sprintf(
+          "%s (%d) e %s (%d) concentram %s%% das ocorrências.",
+          top_tipos$tipo_principal[1], top_tipos$n[1],
+          top_tipos$tipo_principal[2], top_tipos$n[2],
+          format(pct_top2, decimal.mark = ",")
+        )
+      } else {
+        sprintf("Tipo predominante: %s (%d).", top_tipos$tipo_principal[1], top_tipos$n[1])
+      }
+
+      top_portal <- df %>% count(portal, sort = TRUE) %>% slice(1)
+      delta <- delta_periodo()
+      texto_delta <- if (!is.null(delta)) {
+        sinal <- if (delta$pct > 0) "▲ +" else if (delta$pct < 0) "▼ " else "• "
+        sprintf(" (%s%s%% vs. período anterior)", sinal, format(delta$pct, decimal.mark = ","))
+      } else {
+        ""
+      }
+
+      div(
+        class = "story-brief",
+        div(class = "story-brief-kicker", "Síntese Executiva do Recorte"),
+        p(
+          class = "story-brief-text",
+          sprintf(
+            "Entre %s e %s, o monitor registrou %s notícias%s, das quais %s (%s%%) correspondem a crimes letais violentos. %s Maior volume de cobertura: %s (%d registros).",
+            dmin, dmax,
+            format(n_tot, big.mark = ".", decimal.mark = ","),
+            texto_delta,
+            format(n_letais, big.mark = ".", decimal.mark = ","),
+            format(pct_letal, decimal.mark = ","),
+            texto_tipos,
+            top_portal$portal[1], top_portal$n[1]
+          )
+        )
+      )
     })
 
     # KPIs
@@ -336,11 +420,17 @@ mod_dashboard_server <- function(id, dados_enr) {
     output$kpi_periodo <- renderText({
       df <- dados_filt()
       if (is.null(df) || nrow(df) == 0) return("Sem dados no recorte")
-      sprintf(
+      delta <- delta_periodo()
+      base_txt <- sprintf(
         "%s a %s",
         format(min(df$data_pub, na.rm = TRUE), "%d/%m/%Y"),
         format(max(df$data_pub, na.rm = TRUE), "%d/%m/%Y")
       )
+      if (!is.null(delta)) {
+        sinal <- if (delta$pct > 0) "▲ +" else if (delta$pct < 0) "▼ " else ""
+        return(sprintf("%s (%s%s%%)", base_txt, sinal, format(delta$pct, decimal.mark = ",")))
+      }
+      base_txt
     })
 
     output$kpi_letais <- renderText({
@@ -380,14 +470,47 @@ mod_dashboard_server <- function(id, dados_enr) {
     output$kpi_top_tipos <- renderText({
       df <- dados_filt()
       if (is.null(df) || nrow(df) == 0) return("Sem tipos predominantes")
-      top <- df %>%
-        count(tipo_principal, sort = TRUE) %>%
-        head(2) %>%
-        pull(tipo_principal)
-      paste("Top:", paste(top, collapse = " · "))
+      top <- df %>% count(tipo_principal, sort = TRUE) %>% head(2) %>% pull(tipo_principal)
+      paste("Líderes:", paste(top, collapse = " · "))
     })
 
-    # Grafico 1: Serie Temporal (Plotly nativo + granularidade + media movel)
+    # Subtitulos de Achado (Takeaways)
+    output$takeaway_serie <- renderText({
+      df <- dados_filt()
+      if (is.null(df) || nrow(df) == 0) return("")
+      gran <- if (is.null(input$serie_gran)) "day" else input$serie_gran
+      serie <- df %>%
+        filter(!is.na(data_pub)) %>%
+        mutate(periodo = lubridate::floor_date(data_pub, unit = gran)) %>%
+        count(periodo, name = "n")
+      if (nrow(serie) == 0) return("")
+      pico <- serie[which.max(serie$n), ]
+      media <- round(mean(serie$n), 1)
+      sprintf(
+        "Média do recorte: %s notícias/período · Pico máximo registrado em %s (%d notícias).",
+        format(media, decimal.mark = ","),
+        format(pico$periodo, "%d/%m/%Y"),
+        pico$n
+      )
+    })
+
+    output$takeaway_tipo <- renderText({
+      df <- dados_filt()
+      if (is.null(df) || nrow(df) == 0) return("")
+      top <- df %>% count(tipo_principal, sort = TRUE) %>% head(1)
+      pct <- round(100 * top$n[1] / nrow(df), 1)
+      sprintf("%s lidera o recorte com %s%% (%d registros).", top$tipo_principal[1], format(pct, decimal.mark = ","), top$n[1])
+    })
+
+    output$takeaway_categoria <- renderText({
+      df <- dados_filt()
+      if (is.null(df) || nrow(df) == 0) return("")
+      top <- df %>% count(categoria, sort = TRUE) %>% head(1)
+      pct <- round(100 * top$n[1] / nrow(df), 1)
+      sprintf("Categoria dominante: %s (%s%% do total).", top$categoria[1], format(pct, decimal.mark = ","))
+    })
+
+    # Grafico 1: Serie Temporal com linha de media e anotacao de pico
     output$plot_serie <- plotly::renderPlotly({
       df <- dados_filt()
       validate(need(!is.null(df) && nrow(df) > 0, "Sem dados no recorte selecionado."))
@@ -400,6 +523,9 @@ mod_dashboard_server <- function(id, dados_enr) {
         arrange(periodo)
 
       validate(need(nrow(serie) > 0, "Sem datas válidas no recorte."))
+
+      media_val <- mean(serie$n)
+      pico <- serie[which.max(serie$n), ]
 
       if (nrow(serie) >= 3) {
         k <- min(7L, nrow(serie))
@@ -414,9 +540,15 @@ mod_dashboard_server <- function(id, dados_enr) {
           type = "scatter",
           mode = "lines+markers",
           name = "Notícias",
-          line = list(color = "#4f46e5", width = 2),
-          marker = list(color = "#4f46e5", size = 5),
+          line = list(color = "#1B365D", width = 2),
+          marker = list(color = "#1B365D", size = 5),
           hovertemplate = "<b>%{x|%d/%m/%Y}</b><br>Notícias: %{y}<extra></extra>"
+        ) %>%
+        plotly::add_lines(
+          y = rep(media_val, nrow(serie)),
+          name = sprintf("Média (%.1f)", media_val),
+          line = list(color = "#94A3B8", width = 1.5, dash = "dash"),
+          hoverinfo = "skip"
         )
 
       if (isTRUE(input$serie_mm) && any(!is.na(serie$mm))) {
@@ -424,22 +556,35 @@ mod_dashboard_server <- function(id, dados_enr) {
           plotly::add_lines(
             y = ~mm,
             name = "Média móvel (7)",
-            line = list(color = "#ea580c", width = 2.5, dash = "dot"),
+            line = list(color = "#0F766E", width = 2.5),
             hovertemplate = "<b>%{x|%d/%m/%Y}</b><br>Média móvel: %{y:.1f}<extra></extra>"
           )
       }
 
       p %>%
         plotly::layout(
-          xaxis = list(title = "Período"),
-          yaxis = list(title = "Quantidade de notícias", rangemode = "tozero"),
-          legend = list(orientation = "h", y = 1.08),
+          xaxis = list(title = "Período", showgrid = FALSE),
+          yaxis = list(title = "Notícias", rangemode = "tozero", gridcolor = "rgba(148,163,184,0.2)"),
+          legend = list(orientation = "h", y = 1.09),
           hovermode = "x unified",
-          margin = list(t = 35, r = 20)
+          annotations = list(
+            list(
+              x = pico$periodo,
+              y = pico$n,
+              text = sprintf("Pico: %d (%s)", pico$n, format(pico$periodo, "%d/%m")),
+              showarrow = TRUE,
+              arrowhead = 2,
+              ax = 0,
+              ay = -32,
+              font = list(color = "#991B1B", size = 11),
+              arrowcolor = "#991B1B"
+            )
+          ),
+          margin = list(t = 40, r = 20)
         )
     })
 
-    # Grafico 2: Top 15 Tipos de Crime (colorido por gravidade)
+    # Grafico 2: Top 15 Tipos de Crime (colorido pela paleta semantica sobria)
     output$plot_tipo <- plotly::renderPlotly({
       df <- dados_filt()
       validate(need(!is.null(df) && nrow(df) > 0, "Sem dados no recorte selecionado."))
@@ -455,7 +600,7 @@ mod_dashboard_server <- function(id, dados_enr) {
         mutate(
           pct = round(100 * n / sum(n), 1),
           cor = unname(GRAV_COLORS[tolower(grav)]),
-          cor = ifelse(is.na(cor), "#64748b", cor)
+          cor = ifelse(is.na(cor), "#64748B", cor)
         ) %>%
         arrange(n)
 
@@ -472,38 +617,45 @@ mod_dashboard_server <- function(id, dados_enr) {
         customdata = ~grav
       ) %>%
         plotly::layout(
-          xaxis = list(title = "Notícias"),
+          xaxis = list(title = "Notícias", showgrid = FALSE),
           yaxis = list(title = ""),
-          margin = list(l = 160, r = 55, t = 20)
+          margin = list(l = 165, r = 60, t = 10)
         )
     })
 
-    # Grafico 3: Distribuicao por Categoria
+    # Grafico 3: Barras Horizontais Ordenadas por Categoria (substitui rosca — destaque pre-atentivo na lider)
     output$plot_categoria <- plotly::renderPlotly({
       df <- dados_filt()
       validate(need(!is.null(df) && nrow(df) > 0, "Sem dados no recorte selecionado."))
 
       cats <- df %>%
         count(categoria, sort = TRUE) %>%
-        mutate(pct = round(100 * n / sum(n), 1))
+        mutate(
+          pct = round(100 * n / sum(n), 1),
+          cor = ifelse(row_number() == 1, "#1B365D", "#94A3B8")
+        ) %>%
+        arrange(n)
 
       plotly::plot_ly(
         cats,
-        labels = ~categoria,
-        values = ~n,
-        type = "pie",
-        hole = 0.45,
-        textinfo = "label+percent",
-        hovertemplate = "<b>%{label}</b><br>Registros: %{value} (%{percent})<extra></extra>"
+        x = ~n,
+        y = ~factor(categoria, levels = categoria),
+        type = "bar",
+        orientation = "h",
+        marker = list(color = ~cor),
+        text = ~paste0(n, " (", pct, "%)"),
+        textposition = "outside",
+        hovertemplate = "<b>%{y}</b><br>Registros: %{x} (%{customdata}%)<extra></extra>",
+        customdata = ~pct
       ) %>%
         plotly::layout(
-          showlegend = TRUE,
-          legend = list(orientation = "h", y = -0.1),
-          margin = list(t = 20, b = 40)
+          xaxis = list(title = "Notícias", showgrid = FALSE),
+          yaxis = list(title = ""),
+          margin = list(l = 165, r = 60, t = 10)
         )
     })
 
-    # Grafico 4: Perfil das Vitimas (Genero x Faixa Etaria)
+    # Grafico 4: Perfil das Vitimas (Paleta editorial sobria)
     output$plot_perfil <- plotly::renderPlotly({
       df <- dados_filt()
       validate(need(!is.null(df) && nrow(df) > 0, "Sem dados no recorte selecionado."))
@@ -520,42 +672,43 @@ mod_dashboard_server <- function(id, dados_enr) {
         x = ~faixa_etaria,
         y = ~n,
         color = ~genero_vitima,
+        colors = c("feminino" = "#991B1B", "masculino" = "#1B365D", "indefinido" = "#94A3B8"),
         type = "bar",
         hovertemplate = "<b>%{x}</b><br>Gênero: %{fullData.name}<br>Registros: %{y}<extra></extra>"
       ) %>%
         plotly::layout(
           barmode = "stack",
-          xaxis = list(title = "Faixa etária"),
+          xaxis = list(title = "Faixa etária", showgrid = FALSE),
           yaxis = list(title = "Notícias"),
           legend = list(orientation = "h", y = 1.08)
         )
     })
 
-    # Grafico 5: Cobertura por Portal x Categoria
+    # Grafico 5: Vies de Cobertura (Portal x Categoria)
     output$plot_portal_cat <- plotly::renderPlotly({
       df <- dados_filt()
       validate(need(!is.null(df) && nrow(df) > 0, "Sem dados no recorte selecionado."))
 
-      pc <- df %>%
-        count(portal, categoria)
+      pc <- df %>% count(portal, categoria)
 
       plotly::plot_ly(
         pc,
         x = ~portal,
         y = ~n,
         color = ~categoria,
+        colors = EDITORIAL_PALETTE,
         type = "bar",
         hovertemplate = "<b>%{x}</b><br>Categoria: %{fullData.name}<br>Registros: %{y}<extra></extra>"
       ) %>%
         plotly::layout(
           barmode = "stack",
-          xaxis = list(title = "Portal"),
+          xaxis = list(title = "Portal", showgrid = FALSE),
           yaxis = list(title = "Notícias"),
           legend = list(orientation = "h", y = 1.12)
         )
     })
 
-    # Tabela de Noticias com titulos clicaveis (XSS-safe) e badges de gravidade
+    # Tabela de Evidencias (XSS-safe + badges sobrios)
     output$tab_todas <- DT::renderDT({
       df <- dados_filt()
       validate(need(!is.null(df) && nrow(df) > 0, "Sem dados para exibir."))
@@ -595,7 +748,6 @@ mod_dashboard_server <- function(id, dados_enr) {
       )
     })
 
-    # Download direto do recorte filtrado (UTF-8 com BOM para abrir perfeito no Excel BR)
     output$btn_download_csv <- downloadHandler(
       filename = function() {
         sprintf("crimes_am_recorte_%s.csv", format(Sys.Date(), "%Y%m%d"))

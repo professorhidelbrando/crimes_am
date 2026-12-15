@@ -28,7 +28,7 @@ mod_relatorios_ui <- function(id) {
         tags$span(icon("chart-line"), " Índice de Letalidade Mensal")
       ),
       bslib::card_body(
-        p(class = "text-muted small mb-2", "Acompanha a proporção mensal de crimes letais violentos sobre o total de crimes violentos noticiados."),
+        div(class = "story-takeaway", textOutput(ns("takeaway_letalidade"))),
         plotly::plotlyOutput(ns("plot_indice_mensal"), height = "380px")
       )
     ),
@@ -141,6 +141,19 @@ mod_relatorios_server <- function(id, dados_est, dados_enr = NULL) {
       )
     })
 
+    output$takeaway_letalidade <- renderText({
+      df <- indice_mensal()
+      if (is.null(df) || nrow(df) == 0) return("Índice de letalidade mensal indisponível.")
+      media_hist <- round(100 * mean(df$indice_letal, na.rm = TRUE), 1)
+      pico <- df[which.max(df$indice_letal), ]
+      sprintf(
+        "Média histórica de letalidade: %s%% dos crimes violentos · Pico mensal em %s (%s%%).",
+        format(media_hist, decimal.mark = ","),
+        format(as.Date(pico$mes_ano), "%m/%Y"),
+        format(round(100 * pico$indice_letal, 1), decimal.mark = ",")
+      )
+    })
+
     output$plot_indice_mensal <- plotly::renderPlotly({
       df <- indice_mensal()
       validate(need(!is.null(df) && nrow(df) > 0, "Índice de letalidade mensal ainda não disponível."))
@@ -158,22 +171,31 @@ mod_relatorios_server <- function(id, dados_est, dados_enr = NULL) {
         arrange(ano_ord, mes_ord) %>%
         mutate(mes_label = factor(mes_label, levels = unique(mes_label)))
 
-      plotly::plot_ly(
-        df,
-        x = ~mes_label,
-        y = ~indice_letal,
-        type = "scatter",
-        mode = "lines+markers+text",
-        text = ~pct_label,
-        textposition = "top center",
-        line = list(color = "#dc2626", width = 2.5),
-        marker = list(color = "#dc2626", size = 7),
-        hovertemplate = "<b>%{x}</b><br>Índice de letalidade: %{y:.1%}<extra></extra>"
-      ) %>%
+      media_hist <- mean(df$indice_letal, na.rm = TRUE)
+
+      plotly::plot_ly(df, x = ~mes_label) %>%
+        plotly::add_trace(
+          y = ~indice_letal,
+          type = "scatter",
+          mode = "lines+markers+text",
+          name = "Índice mensal",
+          text = ~pct_label,
+          textposition = "top center",
+          line = list(color = "#991B1B", width = 2.5),
+          marker = list(color = "#991B1B", size = 7),
+          hovertemplate = "<b>%{x}</b><br>Índice de letalidade: %{y:.1%}<extra></extra>"
+        ) %>%
+        plotly::add_lines(
+          y = rep(media_hist, nrow(df)),
+          name = sprintf("Média histórica (%.1f%%)", 100 * media_hist),
+          line = list(color = "#64748B", width = 1.5, dash = "dash"),
+          hoverinfo = "skip"
+        ) %>%
         plotly::layout(
-          xaxis = list(title = "Mês/Ano"),
+          xaxis = list(title = "Mês/Ano", showgrid = FALSE),
           yaxis = list(title = "Índice de letalidade", tickformat = ".0%", rangemode = "tozero"),
-          margin = list(t = 30, r = 20)
+          legend = list(orientation = "h", y = 1.1),
+          margin = list(t = 35, r = 20)
         )
     })
 
