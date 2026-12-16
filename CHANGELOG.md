@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.4.0] - 2026-12-15
+
+### Adicionado (Portal Editorial HTML / GitHub Pages)
+- Criado gerador reprodutível `scripts/gerar_site_html.R` e portal estático `docs/index.html` (pronto para GitHub Pages) na paleta *Civic Navy & Amazon Teal*, alimentado automaticamente pelos dados reais de `crimes_classificados.csv`.
+- Inclui Síntese Executiva (Storytelling), KPIs editoriais, 4 gráficos interativos (Chart.js: evolução mensal violentos × letais, top tipos por gravidade, bigramas dominantes e meio/instrumento), metodologia completa, nota ética e link direto para o app interativo no `shinyapps.io`.
+
 ## [1.3.3] - 2026-12-15
 
 ### Corrigido (Deploy rsconnect / Posit Connect Cloud / shinyapps.io)

@@ -14,6 +14,7 @@ renv
 renv.lock
 tests
 doc
+docs
 logs
 models
 rsconnect

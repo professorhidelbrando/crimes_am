@@ -4,3 +4,4 @@ legacy
 02_aplicar_validacao.R
 run_emtempo.R
 setup.R
+gerar_site_html.R
