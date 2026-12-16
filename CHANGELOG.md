@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.5.0] - 2026-12-16
+
+### Adicionado (Coleta Histórica via WordPress REST API)
+- Implementado `coletar_wordpress_api()` em `scripts/01_scraping.R` como coletor primário para **A Crítica** (`cat=6`), **Em Tempo** (`cat=18`) e **D24AM** (`cat=86`), com filtro exato por intervalo de datas (`after`/`before`), paginação de 100 notícias por requisição (`_fields=date,link,title`) e fallback automático para HTML/RSS.
+- Recuperadas **3.827 notícias policiais** do 1º semestre de 2026 (`01/01/2026` a `30/06/2026`), elevando a base consolidada para **6.644 registros** (**3.744 crimes violentos**) e atualizando `docs/index.html`.
+
 ## [1.4.3] - 2026-12-16
 
 ### Melhorado (Qualidade da Base e Classificador)

@@ -1281,6 +1281,136 @@ coletar_d24am <- function(data_inicio, data_fim, config = list()) {
 
 registrar_coletor("d24am", coletar_d24am)
 
+############################################################
+# Coletor via WordPress REST API (historico rapido por data)
+# Suporta coleta exata em qualquer intervalo (ex.: 2025/2026)
+############################################################
+
+decodificar_html_texto <- function(x) {
+  if (is.null(x) || length(x) == 0) return(character())
+  vapply(as.character(x), function(txt) {
+    if (is.na(txt) || !nzchar(txt)) return("")
+    tryCatch(
+      normalizar(xml2::xml_text(xml2::read_html(paste0("<p>", txt, "</p>")))),
+      error = function(e) normalizar(txt)
+    )
+  }, character(1), USE.NAMES = FALSE)
+}
+
+coletar_wordpress_api <- function(
+  portal,
+  base_url,
+  cat_id,
+  data_inicio,
+  data_fim,
+  config = list()
+) {
+  if (!requireNamespace("jsonlite", quietly = TRUE)) {
+    log_event("WARN", sprintf("[%s][WP-API] Pacote jsonlite ausente.", toupper(portal)))
+    return(tibble())
+  }
+
+  base_url <- sub("/$", "", base_url)
+  after_iso  <- paste0(format(as.Date(data_inicio), "%Y-%m-%d"), "T00:00:00")
+  before_iso <- paste0(format(as.Date(data_fim), "%Y-%m-%d"), "T23:59:59")
+  max_paginas <- get_max_paginas(config, 50)
+
+  acumulado <- list()
+  pagina <- 1L
+  total_paginas <- 1L
+
+  log_event("INFO", sprintf("[%s][WP-API] Buscando categoria=%s de %s a %s",
+                            toupper(portal), cat_id, after_iso, before_iso))
+
+  while (pagina <= total_paginas && pagina <= max_paginas) {
+    url_api <- sprintf(
+      "%s/wp-json/wp/v2/posts?categories=%s&after=%s&before=%s&per_page=100&page=%d&_fields=date,link,title",
+      base_url, cat_id, after_iso, before_iso, pagina
+    )
+
+    resp <- tryCatch(
+      httr::GET(
+        url_api,
+        httr::user_agent(UA_NUPEC),
+        httr::timeout(25),
+        httr::add_headers(Accept = "application/json")
+      ),
+      error = function(e) {
+        log_event("WARN", sprintf("[%s][WP-API] Erro na pagina %d: %s", toupper(portal), pagina, e$message))
+        NULL
+      }
+    )
+
+    if (is.null(resp) || httr::http_error(resp)) {
+      if (!is.null(resp)) {
+        log_event("WARN", sprintf("[%s][WP-API] HTTP %d na pagina %d.", toupper(portal), httr::status_code(resp), pagina))
+      }
+      break
+    }
+
+    if (pagina == 1L) {
+      hdr_pages <- suppressWarnings(as.integer(httr::headers(resp)[["x-wp-totalpages"]]))
+      hdr_total <- suppressWarnings(as.integer(httr::headers(resp)[["x-wp-total"]]))
+      if (!is.na(hdr_pages) && hdr_pages > 0) total_paginas <- hdr_pages
+      log_event("INFO", sprintf("[%s][WP-API] Total estimado: %s noticias em %d pagina(s).",
+                                toupper(portal), ifelse(is.na(hdr_total), "?", hdr_total), total_paginas))
+    }
+
+    txt_json <- httr::content(resp, as = "text", encoding = "UTF-8")
+    itens <- tryCatch(jsonlite::fromJSON(txt_json, flatten = TRUE), error = function(e) NULL)
+    if (is.null(itens) || !is.data.frame(itens) || nrow(itens) == 0) break
+
+    tit_col <- if ("title.rendered" %in% names(itens)) itens$title.rendered else rep("", nrow(itens))
+    df_pag <- tibble(
+      portal                   = portal,
+      data_publicacao          = substr(as.character(itens$date), 1, 10),
+      data_publicacao_faltante = FALSE,
+      data_coleta              = format(Sys.Date(), "%Y-%m-%d"),
+      titulo                   = decodificar_html_texto(tit_col),
+      url                      = as.character(itens$link)
+    ) %>%
+      filter(!is.na(url), nzchar(url), nzchar(titulo))
+
+    acumulado[[length(acumulado) + 1L]] <- df_pag
+    log_event("INFO", sprintf("[%s][WP-API] Pagina %d/%d -> %d registros.",
+                              toupper(portal), pagina, min(total_paginas, max_paginas), nrow(df_pag)))
+
+    pagina <- pagina + 1L
+    if (pagina <= total_paginas && pagina <= max_paginas) Sys.sleep(0.4)
+  }
+
+  if (length(acumulado) == 0) return(tibble())
+
+  bind_rows(acumulado) %>%
+    distinct(url, .keep_all = TRUE) %>%
+    mutate(crime_violento = eh_crime_violento(titulo))
+}
+
+coletar_acritica_api_first <- function(data_inicio, data_fim, config = list()) {
+  res <- coletar_wordpress_api("acritica", "https://www.acritica.com", 6, data_inicio, data_fim, config)
+  if (nrow(res) > 0) return(res)
+  log_event("WARN", "[ACRITICA] WP-API sem resultados; tentando fallback HTML.")
+  coletar_acritica_final(data_inicio, data_fim, config)
+}
+
+coletar_emtempo_api_first <- function(data_inicio, data_fim, config = list()) {
+  res <- coletar_wordpress_api("emtempo", "https://emtempo.com.br", 18, data_inicio, data_fim, config)
+  if (nrow(res) > 0) return(res)
+  log_event("WARN", "[EMTEMPO] WP-API sem resultados; tentando fallback HTML.")
+  coletar_emtempo(data_inicio, data_fim, config)
+}
+
+coletar_d24am_api_first <- function(data_inicio, data_fim, config = list()) {
+  res <- coletar_wordpress_api("d24am", "https://d24am.com", 86, data_inicio, data_fim, config)
+  if (nrow(res) > 0) return(res)
+  log_event("WARN", "[D24AM] WP-API sem resultados; tentando fallback RSS/HTML.")
+  coletar_d24am(data_inicio, data_fim, config)
+}
+
+registrar_coletor("acritica", coletar_acritica_api_first)
+registrar_coletor("emtempo",  coletar_emtempo_api_first)
+registrar_coletor("d24am",    coletar_d24am_api_first)
+
 
 
 ############################################################

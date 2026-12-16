@@ -1,6 +1,6 @@
 # Monitor de Crimes Violentos - Amazonas
 
-**Versão:** 1.4.3 (2026-12-16)
+**Versão:** 1.5.0 (2026-12-16)
 
 ## Sobre o projeto
 
