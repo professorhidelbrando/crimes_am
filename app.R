@@ -1,6 +1,6 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 1.3.1 - Arquitetura modular bslib 5 (Editorial, Storytelling & Quali-Quanti)
+# Versao 1.3.2 - Arquitetura modular bslib 5 (Editorial, Storytelling & Quali-Quanti)
 ############################################################
 library(shiny)
 source("global.R")

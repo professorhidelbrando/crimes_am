@@ -2,6 +2,11 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.3.2] - 2026-12-15
+
+### Melhorado
+- Eliminada repetição do aviso `[ROBOTS] Pacote robotstxt nao instalado` em `scripts/01_scraping.R` (agora registrado apenas uma vez por sessão de coleta), deixando o log da aba *Log* muito mais limpo.
+
 ## [1.3.1] - 2026-12-15
 
 ### Corrigido

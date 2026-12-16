@@ -66,10 +66,15 @@ parse_retry_after <- function(value) {
   wait
 }
 
+ROBOTS_MISSING_WARNED <- FALSE
+
 respeita_robots <- function(url, ua = UA_NUPEC) {
   if (!get_bool_env("CRIMES_AM_RESPEITAR_ROBOTS", TRUE)) return(TRUE)
   if (!requireNamespace("robotstxt", quietly = TRUE)) {
-    log_event("WARN", "[ROBOTS]", "Pacote robotstxt nao instalado; seguindo sem checagem.")
+    if (!isTRUE(ROBOTS_MISSING_WARNED)) {
+      ROBOTS_MISSING_WARNED <<- TRUE
+      log_event("WARN", "[ROBOTS]", "Pacote robotstxt nao instalado; seguindo sem checagem.")
+    }
     return(TRUE)
   }
   ok <- tryCatch(
