@@ -2,6 +2,11 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.3.1] - 2026-12-15
+
+### Corrigido
+- Corrigida inicialização do subprocesso assíncrono `callr::r_bg()` em `R/mod_coleta_execucao.R` (`user_profile = FALSE`, `system_profile = FALSE`, `--no-init-file` e `libpath = .libPaths()`), evitando erro ao disparar bootstrap do `renv` no R 4.6.
+
 ## [1.3.0] - 2026-12-15
 
 ### Adicionado (Análise Textual & Qualitativa + Atualização Metodológica)
