@@ -41,3 +41,10 @@ test_that("classificador evita falsos positivos por falta de fronteira de palavr
   expect_equal(res_acerto$categoria, "Violência Letal Contextual")
   expect_equal(res_acerto$tipo_principal, "Acerto de Contas")
 })
+
+test_that("classificador recupera falsos negativos reais (estuprar, drogas, baleado, medida protetiva)", {
+  expect_equal(classificar_crime_completo("Homem é preso por estuprar duas crianças em Manaus")$tipo_principal, "Estupro de Vulnerável")
+  expect_equal(classificar_crime_completo("Ação policial apreende 146 quilos de maconha no AM")$categoria, "Crime Organizado")
+  expect_equal(classificar_crime_completo("Jovem é baleado durante tiroteio na zona leste")$tipo_principal, "Tentativa de Homicídio")
+  expect_equal(classificar_crime_completo("Homem descumpre medida protetiva e ameaça ex-esposa")$categoria, "Violência Doméstica")
+})

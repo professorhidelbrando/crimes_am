@@ -87,19 +87,19 @@ classificar_crime_completo <- function(titulo) {
     ))
   }
 
-  if (str_detect(txt, "tentativa de homicidio|tentou matar|tentou assassinar|tentativa de morte")) {
+  if (str_detect(txt, "tentativa de homicidio|tentou matar|tentou assassinar|tentativa de morte|\\b(baleado|baleada|baleados|baleadas|tiroteio)\\b|troca de tiros")) {
     return(list(
       categoria = "Crime Letal Violento",
       tipo_principal = "Tentativa de Homicídio",
-      tipo_detalhado = "Homicídio tentado",
+      tipo_detalhado = "Homicídio tentado / disparo de arma de fogo",
       gravidade = "muito alta"
     ))
   }
 
   # ===== VIOLÊNCIA SEXUAL =====
-  if (str_detect(txt, "estupro|estuprada|estuprando|violencia sexual") &&
+  if (str_detect(txt, "\\b(estupro|estuprar|estuprada|estuprado|estuprando|estuprador)\\b|violencia sexual") &&
       !str_detect(txt, "tentativa de estupro|tentou estuprar")) {
-    if (str_detect(txt, "crianca|menor|adolescente|criada|filha")) {
+    if (str_detect(txt, "\\b(crianca|criancas|menor|menores|adolescente|adolescentes|menina|menino|filha|filho|vulneravel)\\b")) {
       return(list(
         categoria = "Violência Sexual",
         tipo_principal = "Estupro de Vulnerável",
@@ -124,25 +124,25 @@ classificar_crime_completo <- function(titulo) {
     ))
   }
 
-  if (str_detect(txt, "abuso sexual|abusada|pedofilia")) {
+  if (str_detect(txt, "abuso sexual|\\b(abusada|abusado|abusador|abusar|pedofilia)\\b|importunacao sexual|partes intimas|ato libidinoso")) {
     return(list(
       categoria = "Violência Sexual",
       tipo_principal = "Abuso Sexual",
-      tipo_detalhado = "Abuso sexual consumado",
+      tipo_detalhado = "Abuso ou importunação sexual",
       gravidade = "muito alta"
     ))
   }
 
   # ===== VIOLÊNCIA DOMÉSTICA =====
-  if (str_detect(txt, "\\b(esposa|marido|companheiro|companheira|namorado|namorada|ex-marido|ex-esposa|ex-companheiro|ex-companheira|ex-namorado|ex-namorada)\\b")) {
-    if (str_detect(txt, "agred|bateu|bater|soco|socos|tapas")) {
-      return(list(
-        categoria = "Violência Doméstica",
-        tipo_principal = "Agressão Doméstica",
-        tipo_detalhado = "Violência doméstica com lesão corporal",
-        gravidade = "alta"
-      ))
-    }
+  if (str_detect(txt, "violencia domestica|maria da penha|medida protetiva") ||
+      (str_detect(txt, "\\b(esposa|marido|companheiro|companheira|namorado|namorada|ex-marido|ex-esposa|ex-companheiro|ex-companheira|ex-namorado|ex-namorada)\\b") &&
+       str_detect(txt, "agred|bateu|bater|soco|socos|tapas|ameac"))) {
+    return(list(
+      categoria = "Violência Doméstica",
+      tipo_principal = "Agressão Doméstica",
+      tipo_detalhado = "Violência doméstica / descumprimento de medida protetiva",
+      gravidade = "alta"
+    ))
   }
 
   # ===== ROUBO VIOLENTO =====
@@ -212,11 +212,11 @@ classificar_crime_completo <- function(titulo) {
     ))
   }
 
-  if (str_detect(txt, "\\b(trafico|faccao|faccoes|cv|pcc)\\b|comando vermelho|primeiro comando")) {
+  if (str_detect(txt, "\\b(trafico|traficante|traficantes|faccao|faccoes|cv|pcc|droga|drogas|maconha|cocaina|skunk|oxi|crack|entorpecente|entorpecentes)\\b|comando vermelho|primeiro comando|boca de fumo")) {
     return(list(
       categoria = "Crime Organizado",
       tipo_principal = "Tráfico de Drogas/Facções",
-      tipo_detalhado = "Tráfico associado a facção criminosa",
+      tipo_detalhado = "Tráfico / apreensão de drogas ou facção criminosa",
       gravidade = "alta"
     ))
   }

@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.4.3] - 2026-12-16
+
+### Melhorado (Qualidade da Base e Classificador)
+- Refinadas regras de `R/classification_utils.R` para recuperar falsos negativos reais (`estuprar`, `abusador`, `traficante`/`drogas`/`maconha`/`cocaína`/`skunk`, `baleado`/`tiroteio` e `medida protetiva`), elevando a identificação de crimes violentos na base de **39,3% (1.109)** para **56,0% (1.577)** (+468 registros recuperados).
+- Corrigido `scripts/02_parse.R` para preencher `data_coleta` (0% `NA`), padronizar `data_publicacao_faltante` (0% `NA`) e eliminar duplicidade por `url` (0 URLs duplicadas).
+- Base reprocessada (CSV + SQLite) e portal `docs/index.html` regenerado com os indicadores atualizados.
+
 ## [1.4.2] - 2026-12-15
 
 ### Adicionado (Portal HTML — Território, Evidências, Tema Escuro e Citação)

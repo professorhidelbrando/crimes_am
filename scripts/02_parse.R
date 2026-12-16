@@ -93,6 +93,12 @@ parse_raw_files <- function(dir_raw = DIR_RAW, dedup_dias = 7, dedup_por = c("po
     )
     if (is.null(df) || nrow(df) == 0) return(NULL)
     df$arquivo_origem <- basename(arq)
+    data_arq <- format(as.Date(file.info(arq)$mtime), "%Y-%m-%d")
+    if (!"data_coleta" %in% names(df)) {
+      df$data_coleta <- data_arq
+    } else {
+      df$data_coleta <- ifelse(is.na(df$data_coleta) | !nzchar(trimws(df$data_coleta)), data_arq, df$data_coleta)
+    }
     df
   })
   lista_dfs <- purrr::compact(lista_dfs)
@@ -110,9 +116,12 @@ parse_raw_files <- function(dir_raw = DIR_RAW, dedup_dias = 7, dedup_por = c("po
 
   df_raw <- df_raw %>%
     mutate(
-      data_publicacao = as.Date(data_publicacao)
+      data_publicacao = as.Date(data_publicacao),
+      data_publicacao_faltante = is.na(data_publicacao)
     ) %>%
-    distinct(portal, data_publicacao, titulo, url, .keep_all = TRUE)
+    arrange(desc(data_coleta), desc(data_publicacao)) %>%
+    distinct(url, .keep_all = TRUE) %>%
+    distinct(portal, data_publicacao, titulo, .keep_all = TRUE)
 
   message("Total de registros brutos apos juncao/deduplicacao: ", nrow(df_raw))
 

@@ -681,7 +681,7 @@ html_tpl <- r'---(<!DOCTYPE html>
 
   <section class="hero">
     <div class="container">
-      <span class="hero-badge">Observatório Experimental · Versão 1.4.2 · UFAM / ICET</span>
+      <span class="hero-badge">Observatório Experimental · Versão 1.4.3 · UFAM / ICET</span>
       <h1>Monitor de Crimes Violentos no Amazonas</h1>
       <p class="lead">
         Ciência de dados aplicada, mineração textual quali-quanti e pesquisa operacional para acompanhar a cobertura midiática de crimes violentos no estado do Amazonas.
