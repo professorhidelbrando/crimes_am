@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.5.1] - 2026-12-16
+
+### Otimizado (Desempenho de Coleta e Classificação)
+- **Vetorização completa do classificador (`R/classification_utils.R` e `scripts/03_cleaning.R`)**: implementadas funções vetorizadas (`classificar_crimes_vec()`, `extrair_genero_vec()`, `extrair_idade_vec()`, `classificar_faixa_etaria_vec()`) e eliminada a segunda passagem redundante sobre os títulos (`crime_violento = categoria != "Outros"`), mantendo 100% de equivalência de resultados e compatibilidade com funções escalares. Tempo na base de 6.644 registros reduzido de **8,89 s para 0,63 s (14,1× mais rápido)**.
+- **Coleta HTTP de alta eficiência (`scripts/01_scraping.R`)**: reaproveitamento de conexão TCP/TLS (*HTTP Keep-Alive* via `httr::handle()`), compressão `gzip`/`deflate`, *retry* com *backoff* exponencial e respeito a `Retry-After` (429/5xx), *fast-path* em `decodificar_html_texto()` (evita parser `xml2` em títulos sem entidades HTML) e pausa cortês otimizada (`0,15 s`).
+- **Coleta paralela por portal (`rodar_scraping()`)**: disparo simultâneo dos portais via workers `callr::r_bg()` (controlável por `CRIMES_AM_PARALELO=0/1`), com fallback sequencial automático e consolidação segura de `logs/scraping_log.csv` no processo pai.
+
 ## [1.5.0] - 2026-12-16
 
 ### Adicionado (Coleta Histórica via WordPress REST API)

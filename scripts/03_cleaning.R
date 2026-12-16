@@ -45,10 +45,10 @@ clean_and_enrich_data <- function(df_parsed,
 
   df_final <- df_class %>%
     mutate(
-      crime_violento = eh_crime_violento_v2(titulo),
-      genero_vitima  = vapply(titulo, extrair_genero, character(1)),
-      idade_vitima   = vapply(titulo, extrair_idade, integer(1)),
-      faixa_etaria   = vapply(idade_vitima, classificar_faixa_etaria, character(1))
+      crime_violento = categoria != "Outros",
+      genero_vitima  = extrair_genero_vec(titulo),
+      idade_vitima   = extrair_idade_vec(titulo),
+      faixa_etaria   = classificar_faixa_etaria_vec(idade_vitima)
     )
 
   if (exists("aplicar_validacoes_salvas", mode = "function")) {

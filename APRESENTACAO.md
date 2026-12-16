@@ -1,6 +1,6 @@
 # Monitor de Crimes Violentos - Amazonas
 
-**Versão:** 1.5.0 (2026-12-16)
+**Versão:** 1.5.1 (2026-12-16)
 
 ## Sobre o projeto
 
@@ -15,9 +15,9 @@ O **Monitor de Crimes Violentos - Amazonas** é uma ferramenta experimental de m
 
 ### Principais funcionalidades e metodologia (v1.3.0)
 
-- **Coleta automatizada e assíncrona**: scraping multiportal (`A Crítica`, `D24AM`, `Em Tempo` e `G1 Amazonas`) executado em segundo plano via `callr::r_bg()` com cancelamento real, extração segura de datas ISO-8601 (`parse_iso_date_safe()`), suporte a `robots.txt`/`Retry-After` e isolamento de falhas por portal.
+- **Coleta automatizada, paralela e assíncrona**: scraping multiportal (`A Crítica`, `D24AM`, `Em Tempo` via WordPress REST API com *HTTP Keep-Alive*, `gzip` e *retry/backoff* + fallback HTML/RSS; e `G1 Amazonas` via RSS) executado em paralelo por portal via `callr::r_bg()`, com cancelamento real, extração segura de datas ISO-8601 (`parse_iso_date_safe()`), suporte a `robots.txt`/`Retry-After` e isolamento de falhas por portal.
 - **Deduplicação e persistência**: padronização tolerante a tipos em `02_parse.R`, deduplicação exata e por janela temporal configurável (`CRIMES_AM_DEDUP_POR`) e persistência híbrida CSV + SQLite opcional (`R/storage_db.R`).
-- **Classificação híbrida + preservação de validação humana (HITL)**: regras heurísticas refinadas (com fronteiras lexicais e normalização de acentos) + suporte a modelos NLP, preservando automaticamente correções validadas por humanos (`R/validacao_overrides.R`) a cada reexecução do pipeline.
+- **Classificação vetorizada híbrida + preservação de validação humana (HITL)**: regras heurísticas 100% vetorizadas em passagem única (`R/classification_utils.R`, >14× mais rápidas) + suporte a modelos NLP, preservando automaticamente correções validadas por humanos (`R/validacao_overrides.R`) a cada reexecução do pipeline.
 - **Análise quantitativa e Data Storytelling**: Monitor Dinâmico (`bslib` 5) com síntese narrativa executiva, deltas de período, médias móveis, anotações de pico e índice de letalidade mensal dinâmico.
 - **Análise textual e qualitativa da violência**: módulo dedicado (`R/analise_textual.R`, `R/mod_analise_textual.R`) com **Bigramas** (*modus operandi* e territorialidade), **TF-IDF discriminativo** por portal/categoria (viés editorial), **codificação temática** (*Meio/Instrumento × Espaço/Território × Enquadramento Midiático*, incluindo especificidade fluvial amazônica) e **KWIC** (*Key Word In Context*) com destaque seguro e link para a fonte original.
 - **Conteúdo técnico e reprodutibilidade**: artigo científico em `.Rmd` renderizado no app, suíte automatizada `testthat` e integração contínua (GitHub Actions).

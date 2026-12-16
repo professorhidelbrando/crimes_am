@@ -1288,13 +1288,19 @@ registrar_coletor("d24am", coletar_d24am)
 
 decodificar_html_texto <- function(x) {
   if (is.null(x) || length(x) == 0) return(character())
-  vapply(as.character(x), function(txt) {
-    if (is.na(txt) || !nzchar(txt)) return("")
-    tryCatch(
-      normalizar(xml2::xml_text(xml2::read_html(paste0("<p>", txt, "</p>")))),
-      error = function(e) normalizar(txt)
-    )
-  }, character(1), USE.NAMES = FALSE)
+  out <- as.character(x)
+  out[is.na(out)] <- ""
+  # Fast-path: so aciona parser xml2 para strings que realmente contem entidades (&) ou tags (<)
+  idx <- which(nzchar(out) & grepl("[&<]", out, perl = TRUE))
+  if (length(idx) > 0L) {
+    out[idx] <- vapply(out[idx], function(txt) {
+      tryCatch(
+        xml2::xml_text(xml2::read_html(paste0("<p>", txt, "</p>"))),
+        error = function(e) txt
+      )
+    }, character(1), USE.NAMES = FALSE)
+  }
+  normalizar(out)
 }
 
 coletar_wordpress_api <- function(
@@ -1314,6 +1320,11 @@ coletar_wordpress_api <- function(
   after_iso  <- paste0(format(as.Date(data_inicio), "%Y-%m-%d"), "T00:00:00")
   before_iso <- paste0(format(as.Date(data_fim), "%Y-%m-%d"), "T23:59:59")
   max_paginas <- get_max_paginas(config, 50)
+  max_retries <- config$max_retries %||% 3L
+  pausa_pag   <- config$pausa_paginas %||% 0.15
+
+  # Reaproveitamento de conexao TCP/TLS (HTTP Keep-Alive) entre paginas do mesmo portal
+  h <- httr::handle(base_url)
 
   acumulado <- list()
   pagina <- 1L
@@ -1328,25 +1339,45 @@ coletar_wordpress_api <- function(
       base_url, cat_id, after_iso, before_iso, pagina
     )
 
-    resp <- tryCatch(
-      httr::GET(
-        url_api,
-        httr::user_agent(UA_NUPEC),
-        httr::timeout(25),
-        httr::add_headers(Accept = "application/json")
-      ),
-      error = function(e) {
-        log_event("WARN", sprintf("[%s][WP-API] Erro na pagina %d: %s", toupper(portal), pagina, e$message))
-        NULL
-      }
-    )
+    resp <- NULL
+    for (tentativa in seq_len(max_retries)) {
+      resp <- tryCatch(
+        httr::GET(
+          url    = url_api,
+          handle = h,
+          httr::user_agent(UA_NUPEC),
+          httr::timeout(25),
+          httr::add_headers(
+            `Accept`          = "application/json",
+            `Accept-Encoding` = "gzip, deflate"
+          )
+        ),
+        error = function(e) {
+          log_event("WARN", sprintf("[%s][WP-API] Erro na pagina %d (tentativa %d/%d): %s",
+                                    toupper(portal), pagina, tentativa, max_retries, e$message))
+          NULL
+        }
+      )
 
-    if (is.null(resp) || httr::http_error(resp)) {
-      if (!is.null(resp)) {
-        log_event("WARN", sprintf("[%s][WP-API] HTTP %d na pagina %d.", toupper(portal), httr::status_code(resp), pagina))
+      if (!is.null(resp) && !httr::http_error(resp)) break
+
+      status <- if (!is.null(resp)) httr::status_code(resp) else NA_integer_
+      # Erros 4xx (exceto 429) nao devem ser repetidos (ex.: fim de paginacao 400)
+      if (!is.na(status) && status >= 400L && status < 500L && status != 429L) {
+        log_event("WARN", sprintf("[%s][WP-API] HTTP %d na pagina %d.", toupper(portal), status, pagina))
+        break
       }
-      break
+
+      if (tentativa < max_retries) {
+        retry_after <- if (!is.null(resp)) parse_retry_after(httr::headers(resp)[["retry-after"]]) else NA_real_
+        wait <- if (!is.na(retry_after)) retry_after else (1.5 ^ tentativa) + stats::runif(1, 0, 0.5)
+        log_event("WARN", sprintf("[%s][WP-API] Retry pagina %d em %.1fs (HTTP %s).",
+                                  toupper(portal), pagina, wait, ifelse(is.na(status), "ERR", as.character(status))))
+        Sys.sleep(wait)
+      }
     }
+
+    if (is.null(resp) || httr::http_error(resp)) break
 
     if (pagina == 1L) {
       hdr_pages <- suppressWarnings(as.integer(httr::headers(resp)[["x-wp-totalpages"]]))
@@ -1376,7 +1407,7 @@ coletar_wordpress_api <- function(
                               toupper(portal), pagina, min(total_paginas, max_paginas), nrow(df_pag)))
 
     pagina <- pagina + 1L
-    if (pagina <= total_paginas && pagina <= max_paginas) Sys.sleep(0.4)
+    if (pagina <= total_paginas && pagina <= max_paginas && pausa_pag > 0) Sys.sleep(pausa_pag)
   }
 
   if (length(acumulado) == 0) return(tibble())
@@ -1417,66 +1448,152 @@ registrar_coletor("d24am",    coletar_d24am_api_first)
 # Fun‡Æo principal
 ############################################################
 
+PORTAIS_PADRAO_PARALELO <- c("acritica", "emtempo", "d24am", "g1_amazonas")
+
+registrar_log_coleta_csv <- function(portal, data_inicio, data_fim, df) {
+  if (!is.data.frame(df) || nrow(df) == 0) return(invisible(NULL))
+  log_entry <- tibble(
+    timestamp   = Sys.time(),
+    data_inicio = data_inicio,
+    data_fim    = data_fim,
+    portal      = portal,
+    n_noticias  = nrow(df),
+    n_violentos = sum(df$crime_violento, na.rm = TRUE)
+  )
+  log_path <- file.path(DIR_LOGS, "scraping_log.csv")
+  tryCatch(
+    readr::write_csv(log_entry, log_path, append = file.exists(log_path)),
+    error = function(e) log_event("WARN", sprintf("Falha ao registrar scraping_log.csv: %s", e$message))
+  )
+}
+
+executar_coleta_portal <- function(portal, data_inicio, data_fim, registrar_log_csv = TRUE) {
+  coletor <- obter_coletor(portal)
+  if (is.null(coletor)) {
+    log_event("WARN", sprintf("Coletor '%s' nao encontrado, ignorando.", portal))
+    return(tibble())
+  }
+
+  log_event("INFO", sprintf("Iniciando scraping para %s (%s a %s)", portal,
+                            format(data_inicio, "%d/%m/%Y"),
+                            format(data_fim, "%d/%m/%Y")))
+
+  df <- tryCatch(
+    coletor(data_inicio, data_fim),
+    error = function(e) {
+      log_event("ERROR", sprintf("[%s] Falha na coleta: %s", portal, conditionMessage(e)))
+      tibble()
+    }
+  )
+  if (!is.data.frame(df) || nrow(df) == 0) return(tibble())
+
+  nome_arquivo <- sprintf("noticias_raw_%s_%s_%s.csv",
+                          portal,
+                          format(data_inicio, "%Y%m%d"),
+                          format(data_fim,    "%Y%m%d"))
+  caminho <- file.path(DIR_RAW, nome_arquivo)
+  ok_salvo <- tryCatch({
+    readr::write_csv(df, caminho)
+    TRUE
+  }, error = function(e) {
+    log_event("ERROR", sprintf("[%s] Falha ao salvar CSV em %s: %s", portal, caminho, e$message))
+    FALSE
+  })
+  if (ok_salvo) log_event("INFO", sprintf("[%s] Arquivo salvo em: %s", portal, caminho))
+
+  if (isTRUE(registrar_log_csv)) {
+    registrar_log_coleta_csv(portal, data_inicio, data_fim, df)
+  }
+
+  df
+}
+
 rodar_scraping <- function(data_inicio = Sys.Date(),
                            data_fim    = Sys.Date(),
-                           portais     = listar_coletores()) {
+                           portais     = listar_coletores(),
+                           paralelo    = get_bool_env("CRIMES_AM_PARALELO", TRUE)) {
 
   data_inicio <- as.Date(data_inicio)
   data_fim    <- as.Date(data_fim)
 
   if (length(portais) == 0) stop("Nenhum coletor registrado.")
 
-  resultados <- purrr::map(portais, function(portal) {
-    coletor <- obter_coletor(portal)
-    if (is.null(coletor)) {
-      log_event("WARN", sprintf("Coletor '%s' nÆo encontrado, ignorando.", portal))
-      return(tibble())
+  usar_paralelo <- isTRUE(paralelo) &&
+    length(portais) > 1L &&
+    all(portais %in% PORTAIS_PADRAO_PARALELO) &&
+    requireNamespace("callr", quietly = TRUE) &&
+    file.exists("scripts/01_scraping.R")
+
+  if (usar_paralelo) {
+    log_event("INFO", sprintf("[PARALELO] Disparando %d portais simultaneamente: %s",
+                              length(portais), paste(portais, collapse = ", ")))
+    wd_atual <- getwd()
+    libs_atuais <- .libPaths()
+
+    workers <- stats::setNames(vector("list", length(portais)), portais)
+    for (p in portais) {
+      workers[[p]] <- tryCatch(
+        callr::r_bg(
+          func = function(portal_name, dt_ini, dt_fim, dir_raw_override, dir_logs_override) {
+            source("scripts/01_scraping.R", local = FALSE)
+            if (!is.null(dir_raw_override) && nzchar(dir_raw_override)) {
+              DIR_RAW <<- dir_raw_override
+              if (!dir.exists(DIR_RAW)) dir.create(DIR_RAW, recursive = TRUE, showWarnings = FALSE)
+            }
+            if (!is.null(dir_logs_override) && nzchar(dir_logs_override)) {
+              DIR_LOGS <<- dir_logs_override
+              LOG_TEXTO <<- file.path(DIR_LOGS, "scraping.log")
+              if (!dir.exists(DIR_LOGS)) dir.create(DIR_LOGS, recursive = TRUE, showWarnings = FALSE)
+            }
+            executar_coleta_portal(portal_name, dt_ini, dt_fim, registrar_log_csv = FALSE)
+          },
+          args = list(
+            portal_name = p,
+            dt_ini = data_inicio,
+            dt_fim = data_fim,
+            dir_raw_override = DIR_RAW,
+            dir_logs_override = DIR_LOGS
+          ),
+          wd = wd_atual,
+          libpath = libs_atuais,
+          user_profile = FALSE,
+          system_profile = FALSE,
+          cmdargs = c("--no-save", "--no-restore", "--no-init-file"),
+          supervise = TRUE
+        ),
+        error = function(e) {
+          log_event("WARN", sprintf("[PARALELO] Falha ao iniciar worker para %s (%s); executando sequencialmente.",
+                                    p, e$message))
+          NULL
+        }
+      )
     }
 
-    log_event("INFO", sprintf("Iniciando scraping para %s (%s a %s)", portal,
-                              format(data_inicio, "%d/%m/%Y"),
-                              format(data_fim, "%d/%m/%Y")))
-
-    df <- tryCatch(
-      coletor(data_inicio, data_fim),
-      error = function(e) {
-        log_event("ERROR", sprintf("[%s] Falha na coleta: %s", portal, conditionMessage(e)))
-        tibble()
+    resultados <- lapply(portais, function(p) {
+      proc <- workers[[p]]
+      if (is.null(proc)) {
+        return(executar_coleta_portal(p, data_inicio, data_fim, registrar_log_csv = TRUE))
       }
-    )
-    if (!is.data.frame(df) || nrow(df) == 0) return(tibble())
-
-    nome_arquivo <- sprintf("noticias_raw_%s_%s_%s.csv",
-                            portal,
-                            format(data_inicio, "%Y%m%d"),
-                            format(data_fim,    "%Y%m%d"))
-    caminho <- file.path(DIR_RAW, nome_arquivo)
-    ok_salvo <- tryCatch({
-      readr::write_csv(df, caminho)
-      TRUE
-    }, error = function(e) {
-      log_event("ERROR", sprintf("[%s] Falha ao salvar CSV em %s: %s", portal, caminho, e$message))
-      FALSE
+      proc$wait()
+      res <- tryCatch(
+        proc$get_result(),
+        error = function(e) {
+          log_event("ERROR", sprintf("[PARALELO][%s] Worker falhou: %s", p, conditionMessage(e)))
+          tibble()
+        }
+      )
+      if (is.data.frame(res) && nrow(res) > 0) {
+        registrar_log_coleta_csv(p, data_inicio, data_fim, res)
+      }
+      res
     })
-    if (ok_salvo) log_event("INFO", sprintf("[%s] Arquivo salvo em: %s", portal, caminho))
 
-    log_entry <- tibble(
-      timestamp   = Sys.time(),
-      data_inicio = data_inicio,
-      data_fim    = data_fim,
-      portal      = portal,
-      n_noticias  = nrow(df),
-      n_violentos = sum(df$crime_violento, na.rm = TRUE)
-    )
+    return(dplyr::bind_rows(resultados))
+  }
 
-    log_path <- file.path(DIR_LOGS, "scraping_log.csv")
-    tryCatch(
-      write_csv(log_entry, log_path, append = file.exists(log_path)),
-      error = function(e) log_event("WARN", sprintf("Falha ao registrar scraping_log.csv: %s", e$message))
-    )
-
-    df
+  resultados <- purrr::map(portais, function(portal) {
+    executar_coleta_portal(portal, data_inicio, data_fim, registrar_log_csv = TRUE)
   })
 
-  resultados %>% bind_rows()
+  dplyr::bind_rows(resultados)
 }
