@@ -52,7 +52,18 @@ dmin      <- format(min(df$data_publicacao, na.rm = TRUE), "%d/%m/%Y")
 dmax      <- format(max(df$data_publicacao, na.rm = TRUE), "%d/%m/%Y")
 atualizado_em <- format(Sys.time(), "%d/%m/%Y às %H:%M")
 
-# Serie mensal (crimes violentos x letais)
+# Serie diaria por portal para agregacao dinamica (diaria/semanal/mensal) no navegador
+serie_diaria_portal <- viol %>%
+  filter(!is.na(data_publicacao)) %>%
+  group_by(data = format(data_publicacao, "%Y-%m-%d"), portal) %>%
+  summarise(
+    violentos = n(),
+    letais = sum(categoria == "Crime Letal Violento", na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(data, portal)
+
+# Serie mensal (para resumo inicial e pico)
 serie_mensal <- viol %>%
   filter(!is.na(data_publicacao)) %>%
   mutate(mes = floor_date(data_publicacao, "month")) %>%
@@ -132,18 +143,20 @@ sintese_texto <- sprintf(
   htmlEscape(pico_mes_lbl)
 )
 
-# JSON para Chart.js
+# JSON para Chart.js + agregacao dinamica client-side
 js_data <- toJSON(list(
-  serie_labels = serie_labels,
-  serie_viol   = serie_mensal$violentos,
-  serie_letais = serie_mensal$letais,
-  tipos_labels = top_tipos$tipo_principal,
-  tipos_values = top_tipos$n,
-  tipos_colors = top_tipos$cor,
-  bg_labels    = bg_top$bigrama,
-  bg_values    = bg_top$n,
-  meio_labels  = meio_tab$meio_instrumento,
-  meio_values  = meio_tab$n,
+  daily         = serie_diaria_portal,
+  portais       = sort(unique(serie_diaria_portal$portal)),
+  serie_labels  = serie_labels,
+  serie_viol    = serie_mensal$violentos,
+  serie_letais  = serie_mensal$letais,
+  tipos_labels  = top_tipos$tipo_principal,
+  tipos_values  = top_tipos$n,
+  tipos_colors  = top_tipos$cor,
+  bg_labels     = bg_top$bigrama,
+  bg_values     = bg_top$n,
+  meio_labels   = meio_tab$meio_instrumento,
+  meio_values   = meio_tab$n,
   portal_labels = por_portal$portal,
   portal_values = por_portal$n
 ), auto_unbox = FALSE)
@@ -393,6 +406,80 @@ html_tpl <- '<!DOCTYPE html>
       margin: 0 0 16px;
     }
     .chart-wrap { position: relative; height: 310px; }
+    .chart-wrap-lg { position: relative; height: 360px; }
+
+    /* Controles dinamicos da serie temporal */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ctrl-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .seg-btn {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--navy);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .seg-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .seg-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+    .ctrl-select {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .ctrl-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .dynamic-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .dynamic-kpis strong { color: var(--navy); }
+    .dynamic-kpis .tag-pico { color: var(--crimson); font-weight: 700; }
 
     /* Pipeline Steps */
     .steps-grid {
@@ -471,7 +558,7 @@ html_tpl <- '<!DOCTYPE html>
 
   <section class="hero">
     <div class="container">
-      <span class="hero-badge">Observatório Experimental · Versão 1.4.0 · UFAM / ICET</span>
+      <span class="hero-badge">Observatório Experimental · Versão 1.4.1 · UFAM / ICET</span>
       <h1>Monitor de Crimes Violentos no Amazonas</h1>
       <p class="lead">
         Ciência de dados aplicada, mineração textual quali-quanti e pesquisa operacional para acompanhar a cobertura midiática de crimes violentos no estado do Amazonas.
@@ -525,16 +612,50 @@ html_tpl <- '<!DOCTYPE html>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>Evolução Mensal (Violentos × Letais)</h3>
-          <p class="takeaway">Pico mensal registrado em {{PICO_MES_LBL}}. Compare o volume total com a trajetória de letalidade.</p>
-          <div class="chart-wrap"><canvas id="chartSerie"></canvas></div>
+      <div class="card" style="margin-bottom:20px;">
+        <h3>Evolução Temporal Interativa (Dia a Dia, Semanal ou Mensal)</h3>
+        <p class="takeaway" id="takeawaySerieDinamica">Pico mensal registrado em {{PICO_MES_LBL}}. Use os controles abaixo para alternar escala, janela temporal e portal.</p>
+
+        <div class="controls-bar">
+          <div class="ctrl-group" role="group" aria-label="Escala temporal">
+            <span class="ctrl-label">Escala:</span>
+            <button type="button" class="seg-btn active" data-scale="day">Diária</button>
+            <button type="button" class="seg-btn" data-scale="week">Semanal</button>
+            <button type="button" class="seg-btn" data-scale="month">Mensal</button>
+          </div>
+          <div class="ctrl-group" role="group" aria-label="Janela de tempo">
+            <span class="ctrl-label">Janela:</span>
+            <button type="button" class="seg-btn" data-window="30">30d</button>
+            <button type="button" class="seg-btn active" data-window="90">90d</button>
+            <button type="button" class="seg-btn" data-window="180">6m</button>
+            <button type="button" class="seg-btn" data-window="all">Tudo</button>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">Portal:</span>
+            <select id="selPortal" class="ctrl-select" aria-label="Filtrar por portal">
+              <option value="ALL">Todos os portais</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-check"><input type="checkbox" id="chkMM" checked /> Média móvel (7)</label>
+            <label class="ctrl-check"><input type="checkbox" id="chkAcum" /> Acumulada</label>
+          </div>
         </div>
+
+        <div class="dynamic-kpis" id="dynStats"></div>
+        <div class="chart-wrap-lg"><canvas id="chartSerie"></canvas></div>
+      </div>
+
+      <div class="grid-2">
         <div class="card">
           <h3>Principais Tipos de Crime (cor = gravidade)</h3>
           <p class="takeaway">Cores semânticas destacam gravidade extrema (vermelho) e muito alta (terracota).</p>
           <div class="chart-wrap"><canvas id="chartTipos"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Cobertura por Portal Monitorado</h3>
+          <p class="takeaway">Distribuição de registros violentos entre os quatro portais acompanhados no Amazonas.</p>
+          <div class="chart-wrap"><canvas id="chartPortais"></canvas></div>
         </div>
       </div>
     </section>
@@ -636,36 +757,226 @@ html_tpl <- '<!DOCTYPE html>
   <script>
     const D = {{JS_DATA}};
 
-    new Chart(document.getElementById("chartSerie"), {
-      type: "line",
-      data: {
-        labels: D.serie_labels,
-        datasets: [
-          {
-            label: "Crimes violentos",
-            data: D.serie_viol,
-            borderColor: "#1B365D",
-            backgroundColor: "rgba(27, 54, 93, 0.10)",
-            fill: true,
-            tension: 0.25,
-            borderWidth: 2.5
-          },
-          {
-            label: "Crimes letais (CLV)",
-            data: D.serie_letais,
-            borderColor: "#991B1B",
-            backgroundColor: "rgba(153, 27, 27, 0.08)",
-            fill: false,
-            tension: 0.25,
-            borderWidth: 2.2
+    // Popular seletor de portais
+    const selPortal = document.getElementById("selPortal");
+    (D.portais || []).forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = p;
+      selPortal.appendChild(opt);
+    });
+
+    const state = { scale: "day", window: "90", portal: "ALL", mm: true, acum: false };
+    let chartSerie = null;
+
+    const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+
+    function parseISO(s) {
+      const [y, m, d] = s.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+    function fmtISO(dt) {
+      return dt.toISOString().slice(0, 10);
+    }
+    function fmtBR(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+    function bucketKey(iso, scale) {
+      if (scale === "day") return iso;
+      const dt = parseISO(iso);
+      if (scale === "month") return iso.slice(0, 7) + "-01";
+      // week: segunda-feira da semana
+      const day = dt.getUTCDay();
+      const diff = (day === 0 ? -6 : 1 - day);
+      dt.setUTCDate(dt.getUTCDate() + diff);
+      return fmtISO(dt);
+    }
+    function bucketLabel(key, scale) {
+      const [y, m, d] = key.split("-");
+      if (scale === "month") return `${MESES[Number(m) - 1]}/${y}`;
+      return `${d}/${m}/${y.slice(2)}`;
+    }
+    function movingAvg(arr, k) {
+      return arr.map((_, i) => {
+        const start = Math.max(0, i - k + 1);
+        const slice = arr.slice(start, i + 1);
+        const sum = slice.reduce((a, b) => a + b, 0);
+        return Number((sum / slice.length).toFixed(2));
+      });
+    }
+
+    function renderSerieDinamica() {
+      const rows = (D.daily || []).filter(r => state.portal === "ALL" || r.portal === state.portal);
+      if (!rows.length) return;
+
+      const maxISO = rows.reduce((m, r) => (r.data > m ? r.data : m), rows[0].data);
+      const maxDt = parseISO(maxISO);
+      let minISO = rows.reduce((m, r) => (r.data < m ? r.data : m), rows[0].data);
+
+      if (state.window !== "all") {
+        const cut = new Date(maxDt.getTime());
+        cut.setUTCDate(cut.getUTCDate() - Number(state.window));
+        const cutISO = fmtISO(cut);
+        if (cutISO > minISO) minISO = cutISO;
+      }
+
+      const filtrados = rows.filter(r => r.data >= minISO && r.data <= maxISO);
+      const map = new Map();
+
+      // Preencher dias contínuos quando escala = day (para nao esconder dias zerados)
+      if (state.scale === "day") {
+        const cur = parseISO(minISO);
+        while (cur <= maxDt) {
+          map.set(fmtISO(cur), { v: 0, l: 0 });
+          cur.setUTCDate(cur.getUTCDate() + 1);
+        }
+      }
+
+      filtrados.forEach(r => {
+        const k = bucketKey(r.data, state.scale);
+        const prev = map.get(k) || { v: 0, l: 0 };
+        prev.v += Number(r.violentos || 0);
+        prev.l += Number(r.letais || 0);
+        map.set(k, prev);
+      });
+
+      const keys = Array.from(map.keys()).sort();
+      const labels = keys.map(k => bucketLabel(k, state.scale));
+      let violArr = keys.map(k => map.get(k).v);
+      let letalArr = keys.map(k => map.get(k).l);
+
+      const totV = violArr.reduce((a, b) => a + b, 0);
+      const totL = letalArr.reduce((a, b) => a + b, 0);
+      const mediaV = violArr.length ? (totV / violArr.length) : 0;
+      let maxIdx = 0;
+      violArr.forEach((v, i) => { if (v > violArr[maxIdx]) maxIdx = i; });
+
+      // Tendencia: 2a metade vs 1a metade
+      const mid = Math.floor(violArr.length / 2);
+      let tendTxt = "estável";
+      if (mid >= 2) {
+        const s1 = violArr.slice(0, mid).reduce((a, b) => a + b, 0);
+        const s2 = violArr.slice(mid).reduce((a, b) => a + b, 0);
+        if (s1 > 0) {
+          const pct = (((s2 - s1) / s1) * 100).toFixed(1).replace(".", ",");
+          tendTxt = s2 > s1 ? `▲ +${pct}% na 2ª metade` : (s2 < s1 ? `▼ ${pct}% na 2ª metade` : "estável");
+        }
+      }
+
+      if (state.acum) {
+        let av = 0, al = 0;
+        violArr = violArr.map(x => (av += x));
+        letalArr = letalArr.map(x => (al += x));
+      }
+
+      const scaleNome = state.scale === "day" ? "dia" : (state.scale === "week" ? "semana" : "mês");
+      const portalNome = state.portal === "ALL" ? "todos os portais" : state.portal;
+
+      document.getElementById("takeawaySerieDinamica").innerHTML =
+        `Exibindo evolução <strong>${state.acum ? "acumulada " : ""}por ${scaleNome}</strong> (${fmtBR(minISO)} a ${fmtBR(maxISO)}) em <strong>${portalNome}</strong> — tendência: <strong>${tendTxt}</strong>.`;
+
+      document.getElementById("dynStats").innerHTML = `
+        <span>Violentos no recorte: <strong>${totV.toLocaleString("pt-BR")}</strong></span>
+        <span>Letais (CLV): <strong>${totL.toLocaleString("pt-BR")}</strong></span>
+        <span>Média por ${scaleNome}: <strong>${mediaV.toFixed(1).replace(".", ",")}</strong></span>
+        <span>Pico: <span class="tag-pico">${labels[maxIdx] || "—"} (${(map.get(keys[maxIdx])?.v || 0)} notícias)</span></span>
+      `;
+
+      const datasets = [
+        {
+          label: state.acum ? "Crimes violentos (acum.)" : "Crimes violentos",
+          data: violArr,
+          borderColor: "#1B365D",
+          backgroundColor: "rgba(27, 54, 93, 0.10)",
+          fill: true,
+          tension: 0.2,
+          borderWidth: 2,
+          pointRadius: state.scale === "day" && violArr.length > 45 ? 1.5 : 3
+        },
+        {
+          label: state.acum ? "Crimes letais (acum.)" : "Crimes letais (CLV)",
+          data: letalArr,
+          borderColor: "#991B1B",
+          backgroundColor: "rgba(153, 27, 27, 0.08)",
+          fill: false,
+          tension: 0.2,
+          borderWidth: 2,
+          pointRadius: state.scale === "day" && letalArr.length > 45 ? 1.5 : 3
+        }
+      ];
+
+      if (state.mm && !state.acum && violArr.length >= 4) {
+        datasets.push({
+          label: "Média móvel (7)",
+          data: movingAvg(violArr, 7),
+          borderColor: "#0F766E",
+          borderWidth: 2.5,
+          borderDash: [5, 4],
+          fill: false,
+          pointRadius: 0,
+          tension: 0.25
+        });
+      }
+
+      if (chartSerie) chartSerie.destroy();
+      chartSerie = new Chart(document.getElementById("chartSerie"), {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "top" } },
+          scales: {
+            x: { ticks: { maxTicksLimit: 14 } },
+            y: { beginAtZero: true }
           }
-        ]
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-scale]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-scale]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.scale = btn.dataset.scale;
+        renderSerieDinamica();
+      });
+    });
+
+    document.querySelectorAll("[data-window]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-window]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.window = btn.dataset.window;
+        renderSerieDinamica();
+      });
+    });
+
+    selPortal.addEventListener("change", () => { state.portal = selPortal.value; renderSerieDinamica(); });
+    document.getElementById("chkMM").addEventListener("change", e => { state.mm = e.target.checked; renderSerieDinamica(); });
+    document.getElementById("chkAcum").addEventListener("change", e => { state.acum = e.target.checked; renderSerieDinamica(); });
+
+    renderSerieDinamica();
+
+    new Chart(document.getElementById("chartPortais"), {
+      type: "bar",
+      data: {
+        labels: D.portal_labels,
+        datasets: [{
+          label: "Crimes violentos",
+          data: D.portal_values,
+          backgroundColor: D.portal_labels.map((_, i) => i === 0 ? "#1B365D" : "#0F766E"),
+          borderRadius: 6
+        }]
       },
       options: {
+        indexAxis: "y",
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "top" } },
-        scales: { y: { beginAtZero: true } }
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true } }
       }
     });
 

@@ -243,6 +243,80 @@
       margin: 0 0 16px;
     }
     .chart-wrap { position: relative; height: 310px; }
+    .chart-wrap-lg { position: relative; height: 360px; }
+
+    /* Controles dinamicos da serie temporal */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ctrl-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .seg-btn {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--navy);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .seg-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .seg-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+    .ctrl-select {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .ctrl-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .dynamic-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .dynamic-kpis strong { color: var(--navy); }
+    .dynamic-kpis .tag-pico { color: var(--crimson); font-weight: 700; }
 
     /* Pipeline Steps */
     .steps-grid {
@@ -321,7 +395,7 @@
 
   <section class="hero">
     <div class="container">
-      <span class="hero-badge">Observatório Experimental · Versão 1.4.0 · UFAM / ICET</span>
+      <span class="hero-badge">Observatório Experimental · Versão 1.4.1 · UFAM / ICET</span>
       <h1>Monitor de Crimes Violentos no Amazonas</h1>
       <p class="lead">
         Ciência de dados aplicada, mineração textual quali-quanti e pesquisa operacional para acompanhar a cobertura midiática de crimes violentos no estado do Amazonas.
@@ -339,7 +413,7 @@
         <img src="assets/logo_nupec.jpg" alt="NuPeC" />
         <img src="assets/Logo_UFAM.png" alt="UFAM" />
         <img src="assets/Logomarca ICET sem fundo PNG P.png" alt="ICET" />
-        <span class="hero-meta">Base atualizada: 15/12/2026 às 21:23 · Período: 18/01/2025 a 15/12/2026</span>
+        <span class="hero-meta">Base atualizada: 15/12/2026 às 21:40 · Período: 18/01/2025 a 15/12/2026</span>
       </div>
     </div>
   </section>
@@ -349,23 +423,23 @@
     <section id="indicadores">
       <div class="story-brief">
         <div class="section-kicker">Síntese Executiva</div>
-        <p>Entre <strong>18/01/2025</strong> e <strong>15/12/2026</strong>, o monitor consolidou <strong>2.679 notícias</strong> de 4 portais do Amazonas, identificando <strong>1.050 registros de crimes violentos</strong> — dos quais <strong>513 (48,9%)</strong> correspondem a crimes letais violentos. Os dois tipos predominantes, <strong>Homicídio</strong> (466) e <strong>Tráfico de Drogas/Facções</strong> (146), concentram <strong>58,3%</strong> das ocorrências violentas, com pico mensal em <strong>Dez/2025 (237 ocorrências)</strong>.</p>
+        <p>Entre <strong>18/01/2025</strong> e <strong>15/12/2026</strong>, o monitor consolidou <strong>2.825 notícias</strong> de 4 portais do Amazonas, identificando <strong>1.109 registros de crimes violentos</strong> — dos quais <strong>542 (48,9%)</strong> correspondem a crimes letais violentos. Os dois tipos predominantes, <strong>Homicídio</strong> (489) e <strong>Tráfico de Drogas/Facções</strong> (151), concentram <strong>57,7%</strong> das ocorrências violentas, com pico mensal em <strong>Dez/2025 (237 ocorrências)</strong>.</p>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Notícias consolidadas</div>
-          <div class="kpi-value">2.679</div>
+          <div class="kpi-value">2.825</div>
           <div class="kpi-sub">18/01/2025 a 15/12/2026</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Crimes violentos</div>
-          <div class="kpi-value">1.050</div>
+          <div class="kpi-value">1.109</div>
           <div class="kpi-sub">Recorte classificado pelo pipeline</div>
         </div>
         <div class="kpi-card letal">
           <div class="kpi-label">Crimes letais (CLV)</div>
-          <div class="kpi-value">513</div>
+          <div class="kpi-value">542</div>
           <div class="kpi-sub">48,9% dos crimes violentos</div>
         </div>
         <div class="kpi-card teal">
@@ -375,16 +449,50 @@
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>Evolução Mensal (Violentos × Letais)</h3>
-          <p class="takeaway">Pico mensal registrado em Dez/2025 (237 ocorrências). Compare o volume total com a trajetória de letalidade.</p>
-          <div class="chart-wrap"><canvas id="chartSerie"></canvas></div>
+      <div class="card" style="margin-bottom:20px;">
+        <h3>Evolução Temporal Interativa (Dia a Dia, Semanal ou Mensal)</h3>
+        <p class="takeaway" id="takeawaySerieDinamica">Pico mensal registrado em Dez/2025 (237 ocorrências). Use os controles abaixo para alternar escala, janela temporal e portal.</p>
+
+        <div class="controls-bar">
+          <div class="ctrl-group" role="group" aria-label="Escala temporal">
+            <span class="ctrl-label">Escala:</span>
+            <button type="button" class="seg-btn active" data-scale="day">Diária</button>
+            <button type="button" class="seg-btn" data-scale="week">Semanal</button>
+            <button type="button" class="seg-btn" data-scale="month">Mensal</button>
+          </div>
+          <div class="ctrl-group" role="group" aria-label="Janela de tempo">
+            <span class="ctrl-label">Janela:</span>
+            <button type="button" class="seg-btn" data-window="30">30d</button>
+            <button type="button" class="seg-btn active" data-window="90">90d</button>
+            <button type="button" class="seg-btn" data-window="180">6m</button>
+            <button type="button" class="seg-btn" data-window="all">Tudo</button>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">Portal:</span>
+            <select id="selPortal" class="ctrl-select" aria-label="Filtrar por portal">
+              <option value="ALL">Todos os portais</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-check"><input type="checkbox" id="chkMM" checked /> Média móvel (7)</label>
+            <label class="ctrl-check"><input type="checkbox" id="chkAcum" /> Acumulada</label>
+          </div>
         </div>
+
+        <div class="dynamic-kpis" id="dynStats"></div>
+        <div class="chart-wrap-lg"><canvas id="chartSerie"></canvas></div>
+      </div>
+
+      <div class="grid-2">
         <div class="card">
           <h3>Principais Tipos de Crime (cor = gravidade)</h3>
           <p class="takeaway">Cores semânticas destacam gravidade extrema (vermelho) e muito alta (terracota).</p>
           <div class="chart-wrap"><canvas id="chartTipos"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Cobertura por Portal Monitorado</h3>
+          <p class="takeaway">Distribuição de registros violentos entre os quatro portais acompanhados no Amazonas.</p>
+          <div class="chart-wrap"><canvas id="chartPortais"></canvas></div>
         </div>
       </div>
     </section>
@@ -401,7 +509,7 @@
         </div>
         <div class="card">
           <h3>Meio / Instrumento Explícito nas Manchetes</h3>
-          <p class="takeaway">Codificação temática qualitativa (inclui detecção de 22 ocorrências em ambiente fluvial/embarcações no AM).</p>
+          <p class="takeaway">Codificação temática qualitativa (inclui detecção de 24 ocorrências em ambiente fluvial/embarcações no AM).</p>
           <div class="chart-wrap"><canvas id="chartMeio"></canvas></div>
         </div>
       </div>
@@ -484,38 +592,228 @@
   </footer>
 
   <script>
-    const D = {"serie_labels":["Jan/2025","Mai/2025","Jun/2025","Jul/2025","Ago/2025","Set/2025","Out/2025","Nov/2025","Dez/2025","Jan/2026","Nov/2026","Dez/2026"],"serie_viol":[1,13,89,96,80,90,175,141,237,2,58,68],"serie_letais":[1,7,44,44,37,37,96,61,132,2,26,26],"tipos_labels":["Homicídio","Tráfico de Drogas/Facções","Roubo/Assalto","Estupro","Estupro de Vulnerável","Agressão Doméstica","Sequestro/Cárcere Privado","Feminicídio"],"tipos_values":[466,146,108,88,63,37,26,23],"tipos_colors":["#991B1B","#B45309","#B45309","#991B1B","#991B1B","#B45309","#C2410C","#991B1B"],"bg_labels":["zona leste","ex companheira","tentar matar","morto tiros","divulga imagem","zona norte","comando vermelho","encontrado morto"],"bg_values":[42,34,33,24,19,19,18,18],"meio_labels":["Arma de fogo","Entorpecentes","Arma branca","Agressão física / objeto","Veículo / embarcação"],"meio_values":[87,77,74,37,20],"portal_labels":["acritica","emtempo","g1_amazonas","d24am"],"portal_values":[678,301,38,33]};
+    const D = {"daily":[{"data":"2025-01-21","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-27","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-29","portal":"acritica","violentos":3,"letais":2},{"data":"2025-05-30","portal":"acritica","violentos":6,"letais":1},{"data":"2025-05-31","portal":"acritica","violentos":2,"letais":2},{"data":"2025-06-01","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-02","portal":"acritica","violentos":4,"letais":2},{"data":"2025-06-03","portal":"acritica","violentos":4,"letais":2},{"data":"2025-06-04","portal":"acritica","violentos":1,"letais":0},{"data":"2025-06-05","portal":"acritica","violentos":5,"letais":3},{"data":"2025-06-06","portal":"acritica","violentos":4,"letais":1},{"data":"2025-06-07","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-08","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-09","portal":"acritica","violentos":4,"letais":1},{"data":"2025-06-10","portal":"acritica","violentos":5,"letais":1},{"data":"2025-06-11","portal":"acritica","violentos":6,"letais":2},{"data":"2025-06-12","portal":"acritica","violentos":7,"letais":4},{"data":"2025-06-13","portal":"acritica","violentos":5,"letais":0},{"data":"2025-06-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-15","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-16","portal":"acritica","violentos":4,"letais":3},{"data":"2025-06-17","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-18","portal":"acritica","violentos":6,"letais":2},{"data":"2025-06-19","portal":"acritica","violentos":3,"letais":3},{"data":"2025-06-20","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-21","portal":"acritica","violentos":4,"letais":3},{"data":"2025-06-22","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-23","portal":"acritica","violentos":1,"letais":0},{"data":"2025-06-24","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-25","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-27","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-28","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-29","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-30","portal":"acritica","violentos":2,"letais":1},{"data":"2025-07-01","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-02","portal":"acritica","violentos":4,"letais":2},{"data":"2025-07-03","portal":"acritica","violentos":4,"letais":2},{"data":"2025-07-04","portal":"acritica","violentos":2,"letais":2},{"data":"2025-07-06","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-07","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-08","portal":"acritica","violentos":3,"letais":2},{"data":"2025-07-09","portal":"acritica","violentos":7,"letais":3},{"data":"2025-07-10","portal":"acritica","violentos":5,"letais":1},{"data":"2025-07-11","portal":"acritica","violentos":5,"letais":2},{"data":"2025-07-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-07-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-07-15","portal":"acritica","violentos":6,"letais":2},{"data":"2025-07-16","portal":"acritica","violentos":4,"letais":4},{"data":"2025-07-17","portal":"acritica","violentos":4,"letais":1},{"data":"2025-07-18","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-21","portal":"acritica","violentos":2,"letais":0},{"data":"2025-07-22","portal":"acritica","violentos":3,"letais":2},{"data":"2025-07-23","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-24","portal":"acritica","violentos":4,"letais":1},{"data":"2025-07-25","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-26","portal":"acritica","violentos":2,"letais":0},{"data":"2025-07-27","portal":"acritica","violentos":2,"letais":2},{"data":"2025-07-28","portal":"acritica","violentos":6,"letais":3},{"data":"2025-07-29","portal":"acritica","violentos":8,"letais":4},{"data":"2025-07-30","portal":"acritica","violentos":7,"letais":6},{"data":"2025-07-31","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-01","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-03","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-04","portal":"acritica","violentos":3,"letais":3},{"data":"2025-08-05","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-06","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-08","portal":"acritica","violentos":4,"letais":3},{"data":"2025-08-09","portal":"acritica","violentos":2,"letais":0},{"data":"2025-08-11","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-12","portal":"acritica","violentos":1,"letais":1},{"data":"2025-08-13","portal":"acritica","violentos":7,"letais":1},{"data":"2025-08-14","portal":"acritica","violentos":2,"letais":2},{"data":"2025-08-15","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-17","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-18","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-19","portal":"acritica","violentos":4,"letais":2},{"data":"2025-08-20","portal":"acritica","violentos":5,"letais":4},{"data":"2025-08-21","portal":"acritica","violentos":5,"letais":3},{"data":"2025-08-22","portal":"acritica","violentos":4,"letais":3},{"data":"2025-08-23","portal":"acritica","violentos":6,"letais":2},{"data":"2025-08-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-08-25","portal":"acritica","violentos":2,"letais":1},{"data":"2025-08-26","portal":"acritica","violentos":3,"letais":1},{"data":"2025-08-27","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-28","portal":"acritica","violentos":7,"letais":3},{"data":"2025-08-29","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-30","portal":"acritica","violentos":1,"letais":1},{"data":"2025-08-31","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-01","portal":"acritica","violentos":3,"letais":0},{"data":"2025-09-02","portal":"acritica","violentos":5,"letais":2},{"data":"2025-09-03","portal":"acritica","violentos":4,"letais":1},{"data":"2025-09-04","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-05","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-06","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-08","portal":"acritica","violentos":2,"letais":1},{"data":"2025-09-09","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-10","portal":"acritica","violentos":6,"letais":2},{"data":"2025-09-11","portal":"acritica","violentos":4,"letais":0},{"data":"2025-09-12","portal":"acritica","violentos":4,"letais":2},{"data":"2025-09-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-15","portal":"acritica","violentos":3,"letais":1},{"data":"2025-09-16","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-17","portal":"acritica","violentos":3,"letais":1},{"data":"2025-09-18","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-19","portal":"acritica","violentos":5,"letais":1},{"data":"2025-09-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-21","portal":"acritica","violentos":3,"letais":0},{"data":"2025-09-22","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-23","portal":"acritica","violentos":2,"letais":2},{"data":"2025-09-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-25","portal":"acritica","violentos":6,"letais":4},{"data":"2025-09-26","portal":"acritica","violentos":3,"letais":2},{"data":"2025-09-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-29","portal":"acritica","violentos":6,"letais":5},{"data":"2025-09-29","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-09-30","portal":"acritica","violentos":3,"letais":2},{"data":"2025-09-30","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-10-01","portal":"acritica","violentos":6,"letais":4},{"data":"2025-10-01","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-02","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-02","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-10-03","portal":"acritica","violentos":4,"letais":0},{"data":"2025-10-03","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-04","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-04","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-10-05","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-06","portal":"acritica","violentos":3,"letais":0},{"data":"2025-10-06","portal":"emtempo","violentos":6,"letais":1},{"data":"2025-10-07","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-07","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-08","portal":"acritica","violentos":6,"letais":1},{"data":"2025-10-08","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-10-09","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-09","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-10-10","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-10","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-10-12","portal":"acritica","violentos":3,"letais":0},{"data":"2025-10-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-13","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-10-14","portal":"acritica","violentos":4,"letais":1},{"data":"2025-10-14","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-10-15","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-15","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-10-16","portal":"acritica","violentos":6,"letais":4},{"data":"2025-10-16","portal":"emtempo","violentos":6,"letais":4},{"data":"2025-10-17","portal":"acritica","violentos":1,"letais":0},{"data":"2025-10-17","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-18","portal":"acritica","violentos":3,"letais":1},{"data":"2025-10-18","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-19","portal":"acritica","violentos":1,"letais":0},{"data":"2025-10-19","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-20","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-20","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-10-21","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-21","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-10-22","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-22","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-23","portal":"acritica","violentos":3,"letais":2},{"data":"2025-10-23","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-10-24","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-24","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-26","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-27","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-27","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-10-28","portal":"acritica","violentos":5,"letais":3},{"data":"2025-10-28","portal":"emtempo","violentos":6,"letais":3},{"data":"2025-10-29","portal":"acritica","violentos":5,"letais":3},{"data":"2025-10-29","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-10-30","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-30","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-10-31","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-01","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-01","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-03","portal":"acritica","violentos":2,"letais":1},{"data":"2025-11-03","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-11-04","portal":"acritica","violentos":4,"letais":2},{"data":"2025-11-04","portal":"emtempo","violentos":3,"letais":3},{"data":"2025-11-05","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-05","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-06","portal":"acritica","violentos":6,"letais":3},{"data":"2025-11-06","portal":"emtempo","violentos":7,"letais":3},{"data":"2025-11-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-07","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-11-08","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-09","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-09","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-10","portal":"acritica","violentos":5,"letais":0},{"data":"2025-11-10","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-11-11","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-11","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-12","portal":"acritica","violentos":4,"letais":2},{"data":"2025-11-12","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-11-13","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-13","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-11-14","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-15","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-15","portal":"emtempo","violentos":3,"letais":1},{"data":"2025-11-16","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-11-17","portal":"acritica","violentos":4,"letais":1},{"data":"2025-11-18","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-18","portal":"emtempo","violentos":6,"letais":5},{"data":"2025-11-19","portal":"acritica","violentos":5,"letais":2},{"data":"2025-11-19","portal":"emtempo","violentos":5,"letais":1},{"data":"2025-11-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-20","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-21","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-11-22","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-22","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-11-24","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-25","portal":"acritica","violentos":3,"letais":0},{"data":"2025-11-25","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-11-26","portal":"acritica","violentos":2,"letais":0},{"data":"2025-11-26","portal":"emtempo","violentos":7,"letais":3},{"data":"2025-11-27","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-27","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-11-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-28","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-11-29","portal":"acritica","violentos":2,"letais":1},{"data":"2025-11-29","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-30","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-01","portal":"acritica","violentos":1,"letais":0},{"data":"2025-12-01","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-12-02","portal":"acritica","violentos":8,"letais":3},{"data":"2025-12-02","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-03","portal":"acritica","violentos":4,"letais":1},{"data":"2025-12-03","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-12-04","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-04","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-05","portal":"acritica","violentos":7,"letais":3},{"data":"2025-12-05","portal":"emtempo","violentos":5,"letais":1},{"data":"2025-12-08","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-08","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-12-09","portal":"acritica","violentos":5,"letais":5},{"data":"2025-12-09","portal":"emtempo","violentos":6,"letais":5},{"data":"2025-12-10","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-10","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-12-10","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-11","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-11","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-11","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-12","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-12","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-12","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-13","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-13","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-13","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-14","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-14","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-15","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-15","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-16","portal":"acritica","violentos":5,"letais":2},{"data":"2025-12-16","portal":"d24am","violentos":4,"letais":3},{"data":"2025-12-16","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-16","portal":"g1_amazonas","violentos":2,"letais":1},{"data":"2025-12-17","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-17","portal":"d24am","violentos":1,"letais":0},{"data":"2025-12-17","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-17","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-18","portal":"acritica","violentos":3,"letais":0},{"data":"2025-12-18","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-19","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-19","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-12-19","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-20","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-12-20","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-21","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-21","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-22","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-22","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-23","portal":"acritica","violentos":2,"letais":2},{"data":"2025-12-23","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-12-23","portal":"g1_amazonas","violentos":6,"letais":5},{"data":"2025-12-24","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-24","portal":"g1_amazonas","violentos":1,"letais":0},{"data":"2025-12-25","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-26","portal":"acritica","violentos":7,"letais":4},{"data":"2025-12-26","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-12-26","portal":"g1_amazonas","violentos":3,"letais":2},{"data":"2025-12-27","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-27","portal":"d24am","violentos":4,"letais":3},{"data":"2025-12-27","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-12-27","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-28","portal":"d24am","violentos":3,"letais":2},{"data":"2025-12-28","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-29","portal":"acritica","violentos":2,"letais":1},{"data":"2025-12-29","portal":"d24am","violentos":10,"letais":3},{"data":"2025-12-29","portal":"emtempo","violentos":6,"letais":2},{"data":"2025-12-29","portal":"g1_amazonas","violentos":4,"letais":3},{"data":"2025-12-30","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-30","portal":"d24am","violentos":4,"letais":2},{"data":"2025-12-30","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-12-30","portal":"g1_amazonas","violentos":3,"letais":1},{"data":"2025-12-31","portal":"d24am","violentos":1,"letais":1},{"data":"2025-12-31","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-12-31","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2026-01-01","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2026-07-20","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-07-23","portal":"emtempo","violentos":3,"letais":2},{"data":"2026-07-25","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-26","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-27","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-28","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-29","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-02","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-03","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-08-04","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-05","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-09","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-10","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-11","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-12","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-13","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-15","portal":"emtempo","violentos":2,"letais":1},{"data":"2026-08-16","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-17","portal":"emtempo","violentos":3,"letais":3},{"data":"2026-08-18","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-24","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-25","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-26","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-27","portal":"emtempo","violentos":4,"letais":0},{"data":"2026-08-30","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-09-01","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-09-17","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-09-19","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-08","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-10","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-10-12","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-10-15","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-20","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-04","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-06","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-08","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-09","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-10","portal":"emtempo","violentos":3,"letais":1},{"data":"2026-11-12","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-13","portal":"emtempo","violentos":2,"letais":1},{"data":"2026-11-18","portal":"acritica","violentos":1,"letais":0},{"data":"2026-11-18","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-19","portal":"acritica","violentos":6,"letais":2},{"data":"2026-11-19","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-20","portal":"acritica","violentos":1,"letais":0},{"data":"2026-11-21","portal":"acritica","violentos":2,"letais":0},{"data":"2026-11-21","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-22","portal":"acritica","violentos":2,"letais":0},{"data":"2026-11-22","portal":"emtempo","violentos":3,"letais":2},{"data":"2026-11-23","portal":"acritica","violentos":4,"letais":1},{"data":"2026-11-23","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-24","portal":"acritica","violentos":10,"letais":4},{"data":"2026-11-24","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-25","portal":"acritica","violentos":3,"letais":0},{"data":"2026-11-25","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-26","portal":"acritica","violentos":1,"letais":1},{"data":"2026-11-27","portal":"acritica","violentos":5,"letais":2},{"data":"2026-11-27","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-28","portal":"acritica","violentos":1,"letais":1},{"data":"2026-11-29","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-30","portal":"acritica","violentos":7,"letais":4},{"data":"2026-11-30","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-01","portal":"acritica","violentos":9,"letais":3},{"data":"2026-12-02","portal":"acritica","violentos":14,"letais":8},{"data":"2026-12-03","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-04","portal":"acritica","violentos":7,"letais":2},{"data":"2026-12-05","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-05","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-12-07","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-08","portal":"acritica","violentos":3,"letais":1},{"data":"2026-12-09","portal":"acritica","violentos":4,"letais":2},{"data":"2026-12-09","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-10","portal":"acritica","violentos":7,"letais":2},{"data":"2026-12-10","portal":"d24am","violentos":2,"letais":0},{"data":"2026-12-11","portal":"acritica","violentos":4,"letais":2},{"data":"2026-12-12","portal":"acritica","violentos":1,"letais":0},{"data":"2026-12-12","portal":"d24am","violentos":1,"letais":1},{"data":"2026-12-13","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-13","portal":"d24am","violentos":1,"letais":1},{"data":"2026-12-14","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-14","portal":"d24am","violentos":1,"letais":0},{"data":"2026-12-14","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-14","portal":"g1_amazonas","violentos":1,"letais":0},{"data":"2026-12-15","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-15","portal":"d24am","violentos":1,"letais":0},{"data":"2026-12-15","portal":"g1_amazonas","violentos":1,"letais":0}],"portais":["acritica","d24am","emtempo","g1_amazonas"],"serie_labels":["Jan/2025","Mai/2025","Jun/2025","Jul/2025","Ago/2025","Set/2025","Out/2025","Nov/2025","Dez/2025","Jan/2026","Jul/2026","Ago/2026","Set/2026","Out/2026","Nov/2026","Dez/2026"],"serie_viol":[1,13,89,96,80,90,175,141,237,2,10,29,4,5,68,69],"serie_letais":[1,7,44,44,37,37,96,61,132,2,8,13,2,3,29,26],"tipos_labels":["Homicídio","Tráfico de Drogas/Facções","Roubo/Assalto","Estupro","Estupro de Vulnerável","Agressão Doméstica","Sequestro/Cárcere Privado","Esfaqueamento"],"tipos_values":[489,151,114,89,65,38,33,26],"tipos_colors":["#991B1B","#B45309","#B45309","#991B1B","#991B1B","#B45309","#C2410C","#B45309"],"bg_labels":["zona leste","ex companheira","tentar matar","morto tiros","encontrado morto","comando vermelho","divulga imagem","zona norte"],"bg_values":[44,35,33,25,21,19,19,19],"meio_labels":["Arma de fogo","Arma branca","Entorpecentes","Agressão física / objeto","Veículo / embarcação"],"meio_values":[92,82,78,39,22],"portal_labels":["acritica","emtempo","g1_amazonas","d24am"],"portal_values":[679,359,38,33]};
 
-    new Chart(document.getElementById("chartSerie"), {
-      type: "line",
-      data: {
-        labels: D.serie_labels,
-        datasets: [
-          {
-            label: "Crimes violentos",
-            data: D.serie_viol,
-            borderColor: "#1B365D",
-            backgroundColor: "rgba(27, 54, 93, 0.10)",
-            fill: true,
-            tension: 0.25,
-            borderWidth: 2.5
-          },
-          {
-            label: "Crimes letais (CLV)",
-            data: D.serie_letais,
-            borderColor: "#991B1B",
-            backgroundColor: "rgba(153, 27, 27, 0.08)",
-            fill: false,
-            tension: 0.25,
-            borderWidth: 2.2
+    // Popular seletor de portais
+    const selPortal = document.getElementById("selPortal");
+    (D.portais || []).forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = p;
+      selPortal.appendChild(opt);
+    });
+
+    const state = { scale: "day", window: "90", portal: "ALL", mm: true, acum: false };
+    let chartSerie = null;
+
+    const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+
+    function parseISO(s) {
+      const [y, m, d] = s.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+    function fmtISO(dt) {
+      return dt.toISOString().slice(0, 10);
+    }
+    function fmtBR(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+    function bucketKey(iso, scale) {
+      if (scale === "day") return iso;
+      const dt = parseISO(iso);
+      if (scale === "month") return iso.slice(0, 7) + "-01";
+      // week: segunda-feira da semana
+      const day = dt.getUTCDay();
+      const diff = (day === 0 ? -6 : 1 - day);
+      dt.setUTCDate(dt.getUTCDate() + diff);
+      return fmtISO(dt);
+    }
+    function bucketLabel(key, scale) {
+      const [y, m, d] = key.split("-");
+      if (scale === "month") return `${MESES[Number(m) - 1]}/${y}`;
+      return `${d}/${m}/${y.slice(2)}`;
+    }
+    function movingAvg(arr, k) {
+      return arr.map((_, i) => {
+        const start = Math.max(0, i - k + 1);
+        const slice = arr.slice(start, i + 1);
+        const sum = slice.reduce((a, b) => a + b, 0);
+        return Number((sum / slice.length).toFixed(2));
+      });
+    }
+
+    function renderSerieDinamica() {
+      const rows = (D.daily || []).filter(r => state.portal === "ALL" || r.portal === state.portal);
+      if (!rows.length) return;
+
+      const maxISO = rows.reduce((m, r) => (r.data > m ? r.data : m), rows[0].data);
+      const maxDt = parseISO(maxISO);
+      let minISO = rows.reduce((m, r) => (r.data < m ? r.data : m), rows[0].data);
+
+      if (state.window !== "all") {
+        const cut = new Date(maxDt.getTime());
+        cut.setUTCDate(cut.getUTCDate() - Number(state.window));
+        const cutISO = fmtISO(cut);
+        if (cutISO > minISO) minISO = cutISO;
+      }
+
+      const filtrados = rows.filter(r => r.data >= minISO && r.data <= maxISO);
+      const map = new Map();
+
+      // Preencher dias contínuos quando escala = day (para nao esconder dias zerados)
+      if (state.scale === "day") {
+        const cur = parseISO(minISO);
+        while (cur <= maxDt) {
+          map.set(fmtISO(cur), { v: 0, l: 0 });
+          cur.setUTCDate(cur.getUTCDate() + 1);
+        }
+      }
+
+      filtrados.forEach(r => {
+        const k = bucketKey(r.data, state.scale);
+        const prev = map.get(k) || { v: 0, l: 0 };
+        prev.v += Number(r.violentos || 0);
+        prev.l += Number(r.letais || 0);
+        map.set(k, prev);
+      });
+
+      const keys = Array.from(map.keys()).sort();
+      const labels = keys.map(k => bucketLabel(k, state.scale));
+      let violArr = keys.map(k => map.get(k).v);
+      let letalArr = keys.map(k => map.get(k).l);
+
+      const totV = violArr.reduce((a, b) => a + b, 0);
+      const totL = letalArr.reduce((a, b) => a + b, 0);
+      const mediaV = violArr.length ? (totV / violArr.length) : 0;
+      let maxIdx = 0;
+      violArr.forEach((v, i) => { if (v > violArr[maxIdx]) maxIdx = i; });
+
+      // Tendencia: 2a metade vs 1a metade
+      const mid = Math.floor(violArr.length / 2);
+      let tendTxt = "estável";
+      if (mid >= 2) {
+        const s1 = violArr.slice(0, mid).reduce((a, b) => a + b, 0);
+        const s2 = violArr.slice(mid).reduce((a, b) => a + b, 0);
+        if (s1 > 0) {
+          const pct = (((s2 - s1) / s1) * 100).toFixed(1).replace(".", ",");
+          tendTxt = s2 > s1 ? `▲ +${pct}% na 2ª metade` : (s2 < s1 ? `▼ ${pct}% na 2ª metade` : "estável");
+        }
+      }
+
+      if (state.acum) {
+        let av = 0, al = 0;
+        violArr = violArr.map(x => (av += x));
+        letalArr = letalArr.map(x => (al += x));
+      }
+
+      const scaleNome = state.scale === "day" ? "dia" : (state.scale === "week" ? "semana" : "mês");
+      const portalNome = state.portal === "ALL" ? "todos os portais" : state.portal;
+
+      document.getElementById("takeawaySerieDinamica").innerHTML =
+        `Exibindo evolução <strong>${state.acum ? "acumulada " : ""}por ${scaleNome}</strong> (${fmtBR(minISO)} a ${fmtBR(maxISO)}) em <strong>${portalNome}</strong> — tendência: <strong>${tendTxt}</strong>.`;
+
+      document.getElementById("dynStats").innerHTML = `
+        <span>Violentos no recorte: <strong>${totV.toLocaleString("pt-BR")}</strong></span>
+        <span>Letais (CLV): <strong>${totL.toLocaleString("pt-BR")}</strong></span>
+        <span>Média por ${scaleNome}: <strong>${mediaV.toFixed(1).replace(".", ",")}</strong></span>
+        <span>Pico: <span class="tag-pico">${labels[maxIdx] || "—"} (${(map.get(keys[maxIdx])?.v || 0)} notícias)</span></span>
+      `;
+
+      const datasets = [
+        {
+          label: state.acum ? "Crimes violentos (acum.)" : "Crimes violentos",
+          data: violArr,
+          borderColor: "#1B365D",
+          backgroundColor: "rgba(27, 54, 93, 0.10)",
+          fill: true,
+          tension: 0.2,
+          borderWidth: 2,
+          pointRadius: state.scale === "day" && violArr.length > 45 ? 1.5 : 3
+        },
+        {
+          label: state.acum ? "Crimes letais (acum.)" : "Crimes letais (CLV)",
+          data: letalArr,
+          borderColor: "#991B1B",
+          backgroundColor: "rgba(153, 27, 27, 0.08)",
+          fill: false,
+          tension: 0.2,
+          borderWidth: 2,
+          pointRadius: state.scale === "day" && letalArr.length > 45 ? 1.5 : 3
+        }
+      ];
+
+      if (state.mm && !state.acum && violArr.length >= 4) {
+        datasets.push({
+          label: "Média móvel (7)",
+          data: movingAvg(violArr, 7),
+          borderColor: "#0F766E",
+          borderWidth: 2.5,
+          borderDash: [5, 4],
+          fill: false,
+          pointRadius: 0,
+          tension: 0.25
+        });
+      }
+
+      if (chartSerie) chartSerie.destroy();
+      chartSerie = new Chart(document.getElementById("chartSerie"), {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "top" } },
+          scales: {
+            x: { ticks: { maxTicksLimit: 14 } },
+            y: { beginAtZero: true }
           }
-        ]
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-scale]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-scale]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.scale = btn.dataset.scale;
+        renderSerieDinamica();
+      });
+    });
+
+    document.querySelectorAll("[data-window]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-window]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.window = btn.dataset.window;
+        renderSerieDinamica();
+      });
+    });
+
+    selPortal.addEventListener("change", () => { state.portal = selPortal.value; renderSerieDinamica(); });
+    document.getElementById("chkMM").addEventListener("change", e => { state.mm = e.target.checked; renderSerieDinamica(); });
+    document.getElementById("chkAcum").addEventListener("change", e => { state.acum = e.target.checked; renderSerieDinamica(); });
+
+    renderSerieDinamica();
+
+    new Chart(document.getElementById("chartPortais"), {
+      type: "bar",
+      data: {
+        labels: D.portal_labels,
+        datasets: [{
+          label: "Crimes violentos",
+          data: D.portal_values,
+          backgroundColor: D.portal_labels.map((_, i) => i === 0 ? "#1B365D" : "#0F766E"),
+          borderRadius: 6
+        }]
       },
       options: {
+        indexAxis: "y",
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "top" } },
-        scales: { y: { beginAtZero: true } }
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true } }
       }
     });
 

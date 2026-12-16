@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.4.1] - 2026-12-15
+
+### Melhorado (Portal HTML Interativo)
+- Adicionados controles dinâmicos em tempo real no portal `docs/index.html` (`scripts/gerar_site_html.R`): alternância de escala (**Diária / Semanal / Mensal**), janela (**30d / 90d / 6m / Tudo**), filtro por **Portal**, **Média Móvel (7)**, **Curva Acumulada** e subtítulo/KPIs dinâmicos com tendência e pico exato.
+- Adicionado gráfico de cobertura por portal monitorado ao lado dos tipos de crime.
+
 ## [1.4.0] - 2026-12-15
 
 ### Adicionado (Portal Editorial HTML / GitHub Pages)
