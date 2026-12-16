@@ -5,12 +5,18 @@
 
 library(rsconnect)
 
-# Configurações (parametrizáveis via variáveis de ambiente)
+# Configurações (detecta automaticamente a conta rsconnect configurada ou usa env vars)
 APP_DIR   <- getwd()
 APP_NAME  <- Sys.getenv("RSCONNECT_APP_NAME", unset = "crimes_am")
-ACCOUNT   <- Sys.getenv("RSCONNECT_ACCOUNT", unset = "nupec")
-SERVER    <- Sys.getenv("RSCONNECT_SERVER", unset = "shinyapps.io")
 APP_TITLE <- "Monitor de Crimes Violentos - Amazonas"
+
+accts <- tryCatch(rsconnect::accounts(), error = function(e) data.frame())
+ACCOUNT <- Sys.getenv("RSCONNECT_ACCOUNT", unset = "")
+SERVER  <- Sys.getenv("RSCONNECT_SERVER", unset = "")
+if (!nzchar(ACCOUNT) && nrow(accts) > 0) ACCOUNT <- accts$name[1]
+if (!nzchar(SERVER) && nrow(accts) > 0)  SERVER  <- accts$server[1]
+if (!nzchar(ACCOUNT)) ACCOUNT <- "nupec"
+if (!nzchar(SERVER))  SERVER  <- "shinyapps.io"
 
 if (!file.exists("app.R")) {
   stop("ERRO: app.R não encontrado no diretório atual!")

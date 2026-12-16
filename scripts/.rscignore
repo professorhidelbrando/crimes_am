@@ -1,0 +1,6 @@
+legacy
+03_nlp_enrichment.R
+01_exportar_para_validacao.R
+02_aplicar_validacao.R
+run_emtempo.R
+setup.R

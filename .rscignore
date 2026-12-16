@@ -1,69 +1,53 @@
-# Arquivos e pastas a serem ignorados no deploy do shinyapps.io
-
-# Dados e processamento
-data/raw/
-data/exports/
-logs/
-outputs/*.png
-outputs/figs/
-outputs/eval/
-
-# Scripts de pipeline (não necessários no deploy)
-scripts_pipeline/
-run_pipeline.R
-int/
-
-# Testes
-tests/
-testthat.R
-
-# Renv (bibliotecas locais)
-renv/library/
-renv/staging/
-renv.lock
-
-# Arquivos de desenvolvimento
+.git
+.github
+.cursor
 .Rproj.user
+.Rprofile
 .Rhistory
 .RData
 .Ruserdata
 .httr-oauth
 .quarto
-
-# Sistema operacional
-.DS_Store
-desktop.ini
-Thumbs.db
-
-# Documentação de desenvolvimento
-VERSIONAMENTO.md
-INSTRUCOES_GIT.md
-CHANGELOG.md
-DEPLOY.md
-SOLUCAO_RAPIDA.md
-DIAGNOSTICO_DEPLOY.md
-deploy_helper.R
+.Renviron
+.env
+renv
+renv.lock
+tests
+doc
+logs
+models
+rsconnect
+data/raw
+data/exports
+outputs/figs
+outputs/eval
+outputs/legacy
+outputs/*.png
+scripts/legacy
+scripts/03_nlp_enrichment.R
+scripts/01_exportar_para_validacao.R
+scripts/02_aplicar_validacao.R
+scripts/run_emtempo.R
+scripts/setup.R
+scripts_pipeline
+_targets.R
+run_pipeline.R
+validador_classificacao.R
+install_packages.R
 deploy.R
-resolver_limite_apps.R
 configurar_rsconnect.R
 versionar.bat
 versionar.sh
-
-# Outros
+05_boletim_crimes.Rmd
+revisaoES.Rmd
+*.html
 *.tmp
 *.bak
-*~
-relat.R
-05_boletim_crimes.Rmd
-
-
-05_boletim_crimes.html
-revisaoES.html
-
-# Arquivos auxiliares e CI adicionados na manutencao
-deploy_final.R
-validador_classificacao.R
-.github/
-.cursor/
-.Renviron
-.env
+*.Rproj
+CHANGELOG.md
+DEPLOY.md
+README.md
+portais.md
+desktop.ini
+Thumbs.db
+.DS_Store

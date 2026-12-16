@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.3.3] - 2026-12-15
+
+### Corrigido (Deploy rsconnect / Posit Connect Cloud / shinyapps.io)
+- Corrigido `.rscignore` (raiz e subdiretórios `data/`, `data/processed/`, `outputs/` e `scripts/`), reduzindo o bundle de deploy de **65 MB (362 arquivos)** para **5,19 MB (66 arquivos)**.
+- Movidos `robotstxt`, `tidymodels` e `textrecipes` de `Imports` para `Suggests` em `DESCRIPTION`, eliminando o erro de snapshot de pacotes ausentes no `rsconnect::appDependencies()`.
+- Atualizado `deploy.R` para detectar automaticamente a conta/servidor configurada no `rsconnect::accounts()` (compatível com `connect.posit.cloud` e `shinyapps.io`).
+
 ## [1.3.2] - 2026-12-15
 
 ### Melhorado

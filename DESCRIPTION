@@ -1,7 +1,7 @@
 Package: crimes_am
 Type: Shiny
 Title: Monitor de Crimes Violentos - Amazonas
-Version: 1.3.2
+Version: 1.3.3
 Author: NuPeC / LAMAPP
 Description: Sistema automatizado para monitoramento de noticias sobre crimes 
     violentos no Amazonas. Inclui pipeline de coleta (web scraping), 
@@ -25,12 +25,9 @@ Imports:
     stringi,
     fs (>= 1.6.0),
     httr,
-    robotstxt,
     rvest,
     jsonlite,
     xml2,
-    tidymodels,
-    textrecipes,
     glue
 Suggests:
     testthat (>= 3.0.0),
@@ -38,7 +35,10 @@ Suggests:
     targets,
     callr,
     DBI,
-    RSQLite
+    RSQLite,
+    robotstxt,
+    tidymodels,
+    textrecipes
 URL: https://github.com/professorhidelbrando/crimes_am
 BugReports: https://github.com/professorhidelbrando/crimes_am/issues
 Encoding: UTF-8
