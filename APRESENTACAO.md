@@ -6,12 +6,14 @@
 
 O **Monitor de Crimes Violentos - Amazonas** é uma ferramenta experimental de monitoramento automatizado de notícias sobre crimes violentos no estado do Amazonas. O sistema integra tecnologias de **web scraping**, **processamento de linguagem natural (NLP)** e **visualização interativa de dados** para coletar, classificar e analisar notícias policiais publicadas em portais de notícias locais.
 
-### Portais monitorados (v1.3.0)
+### Portais monitorados e janela histórica disponível (2015–2026)
 
-- **A Crítica** ([acritica.com/policia](https://www.acritica.com/policia))
-- **Em Tempo** ([emtempo.com.br/category/policia](https://emtempo.com.br/category/policia/))
-- **D24AM** ([d24am.com/policia](https://d24am.com/policia/))
-- **G1 Amazonas** ([g1.globo.com/am/amazonas](https://g1.globo.com/am/amazonas/))
+- **A Crítica** ([acritica.com/policia](https://www.acritica.com/policia)) — arquivo contínuo via WordPress REST API desde **2015/2016**
+- **D24AM** ([d24am.com/policia](https://d24am.com/policia/)) — arquivo contínuo via WordPress REST API desde **2016/2017**
+- **Em Tempo** ([emtempo.com.br/category/policia](https://emtempo.com.br/category/policia/)) — arquivo contínuo via WordPress REST API desde **2021/2022**
+- **G1 Amazonas** ([g1.globo.com/am/amazonas](https://g1.globo.com/am/amazonas/)) — coleta via feed RSS recente (cobertura salva a partir de **2025**)
+
+> *Nota metodológica de comparabilidade temporal:* ao comparar volumes absolutos entre anos anteriores a 2022 e posteriores a 2022, considere a entrada progressiva dos portais na série histórica (*A Crítica* em 2016, *D24AM* em 2017 e *Em Tempo* em 2022). Para comparações estritamente homogêneas entre os três grandes portais locais, utilize o recorte **2022–2026** ou filtre por portal individualmente.
 
 ### Principais funcionalidades e metodologia (v1.3.0)
 
