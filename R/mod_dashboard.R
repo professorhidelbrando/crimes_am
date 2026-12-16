@@ -76,6 +76,7 @@ mod_dashboard_ui <- function(id) {
       ),
       checkboxInput(ns("filtro_violento"), "Apenas crimes violentos", value = TRUE),
       checkboxInput(ns("filtro_vida"), "Apenas crimes letais (CLV)", value = FALSE),
+      checkboxInput(ns("filtro_eventos_unicos"), "Deduplicar eventos cross-portal", value = FALSE),
       selectInput(
         ns("filtro_portal"),
         "Portais:",
@@ -83,6 +84,8 @@ mod_dashboard_ui <- function(id) {
         multiple = TRUE,
         selectize = TRUE
       ),
+      selectInput(ns("filtro_municipio"), "Município (AM):", choices = "Todos"),
+      selectInput(ns("filtro_zona"), "Zona de Manaus:", choices = "Todas"),
       selectInput(ns("filtro_categoria"), "Categoria:", choices = "Todas"),
       selectInput(ns("filtro_tipo"), "Tipo de crime:", choices = "Todos"),
       selectInput(
@@ -229,6 +232,15 @@ mod_dashboard_server <- function(id, dados_enr) {
 
       generos <- sort(unique(na.omit(df$genero_vitima)))
       updateSelectInput(session, "filtro_genero", choices = c("Todos", generos), selected = "Todos")
+
+      if ("municipio_am" %in% names(df)) {
+        muns <- sort(unique(na.omit(df$municipio_am)))
+        updateSelectInput(session, "filtro_municipio", choices = c("Todos", muns), selected = "Todos")
+      }
+      if ("zona_manaus" %in% names(df)) {
+        zonas <- sort(unique(na.omit(df$zona_manaus)))
+        updateSelectInput(session, "filtro_zona", choices = c("Todas", zonas), selected = "Todas")
+      }
     }, ignoreNULL = FALSE)
 
     observeEvent(input$btn_refresh, {
@@ -266,7 +278,10 @@ mod_dashboard_server <- function(id, dados_enr) {
       updateDateRangeInput(session, "filtro_data", start = start_dt, end = end_dt)
       updateCheckboxInput(session, "filtro_violento", value = TRUE)
       updateCheckboxInput(session, "filtro_vida", value = FALSE)
+      updateCheckboxInput(session, "filtro_eventos_unicos", value = FALSE)
       updateSelectInput(session, "filtro_portal", selected = character(0))
+      updateSelectInput(session, "filtro_municipio", selected = "Todos")
+      updateSelectInput(session, "filtro_zona", selected = "Todas")
       updateSelectInput(session, "filtro_categoria", selected = "Todas")
       updateSelectInput(session, "filtro_tipo", selected = "Todos")
       updateSelectInput(session, "filtro_gravidade", selected = "Todas")
@@ -295,8 +310,17 @@ mod_dashboard_server <- function(id, dados_enr) {
       if (isTRUE(input$filtro_vida) && "categoria" %in% names(df)) {
         df <- df %>% filter(categoria == "Crime Letal Violento")
       }
+      if (isTRUE(input$filtro_eventos_unicos) && "possivel_duplicata_cross_portal" %in% names(df)) {
+        df <- df %>% filter(!isTRUE(possivel_duplicata_cross_portal) & (is.na(possivel_duplicata_cross_portal) | !possivel_duplicata_cross_portal))
+      }
       if (!is.null(input$filtro_portal) && length(input$filtro_portal) > 0) {
         df <- df %>% filter(portal %in% input$filtro_portal)
+      }
+      if (!is.null(input$filtro_municipio) && input$filtro_municipio != "Todos" && "municipio_am" %in% names(df)) {
+        df <- df %>% filter(municipio_am == input$filtro_municipio)
+      }
+      if (!is.null(input$filtro_zona) && input$filtro_zona != "Todas" && "zona_manaus" %in% names(df)) {
+        df <- df %>% filter(zona_manaus == input$filtro_zona)
       }
       if (!is.null(input$filtro_categoria) && input$filtro_categoria != "Todas") {
         df <- df %>% filter(categoria == input$filtro_categoria)

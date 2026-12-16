@@ -1,19 +1,20 @@
 categoria,tipo_principal,gravidade,n
-Outros,Não classificado com precisão,indefinida,1334
-Crime Letal Violento,Homicídio,extrema,436
-Crime Organizado,Tráfico de Drogas/Facções,alta,123
-Roubo Violento,Roubo/Assalto,alta,96
-Violência Sexual,Estupro,extrema,84
-Violência Sexual,Estupro de Vulnerável,extrema,54
-Violência Doméstica,Agressão Doméstica,alta,34
-Privação de Liberdade,Sequestro/Cárcere Privado,muito alta,22
-Lesão Corporal Grave,Esfaqueamento,alta,19
-Roubo Violento,Latrocínio,extrema,9
-Lesão Corporal Grave,Espancamento,alta,8
-Violência Lethal Contextual,Acerto de Contas,extrema,5
-Violência Sexual,Abuso Sexual,muito alta,5
-Lesão Corporal Grave,Agressão com Objeto,alta,4
-Crime Letal Violento,Chacina,extrema,3
-Roubo Violento,Roubo à Mão Armada,muito alta,3
-Crime Letal Violento,Feminicídio,extrema,1
-Violência Sexual,Tentativa de Estupro,muito alta,1
+Outros,Não classificado com precisão,indefinida,12859
+Crime Letal Violento,Homicídio,extrema,7221
+Crime Organizado,Tráfico de Drogas/Facções,alta,3584
+Roubo Violento,Roubo/Assalto,alta,1301
+Violência Sexual,Estupro de Vulnerável,extrema,927
+Crime Letal Violento,Tentativa de Homicídio,muito alta,825
+Violência Sexual,Estupro,extrema,786
+Violência Doméstica,Agressão Doméstica,alta,576
+Violência Sexual,Abuso Sexual,muito alta,470
+Lesão Corporal Grave,Esfaqueamento,alta,395
+Privação de Liberdade,Sequestro/Cárcere Privado,muito alta,289
+Lesão Corporal Grave,Espancamento,alta,140
+Crime Letal Violento,Feminicídio,extrema,137
+Violência Letal Contextual,Acerto de Contas,extrema,130
+Crime Letal Violento,Chacina,extrema,107
+Roubo Violento,Latrocínio,extrema,84
+Violência Sexual,Tentativa de Estupro,muito alta,31
+Lesão Corporal Grave,Agressão com Objeto,alta,21
+Roubo Violento,Roubo à Mão Armada,muito alta,13

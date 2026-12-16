@@ -48,8 +48,11 @@ clean_and_enrich_data <- function(df_parsed,
       crime_violento = categoria != "Outros",
       genero_vitima  = extrair_genero_vec(titulo),
       idade_vitima   = extrair_idade_vec(titulo),
-      faixa_etaria   = classificar_faixa_etaria_vec(idade_vitima)
-    )
+      faixa_etaria   = classificar_faixa_etaria_vec(idade_vitima),
+      zona_manaus    = extrair_zona_manaus_vec(titulo),
+      municipio_am   = extrair_municipio_am_vec(titulo)
+    ) %>%
+    identificar_duplicatas_cross_portal(janela_dias = 1L, limiar_jaccard = 0.45)
 
   if (exists("aplicar_validacoes_salvas", mode = "function")) {
     df_final <- aplicar_validacoes_salvas(df_final, dir_processed = dir_processed)

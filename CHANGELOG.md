@@ -2,6 +2,15 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.6.0] - 2026-12-16
+
+### Adicionado (Observatório Autônomo, Território e Eventos Únicos Cross-Portal)
+- **Automação diária na nuvem (GitHub Actions)**: criado workflow agendado `.github/workflows/coleta_diaria.yml` (cron diário 06h Manaus + execução manual) e orquestrador `scripts/rodar_atualizacao_diaria.R`, que executam coleta incremental paralela, reprocessamento completo e publicação automática do portal estático `docs/index.html` no GitHub Pages.
+- **Coleta incremental por *checkpoint* (`scripts/01_scraping.R`)**: suporte a `rodar_scraping(data_inicio = "auto")` via `obter_checkpoint_portais()`, retomando cada portal a partir da última data presente na base consolidada com 1 dia de sobreposição segura.
+- **Enriquecimento territorial estruturado (`R/classification_utils.R` e `scripts/03_cleaning.R`)**: novas colunas oficiais `zona_manaus` (7 zonas de Manaus) e `municipio_am` (Manaus + 27 municípios do interior do AM) persistidas no CSV e no SQLite, com filtros interativos integrados ao **Monitor Dinâmico** (`R/mod_dashboard.R`).
+- **Deduplicação *cross-portal* de eventos (`identificar_duplicatas_cross_portal()`)**: agrupamento de manchetes equivalentes entre portais distintos em janela ±1 dia (Jaccard ≥ 0,45 e ≥ 3 tokens relevantes), gerando `grupo_evento` e `possivel_duplicata_cross_portal` + filtro *Deduplicar eventos cross-portal* no dashboard Shiny.
+- **Qualidade de código e testes**: eliminados todos os 5 warnings da suíte `testthat` (`plotly_empty` com `type = "scatter"` e `select(dplyr::all_of(...))` em `R/inventario_coleta.R`) e adicionada cobertura unitária em `tests/testthat/test_territorio_e_dedup.R`.
+
 ## [1.5.1] - 2026-12-16
 
 ### Otimizado (Desempenho de Coleta e Classificação)

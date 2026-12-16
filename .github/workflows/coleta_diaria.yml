@@ -1,0 +1,63 @@
+name: Coleta Diária e Atualização do Portal
+
+on:
+  schedule:
+    # Executa todos os dias as 10:00 UTC (06:00 horario de Manaus, AMT)
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Instalar dependências do pipeline
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::dplyr
+            any::tidyr
+            any::readr
+            any::tibble
+            any::purrr
+            any::stringr
+            any::stringi
+            any::lubridate
+            any::httr
+            any::rvest
+            any::xml2
+            any::jsonlite
+            any::callr
+            any::htmltools
+            any::DBI
+            any::RSQLite
+
+      - name: Executar pipeline incremental e regenerar portal HTML
+        env:
+          CRIMES_AM_PARALELO: "1"
+          CRIMES_AM_MAX_PAGINAS: "10"
+        run: |
+          Rscript --vanilla scripts/rodar_atualizacao_diaria.R
+
+      - name: Publicar atualização no repositório (GitHub Pages)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/ data/processed/crimes_classificados.csv data/processed/dicionario_tipos_observado.csv docs/index.html
+          if git diff --cached --quiet; then
+            echo "Nenhuma novidade para commitar hoje."
+          else
+            git commit -m "chore(coleta): atualizacao diaria automatica ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi

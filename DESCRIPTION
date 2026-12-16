@@ -1,7 +1,7 @@
 Package: crimes_am
 Type: Shiny
 Title: Monitor de Crimes Violentos - Amazonas
-Version: 1.5.1
+Version: 1.6.0
 Author: NuPeC / LAMAPP
 Description: Sistema automatizado para monitoramento de noticias sobre crimes 
     violentos no Amazonas. Inclui pipeline de coleta (web scraping), 

@@ -189,7 +189,7 @@ detectar_sobreposicoes <- function(inventario) {
         # Verificar sobreposição de intervalos
         (.data$data_inicio <= data_fim_curr & .data$data_fim >= data_inicio_curr)
       ) %>%
-      select(.data$arquivo, .data$data_inicio, .data$data_fim)
+      select(dplyr::all_of(c("arquivo", "data_inicio", "data_fim")))
     
     if (nrow(sobrepostos) > 0) {
       tibble(

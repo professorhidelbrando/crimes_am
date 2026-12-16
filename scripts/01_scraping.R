@@ -1450,6 +1450,56 @@ registrar_coletor("d24am",    coletar_d24am_api_first)
 
 PORTAIS_PADRAO_PARALELO <- c("acritica", "emtempo", "d24am", "g1_amazonas")
 
+obter_checkpoint_portais <- function(portais,
+                                     data_fim = Sys.Date(),
+                                     fallback_dias = 3L,
+                                     sobreposicao_dias = 1L,
+                                     dir_processed = NULL) {
+  data_fim <- as.Date(data_fim)
+  if (is.null(dir_processed)) {
+    dir_processed <- if (exists("DIR_PROCESSED", inherits = TRUE)) DIR_PROCESSED else file.path("data", "processed")
+  }
+  arq_base <- file.path(dir_processed, "crimes_classificados.csv")
+  padrao_ini <- data_fim - as.integer(fallback_dias)
+  out <- stats::setNames(rep(padrao_ini, length(portais)), portais)
+
+  if (!file.exists(arq_base)) {
+    log_event("INFO", sprintf("[CHECKPOINT] Base consolidada ausente; usando janela padrao (%s a %s).",
+                              padrao_ini, data_fim))
+    return(out)
+  }
+
+  df_meta <- tryCatch(
+    readr::read_csv(
+      arq_base,
+      col_select = dplyr::any_of(c("portal", "data_publicacao")),
+      show_col_types = FALSE
+    ),
+    error = function(e) NULL
+  )
+  if (is.null(df_meta) || !all(c("portal", "data_publicacao") %in% names(df_meta))) {
+    return(out)
+  }
+
+  df_meta$data_pub <- suppressWarnings(as.Date(df_meta$data_publicacao))
+  df_meta <- df_meta[!is.na(df_meta$data_pub) & df_meta$data_pub <= data_fim, , drop = FALSE]
+
+  for (p in portais) {
+    datas_p <- df_meta$data_pub[df_meta$portal == p]
+    if (length(datas_p) > 0L) {
+      ult <- max(datas_p, na.rm = TRUE)
+      ini_p <- min(data_fim, ult - as.integer(sobreposicao_dias))
+      out[[p]] <- ini_p
+      log_event("INFO", sprintf("[CHECKPOINT] %s: retomando de %s (ultima data na base: %s).",
+                                p, format(ini_p, "%Y-%m-%d"), format(ult, "%Y-%m-%d")))
+    } else {
+      log_event("INFO", sprintf("[CHECKPOINT] %s: sem historico na base; usando %s.",
+                                p, format(padrao_ini, "%Y-%m-%d")))
+    }
+  }
+  out
+}
+
 registrar_log_coleta_csv <- function(portal, data_inicio, data_fim, df) {
   if (!is.data.frame(df) || nrow(df) == 0) return(invisible(NULL))
   log_entry <- tibble(
@@ -1513,10 +1563,17 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
                            portais     = listar_coletores(),
                            paralelo    = get_bool_env("CRIMES_AM_PARALELO", TRUE)) {
 
-  data_inicio <- as.Date(data_inicio)
-  data_fim    <- as.Date(data_fim)
-
+  data_fim <- as.Date(data_fim)
   if (length(portais) == 0) stop("Nenhum coletor registrado.")
+
+  modo_auto <- is.character(data_inicio) && length(data_inicio) == 1L &&
+    tolower(trimws(data_inicio)) == "auto"
+
+  datas_inicio_por_portal <- if (modo_auto) {
+    obter_checkpoint_portais(portais = portais, data_fim = data_fim)
+  } else {
+    stats::setNames(rep(as.Date(data_inicio), length(portais)), portais)
+  }
 
   usar_paralelo <- isTRUE(paralelo) &&
     length(portais) > 1L &&
@@ -1532,6 +1589,7 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
 
     workers <- stats::setNames(vector("list", length(portais)), portais)
     for (p in portais) {
+      dt_ini_p <- datas_inicio_por_portal[[p]]
       workers[[p]] <- tryCatch(
         callr::r_bg(
           func = function(portal_name, dt_ini, dt_fim, dir_raw_override, dir_logs_override) {
@@ -1549,7 +1607,7 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
           },
           args = list(
             portal_name = p,
-            dt_ini = data_inicio,
+            dt_ini = dt_ini_p,
             dt_fim = data_fim,
             dir_raw_override = DIR_RAW,
             dir_logs_override = DIR_LOGS
@@ -1570,9 +1628,10 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
     }
 
     resultados <- lapply(portais, function(p) {
+      dt_ini_p <- datas_inicio_por_portal[[p]]
       proc <- workers[[p]]
       if (is.null(proc)) {
-        return(executar_coleta_portal(p, data_inicio, data_fim, registrar_log_csv = TRUE))
+        return(executar_coleta_portal(p, dt_ini_p, data_fim, registrar_log_csv = TRUE))
       }
       proc$wait()
       res <- tryCatch(
@@ -1583,7 +1642,7 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
         }
       )
       if (is.data.frame(res) && nrow(res) > 0) {
-        registrar_log_coleta_csv(p, data_inicio, data_fim, res)
+        registrar_log_coleta_csv(p, dt_ini_p, data_fim, res)
       }
       res
     })
@@ -1592,7 +1651,7 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
   }
 
   resultados <- purrr::map(portais, function(portal) {
-    executar_coleta_portal(portal, data_inicio, data_fim, registrar_log_csv = TRUE)
+    executar_coleta_portal(portal, datas_inicio_por_portal[[portal]], data_fim, registrar_log_csv = TRUE)
   })
 
   dplyr::bind_rows(resultados)

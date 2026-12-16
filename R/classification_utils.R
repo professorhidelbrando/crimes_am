@@ -211,3 +211,177 @@ aplicar_classificacao_completa <- function(df_noticias) {
       gravidade      = cls$gravidade
     )
 }
+
+# ============================================================
+# Enriquecimento territorial (Manaus / Zonas e Interior do AM)
+# ============================================================
+
+extrair_zona_manaus_vec <- function(titulos) {
+  n <- length(titulos)
+  if (n == 0L) return(character(0))
+  txt <- normalizar_texto(titulos)
+  out <- rep("Não informado", n)
+  zonas_def <- c(
+    "Zona Norte"   = "\\bzona norte\\b",
+    "Zona Leste"   = "\\bzona leste\\b",
+    "Zona Sul"     = "\\bzona sul\\b",
+    "Zona Oeste"   = "\\bzona oeste\\b",
+    "Centro-Sul"   = "\\bcentro[ -]sul\\b",
+    "Centro-Oeste" = "\\bcentro[ -]oeste\\b",
+    "Centro"       = "\\bcentro de manaus\\b|\\bno centro\\b"
+  )
+  for (nm in names(zonas_def)) {
+    hit <- (out == "Não informado") & grepl(zonas_def[[nm]], txt, perl = TRUE)
+    if (any(hit)) out[hit] <- nm
+  }
+  out
+}
+
+extrair_municipio_am_vec <- function(titulos) {
+  n <- length(titulos)
+  if (n == 0L) return(character(0))
+  txt <- normalizar_texto(titulos)
+  out <- rep("Não informado", n)
+
+  municipios_def <- c(
+    "Manacapuru"               = "\\bmanacapuru\\b",
+    "Parintins"                = "\\bparintins\\b",
+    "Itacoatiara"              = "\\bitacoatiara\\b",
+    "Tefé"                     = "\\btefe\\b",
+    "Coari"                    = "\\bcoari\\b",
+    "Tabatinga"                = "\\btabatinga\\b",
+    "Maués"                    = "\\bmaues\\b",
+    "Humaitá"                  = "\\bhumaita\\b",
+    "Iranduba"                 = "\\biranduba\\b",
+    "Presidente Figueiredo"    = "\\bpresidente figueiredo\\b",
+    "Rio Preto da Eva"         = "\\brio preto da eva\\b",
+    "Autazes"                  = "\\bautazes\\b",
+    "Borba"                    = "\\bborba\\b",
+    "Lábrea"                   = "\\blabrea\\b",
+    "Boca do Acre"             = "\\bboca do acre\\b",
+    "Eirunepé"                 = "\\beirunepe\\b",
+    "São Gabriel da Cachoeira" = "\\bsao gabriel da cachoeira\\b",
+    "Atalaia do Norte"         = "\\batalaia do norte\\b",
+    "Benjamin Constant"        = "\\bbenjamin constant\\b",
+    "Careiro"                  = "\\bcareiro\\b",
+    "Novo Airão"               = "\\bnovo airao\\b",
+    "Manicoré"                 = "\\bmanicore\\b",
+    "Barcelos"                 = "\\bbarcelos\\b",
+    "Fonte Boa"                = "\\bfonte boa\\b",
+    "Carauari"                 = "\\bcarauari\\b",
+    "Apuí"                     = "\\bapui\\b",
+    "Nova Olinda do Norte"     = "\\bnova olinda do norte\\b"
+  )
+
+  for (nm in names(municipios_def)) {
+    hit <- (out == "Não informado") & grepl(municipios_def[[nm]], txt, perl = TRUE)
+    if (any(hit)) out[hit] <- nm
+  }
+
+  hit_manaus <- (out == "Não informado") &
+    grepl("\\bmanaus\\b|\\bzona (norte|leste|sul|oeste)\\b|\\bcentro[ -](sul|oeste)\\b", txt, perl = TRUE)
+  if (any(hit_manaus)) out[hit_manaus] <- "Manaus"
+
+  hit_int <- (out == "Não informado") &
+    grepl("\\binterior do am\\b|\\binterior do amazonas\\b", txt, perl = TRUE)
+  if (any(hit_int)) out[hit_int] <- "Interior (não especificado)"
+
+  out
+}
+
+# ============================================================
+# Deduplicação cross-portal (notícias x ocorrências únicas)
+# Agrupa manchetes muito semelhantes de portais distintos em
+# janela temporal de +-janela_dias via similaridade de Jaccard.
+# ============================================================
+
+identificar_duplicatas_cross_portal <- function(df, janela_dias = 1L, limiar_jaccard = 0.45) {
+  n <- nrow(df)
+  if (n == 0L) {
+    return(df %>% dplyr::mutate(
+      grupo_evento = character(0),
+      possivel_duplicata_cross_portal = logical(0)
+    ))
+  }
+
+  stops <- c(
+    "para", "pelo", "pela", "pelos", "pelas", "com", "sem", "apos", "ante",
+    "sobre", "entre", "contra", "durante", "esta", "este", "esse", "essa",
+    "isso", "aqui", "onde", "como", "mais", "menos", "muito", "pode", "sao",
+    "foi", "eram", "sera", "tem", "tinha", "foram", "manaus", "amazonas",
+    "policia", "civil", "militar", "homem", "mulher", "jovem", "preso", "presa",
+    "zona", "norte", "leste", "sul", "oeste", "bairro", "centro", "video",
+    "veja", "saiba", "quem", "anos", "apos", "dias", "noite", "manha", "tarde"
+  )
+
+  txt_norm <- gsub("[^a-z0-9 ]+", " ", normalizar_texto(df$titulo))
+  tokens_list <- lapply(strsplit(txt_norm, "\\s+"), function(w) {
+    w <- w[nchar(w) >= 4L & !(w %in% stops)]
+    unique(w)
+  })
+
+  datas <- suppressWarnings(as.Date(df$data_publicacao))
+  portais <- as.character(df$portal)
+
+  # Union-Find (Disjoint Set) simples e rapido
+  parent <- seq_len(n)
+  find_root <- function(i) {
+    while (parent[i] != i) {
+      parent[i] <<- parent[parent[i]]
+      i <- parent[i]
+    }
+    i
+  }
+  union_nodes <- function(i, j) {
+    ri <- find_root(i)
+    rj <- find_root(j)
+    if (ri != rj) {
+      if (ri < rj) parent[rj] <<- ri else parent[ri] <<- rj
+    }
+  }
+
+  # Agrupa indices por data para comparar apenas janela +-janela_dias
+  valid_idx <- which(!is.na(datas))
+  if (length(valid_idx) > 1L) {
+    ord <- valid_idx[order(datas[valid_idx])]
+    datas_ord <- as.integer(datas[ord])
+    m <- length(ord)
+
+    for (pos_i in seq_len(m - 1L)) {
+      i <- ord[pos_i]
+      ti <- tokens_list[[i]]
+      if (length(ti) < 3L) next
+      di <- datas_ord[pos_i]
+      pi <- portais[i]
+
+      pos_j <- pos_i + 1L
+      while (pos_j <= m && (datas_ord[pos_j] - di) <= janela_dias) {
+        j <- ord[pos_j]
+        if (!identical(pi, portais[j])) {
+          tj <- tokens_list[[j]]
+          if (length(tj) >= 3L) {
+            inter <- length(intersect(ti, tj))
+            if (inter >= 3L) {
+              uni <- length(ti) + length(tj) - inter
+              if (uni > 0L && (inter / uni) >= limiar_jaccard) {
+                union_nodes(i, j)
+              }
+            }
+          }
+        }
+        pos_j <- pos_j + 1L
+      }
+    }
+  }
+
+  roots <- vapply(seq_len(n), find_root, integer(1))
+  cluster_ids <- match(roots, unique(roots))
+  grupo_evento <- sprintf("EVT_%05d", cluster_ids)
+  duplicata <- duplicated(cluster_ids)
+
+  df %>%
+    dplyr::mutate(
+      grupo_evento = grupo_evento,
+      possivel_duplicata_cross_portal = duplicata
+    )
+}

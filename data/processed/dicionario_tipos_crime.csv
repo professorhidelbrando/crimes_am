@@ -16,4 +16,5 @@ Lesão Corporal Grave,Espancamento,alta,Lesão grave com agressão física
 Lesão Corporal Grave,Agressão com Objeto,alta,Lesão grave com objeto contundente
 Privação de Liberdade,Sequestro/Cárcere Privado,muito alta,Privação forçada de liberdade
 Crime Organizado,Tráfico de Drogas/Facções,alta,Distribuição/venda de drogas em contexto violento
-Violência Lethal Contextual,Acerto de Contas,extrema,Execução por disputa ou vingança
+Violência Letal Contextual,Acerto de Contas,extrema,Execução por disputa ou vingança
+Violência Sexual,Estupro de Vulnerável,extrema,Estupro de crianca/adolescente

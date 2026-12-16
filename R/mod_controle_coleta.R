@@ -1261,7 +1261,7 @@ mod_controle_coleta_server <- function(id, dados_enr, dados_est) {
     output$grafico_cobertura_temporal <- plotly::renderPlotly({
       serie <- serie_temporal_cobertura()
       if (is.null(serie) || nrow(serie) == 0) {
-        return(plotly::plotly_empty() %>%
+        return(plotly::plotly_empty(type = "scatter", mode = "markers") %>%
                plotly::layout(title = "Selecione um intervalo para ver a análise temporal"))
       }
       

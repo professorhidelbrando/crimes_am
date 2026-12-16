@@ -184,13 +184,13 @@ register_coleta_metricas_relatorios_server <- function(
   output$grafico_comparacao_portais <- plotly::renderPlotly({
     dados <- dados_enr()
     if (is.null(dados) || nrow(dados) == 0) {
-      return(plotly::plotly_empty() %>%
+      return(plotly::plotly_empty(type = "scatter", mode = "markers") %>%
                plotly::layout(title = "Selecione um intervalo para ver a comparação"))
     }
 
     range_sel <- input$lacunas_range
     if (is.null(range_sel) || any(is.na(range_sel))) {
-      return(plotly::plotly_empty())
+      return(plotly::plotly_empty(type = "scatter", mode = "markers"))
     }
 
     comparacao <- tryCatch({
@@ -205,7 +205,7 @@ register_coleta_metricas_relatorios_server <- function(
     })
 
     if (nrow(comparacao) == 0) {
-      return(plotly::plotly_empty() %>%
+      return(plotly::plotly_empty(type = "scatter", mode = "markers") %>%
                plotly::layout(title = "Nenhum dado disponível para comparação"))
     }
 
