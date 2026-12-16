@@ -2,6 +2,14 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.7.0] - 2026-12-16
+
+### Adicionado (Processo Completo de Consulta, Validação e Auditoria de Dados)
+- **Módulo de auditoria (`R/auditoria_dados.R`)**: implementadas `validar_integridade_base()` (10 regras objetivas `Q01`–`Q10`: esquema, unicidade de URLs, completude de campos críticos, horizonte temporal, consistência `crime_violento × categoria`, domínio de gravidade, sanidade demográfica, sincronização CSV × SQLite, continuidade mensal 2022–2026 e governança HITL), `auditar_cobertura_interna()`, `auditar_contra_fontes_api()` (comparação direta contra `X-WP-Total` das APIs oficiais) e `executar_auditoria_completa()`.
+- **CLI auditável (`scripts/05_auditoria_dados.R`)**: execução via `Rscript --vanilla scripts/05_auditoria_dados.R` (ou `--sem-api`), gerando relatório Markdown datado (`outputs/auditoria_dados_YYYYMMDD_HHMMSS.md`) e CSVs auditáveis (`auditoria_resumo_checks.csv`, `auditoria_cobertura_api.csv`) com código de saída `0`/`1` para CI/CD.
+- **Painel interativo de Auditoria no Shiny (`R/mod_relatorios.R`)**: card dedicado na aba *Relatórios & Auditoria* com execução sob demanda, badges coloridos (`PASS`/`WARN`/`FAIL`), matriz *Ano × Portal*, comparação opcional com APIs oficiais e download do relatório `.md`.
+- **Série histórica da década (2015–2026)**: consolidadas **55.966 notícias únicas** (**32.723 crimes violentos**, ~99,9%–100% de completude frente às APIs oficiais dos 3 portais WordPress) e adicionada cobertura de testes em `tests/testthat/test_auditoria_dados.R` (**106/106 PASS, 0 WARN**).
+
 ## [1.6.0] - 2026-12-16
 
 ### Adicionado (Observatório Autônomo, Território e Eventos Únicos Cross-Portal)

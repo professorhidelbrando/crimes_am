@@ -11,6 +11,37 @@ mod_relatorios_ui <- function(id) {
     bslib::card(
       class = "mb-3",
       bslib::card_header(
+        class = "d-flex flex-wrap justify-content-between align-items-center gap-2",
+        tags$span(icon("clipboard-check"), " Auditoria, Validação e Cobertura da Base (Q01–Q10)"),
+        div(
+          class = "d-flex flex-wrap align-items-center gap-2",
+          checkboxInput(ns("aud_checar_api"), "Comparar com API oficial (WP)", value = FALSE),
+          actionButton(ns("btn_auditar"), "Executar Auditoria", icon = icon("shield-alt"), class = "btn btn-primary btn-sm"),
+          downloadButton(ns("btn_download_auditoria"), "Baixar Relatório (.md)", class = "btn btn-outline-secondary btn-sm")
+        )
+      ),
+      bslib::card_body(
+        uiOutput(ns("aud_status_banner")),
+        bslib::navset_tab(
+          bslib::nav_panel(
+            title = "Validação (Q01–Q10)",
+            div(class = "pt-2", DT::DTOutput(ns("tbl_aud_checks")))
+          ),
+          bslib::nav_panel(
+            title = "Cobertura Ano × Portal",
+            div(class = "pt-2", DT::DTOutput(ns("tbl_aud_cobertura")))
+          ),
+          bslib::nav_panel(
+            title = "Auditoria Externa (API)",
+            div(class = "pt-2", DT::DTOutput(ns("tbl_aud_api")))
+          )
+        )
+      )
+    ),
+
+    bslib::card(
+      class = "mb-3",
+      bslib::card_header(
         class = "d-flex justify-content-between align-items-center",
         tags$span(icon("file-alt"), " Resumo Geral (Crimes Violentos)"),
         tags$small(class = "text-muted", "Atualizado dinamicamente a partir da base carregada")
@@ -198,6 +229,101 @@ mod_relatorios_server <- function(id, dados_est, dados_enr = NULL) {
           margin = list(t = 35, r = 20)
         )
     })
+
+    auditoria_rv <- reactiveVal(NULL)
+
+    rodar_auditoria_atual <- function(checar_api = FALSE) {
+      df <- base_dinamica()
+      if (is.null(df) || nrow(df) == 0 || !exists("validar_integridade_base", mode = "function")) {
+        return(NULL)
+      }
+      checks  <- validar_integridade_base(df, dir_processed = DIR_PROCESSED)
+      interna <- auditar_cobertura_interna(df)
+      api     <- if (isTRUE(checar_api)) auditar_contra_fontes_api(df) else tibble::tibble()
+      res <- list(timestamp = Sys.time(), checks = checks, interna = interna, api = api)
+      res$markdown <- formatar_relatorio_auditoria_md(res)
+      auditoria_rv(res)
+      res
+    }
+
+    observeEvent(base_dinamica(), {
+      if (is.null(auditoria_rv())) {
+        try(rodar_auditoria_atual(checar_api = FALSE), silent = TRUE)
+      }
+    }, ignoreNULL = TRUE)
+
+    observeEvent(input$btn_auditar, {
+      withProgress(message = "Executando auditoria completa da base...", value = 0.4, {
+        rodar_auditoria_atual(checar_api = isTRUE(input$aud_checar_api))
+        incProgress(0.6)
+      })
+      showNotification("Auditoria atualizada com sucesso.", type = "message")
+    })
+
+    output$aud_status_banner <- renderUI({
+      res <- auditoria_rv()
+      if (is.null(res)) return(NULL)
+      n_pass <- sum(res$checks$status == "PASS")
+      n_warn <- sum(res$checks$status == "WARN")
+      n_fail <- sum(res$checks$status == "FAIL")
+      cls <- if (n_fail > 0L) "alert-danger" else if (n_warn > 0L) "alert-warning" else "alert-success"
+      div(
+        class = paste("alert py-2 px-3 mb-2 small", cls),
+        sprintf(
+          "Última auditoria (%s): %d PASS · %d WARN · %d FAIL | %s notícias (%s eventos únicos estimados).",
+          format(res$timestamp, "%d/%m/%Y %H:%M"),
+          n_pass, n_warn, n_fail,
+          format(res$interna$resumo_geral$total_noticias, big.mark = ".", decimal.mark = ","),
+          format(res$interna$resumo_geral$eventos_unicos, big.mark = ".", decimal.mark = ",")
+        )
+      )
+    })
+
+    output$tbl_aud_checks <- DT::renderDT({
+      res <- auditoria_rv()
+      validate(need(!is.null(res), "Clique em 'Executar Auditoria' para validar a base."))
+      DT::datatable(
+        res$checks,
+        rownames = FALSE,
+        options = list(dom = "t", paging = FALSE, scrollX = TRUE)
+      ) %>%
+        DT::formatStyle(
+          "status",
+          backgroundColor = DT::styleEqual(c("PASS", "WARN", "FAIL"), c("#DCFCE7", "#FEF3C7", "#FEE2E2")),
+          color = DT::styleEqual(c("PASS", "WARN", "FAIL"), c("#166534", "#92400E", "#991B1B")),
+          fontWeight = "bold"
+        )
+    })
+
+    output$tbl_aud_cobertura <- DT::renderDT({
+      res <- auditoria_rv()
+      validate(need(!is.null(res) && nrow(res$interna$matriz_ano) > 0, "Cobertura anual indisponível."))
+      DT::datatable(
+        res$interna$matriz_ano,
+        rownames = FALSE,
+        options = list(dom = "t", paging = FALSE, scrollX = TRUE)
+      )
+    })
+
+    output$tbl_aud_api <- DT::renderDT({
+      res <- auditoria_rv()
+      validate(need(!is.null(res) && nrow(res$api) > 0,
+                    "Marque 'Comparar com API oficial (WP)' e clique em 'Executar Auditoria' para consultar X-WP-Total."))
+      DT::datatable(
+        res$api,
+        rownames = FALSE,
+        options = list(pageLength = 12, scrollX = TRUE)
+      )
+    })
+
+    output$btn_download_auditoria <- downloadHandler(
+      filename = function() sprintf("auditoria_crimes_am_%s.md", format(Sys.time(), "%Y%m%d_%H%M")),
+      content = function(file) {
+        res <- auditoria_rv()
+        if (is.null(res)) res <- rodar_auditoria_atual(checar_api = FALSE)
+        writeLines(if (is.null(res)) "Auditoria indisponivel." else res$markdown, file, useBytes = TRUE)
+      }
+    )
 
     output$tbl_anomalias <- DT::renderDT({
       df <- anomalias()
