@@ -2,6 +2,17 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.3.0] - 2026-12-15
+
+### Adicionado (Análise Textual & Qualitativa + Atualização Metodológica)
+- Novo motor de mineração textual qualitativa em `R/analise_textual.R`:
+  - **Bigramas** com filtragem de stopwords PT-BR e termos genéricos configurável.
+  - **TF-IDF discriminativo** por Portal ou Categoria para análise de viés e vocabulário editorial.
+  - **Codificação temática da violência** (*Meio/Instrumento*, *Espaço/Território* incluindo ambiente fluvial amazônico e *Enquadramento Midiático*).
+  - **KWIC (*Key Word In Context*)** com destaque `<mark>` protegido contra XSS e link clicável para a fonte.
+- Nova aba **Análise Textual** (`R/mod_analise_textual.R`) integrada ao `app.R` seguindo a paleta *Civic Navy & Amazon Teal* e síntese qualitativa automática.
+- Documentação metodológica sincronizada em `APRESENTACAO.md`, `app.R` (quadro *Abordagem metodológica*) e `README.md`.
+
 ## [1.2.0] - 2026-12-15
 
 ### Melhorado (Editorial Design & Data Storytelling)

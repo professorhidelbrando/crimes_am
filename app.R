@@ -1,10 +1,11 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 1.2.0 - Arquitetura modular bslib 5 (Editorial & Storytelling)
+# Versao 1.3.0 - Arquitetura modular bslib 5 (Editorial, Storytelling & Quali-Quanti)
 ############################################################
 library(shiny)
 source("global.R")
 source("R/mod_dashboard.R")
+source("R/mod_analise_textual.R")
 source("R/mod_relatorios.R")
 source("R/mod_controle_coleta.R")
 source("R/mod_equipes_e_parcerias.R")
@@ -67,10 +68,10 @@ ui <- bslib::page_navbar(
       ),
       div(
         class = "blue-panel",
-        h5("Abordagem metodológica"),
-        p("Coletamos portais policiais autorizados com scraping automatizado, aplicamos filtros heurísticos e testamos modelos de classificação para destacar padrões relevantes."),
-        p("Auditorias de qualidade e validações humanas fecham o ciclo, enquanto logs e metadados alimentam o artigo em elaboração e os relatórios de escuta."),
-        p("Esse arranjo reforça a reprodutibilidade, aproxima pesquisa e extensão e sustenta a base empírica para a tomada de decisão pública.")
+        h5("Abordagem metodológica (v1.3.0)"),
+        p("1. Coleta & Padronização: scraping multiportal assíncrono (A Crítica, D24AM, Em Tempo e G1 Amazonas) com extração segura de datas ISO-8601, leitura tolerante a tipos e deduplicação configurável por janela temporal."),
+        p("2. Classificação & Governança HITL: regras heurísticas refinadas e modelos NLP, combinados com persistência automática de validações manuais (validacoes_manuais_aplicadas.csv) para preservar auditorias humanas a cada reprocessamento."),
+        p("3. Análise Quanti-Quali & Storytelling: indicadores de tendência (média móvel, deltas e letalidade) integrados à mineração textual qualitativa (bigramas, TF-IDF por portal/categoria, enquadramento temático Meio × Espaço × Mídia e concordância KWIC).")
       )
     )
   ),
@@ -79,6 +80,12 @@ ui <- bslib::page_navbar(
     title = "Monitor Dinâmico",
     icon = icon("chart-line"),
     mod_dashboard_ui("dashboard")
+  ),
+
+  bslib::nav_panel(
+    title = "Análise Textual",
+    icon = icon("align-left"),
+    mod_analise_textual_ui("textual")
   ),
 
   bslib::nav_panel(
@@ -262,6 +269,7 @@ server <- function(input, output, session) {
   outputOptions(output, "artigo_ui", suspendWhenHidden = TRUE)
 
   mod_dashboard_server("dashboard", dados_enr)
+  mod_analise_textual_server("textual", dados_enr)
   mod_relatorios_server("relatorios", dados_est, dados_enr)
   mod_controle_coleta_server("coleta", dados_enr, dados_est)
   mod_equipes_e_parcerias_server("equipes")

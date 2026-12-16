@@ -16,12 +16,14 @@ test_that("modulos Shiny inicializam sem erros (smoke test)", {
 
   source("global.R", local = FALSE)
   source("R/mod_dashboard.R", local = FALSE)
+  source("R/mod_analise_textual.R", local = FALSE)
   source("R/mod_relatorios.R", local = FALSE)
   source("R/mod_controle_coleta.R", local = FALSE)
   source("R/mod_equipes_e_parcerias.R", local = FALSE)
 
   # 1. Construcao das UIs
   expect_silent(invisible(mod_dashboard_ui("dashboard")))
+  expect_silent(invisible(mod_analise_textual_ui("textual")))
   expect_silent(invisible(mod_relatorios_ui("relatorios")))
   expect_silent(invisible(mod_controle_coleta_ui("coleta")))
   expect_silent(invisible(mod_equipes_e_parcerias_ui("equipes")))
@@ -54,6 +56,21 @@ test_that("modulos Shiny inicializam sem erros (smoke test)", {
     session$flushReact()
     expect_true(is.character(output$kpi_total))
     expect_true(is.character(output$kpi_criticos))
+  })
+
+  shiny::testServer(mod_analise_textual_server, args = list(dados_enr = df_enr), {
+    session$setInputs(
+      txt_data = c(as.Date("2025-01-01"), Sys.Date()),
+      txt_violento = TRUE,
+      txt_portal = "Todos",
+      txt_categoria = "Todas",
+      txt_remover_genericos = TRUE,
+      txt_top_n = 12,
+      tfidf_grupo = "portal",
+      kwic_termo = "tiros"
+    )
+    session$flushReact()
+    expect_true(is.character(output$takeaway_kwic))
   })
 
   shiny::testServer(mod_relatorios_server, args = list(dados_est = df_est, dados_enr = df_enr), {

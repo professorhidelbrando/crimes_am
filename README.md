@@ -31,7 +31,8 @@ Monitoramento automatizado de noticias sobre crimes violentos no Amazonas, com c
 ### App e Módulos (`R/`)
 
 - `app.R`: app Shiny principal.
-- `R/mod_dashboard.R`, `R/mod_relatorios.R`, `R/mod_equipes_e_parcerias.R`: módulos principais do painel.
+- `R/mod_dashboard.R`, `R/mod_analise_textual.R`, `R/mod_relatorios.R`, `R/mod_equipes_e_parcerias.R`: módulos principais do painel (quanti + análise textual/qualitativa).
+- `R/analise_textual.R`: motor de mineração textual (Bigramas, TF-IDF por portal/categoria, codificação temática *Meio × Espaço × Enquadramento* e KWIC).
 - `R/mod_controle_coleta.R`: orquestrador do painel de coleta, modularizado em:
   - `R/mod_coleta_execucao.R` (execução assíncrona via `callr::r_bg()` com cancelamento real e proteção opcional via `CRIMES_AM_PIPELINE_KEYS`),
   - `R/mod_coleta_inventario.R` (inventário e gestão de arquivos `raw`),

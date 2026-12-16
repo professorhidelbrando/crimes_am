@@ -1,26 +1,26 @@
 # Monitor de Crimes Violentos - Amazonas
 
-**Versão:** 1.2.0 (2026-12-15)
+**Versão:** 1.3.0 (2026-12-15)
 
 ## Sobre o projeto
 
 O **Monitor de Crimes Violentos - Amazonas** é uma ferramenta experimental de monitoramento automatizado de notícias sobre crimes violentos no estado do Amazonas. O sistema integra tecnologias de **web scraping**, **processamento de linguagem natural (NLP)** e **visualização interativa de dados** para coletar, classificar e analisar notícias policiais publicadas em portais de notícias locais.
 
-### Portais monitorados (v0.0.9)
+### Portais monitorados (v1.3.0)
 
 - **A Crítica** ([acritica.com/policia](https://www.acritica.com/policia))
 - **Em Tempo** ([emtempo.com.br/category/policia](https://emtempo.com.br/category/policia/))
 - **D24AM** ([d24am.com/policia](https://d24am.com/policia/))
 - **G1 Amazonas** ([g1.globo.com/am/amazonas](https://g1.globo.com/am/amazonas/))
 
-### Principais funcionalidades
+### Principais funcionalidades e metodologia (v1.3.0)
 
-- **Coleta automatizada**: scraping multiportal com requisições mais robustas (respeito a `robots.txt` quando disponível, suporte a `Retry-After` e cache por URL).
-- **Deduplicação configurável**: controle por colunas (via `CRIMES_AM_DEDUP_POR`) e janela parametrizada no parse.
-- **Classificação e enriquecimento**: tipologias criminais (heurísticas e modelos), além de extração de atributos como gênero, faixa etária e gravidade.
-- **Pipeline reprodutível**: scripts `raw -> parse -> cleaning -> análises`, com orquestração opcional via `targets` e metadados de execução por run (JSON).
-- **Conteúdo técnico**: artigo científico em `.Rmd` renderizado no app (com fallback quando `rmarkdown/pandoc` não estiver disponível).
-- **Dashboard Shiny**: filtros, indicadores e relatórios, incluindo painéis de controle de coleta (lacunas e cobertura por portal) e textos de contexto para interpretação.
+- **Coleta automatizada e assíncrona**: scraping multiportal (`A Crítica`, `D24AM`, `Em Tempo` e `G1 Amazonas`) executado em segundo plano via `callr::r_bg()` com cancelamento real, extração segura de datas ISO-8601 (`parse_iso_date_safe()`), suporte a `robots.txt`/`Retry-After` e isolamento de falhas por portal.
+- **Deduplicação e persistência**: padronização tolerante a tipos em `02_parse.R`, deduplicação exata e por janela temporal configurável (`CRIMES_AM_DEDUP_POR`) e persistência híbrida CSV + SQLite opcional (`R/storage_db.R`).
+- **Classificação híbrida + preservação de validação humana (HITL)**: regras heurísticas refinadas (com fronteiras lexicais e normalização de acentos) + suporte a modelos NLP, preservando automaticamente correções validadas por humanos (`R/validacao_overrides.R`) a cada reexecução do pipeline.
+- **Análise quantitativa e Data Storytelling**: Monitor Dinâmico (`bslib` 5) com síntese narrativa executiva, deltas de período, médias móveis, anotações de pico e índice de letalidade mensal dinâmico.
+- **Análise textual e qualitativa da violência**: módulo dedicado (`R/analise_textual.R`, `R/mod_analise_textual.R`) com **Bigramas** (*modus operandi* e territorialidade), **TF-IDF discriminativo** por portal/categoria (viés editorial), **codificação temática** (*Meio/Instrumento × Espaço/Território × Enquadramento Midiático*, incluindo especificidade fluvial amazônica) e **KWIC** (*Key Word In Context*) com destaque seguro e link para a fonte original.
+- **Conteúdo técnico e reprodutibilidade**: artigo científico em `.Rmd` renderizado no app, suíte automatizada `testthat` e integração contínua (GitHub Actions).
 
 ### Objetivos
 
