@@ -2,6 +2,14 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.4.2] - 2026-12-15
+
+### Adicionado (Portal HTML — Território, Evidências, Tema Escuro e Citação)
+- **Seção Território** em `docs/index.html` (`scripts/gerar_site_html.R`): extração automática das 6 zonas de Manaus e Top 10 municípios do interior do Amazonas citados nas manchetes violentas.
+- **Amostra Interativa de Evidências (Últimas 100 Manchetes):** busca instantânea com destaque KWIC (`<mark>`), filtro por gravidade, badges semânticos e link clicável para a fonte original (protegido contra XSS).
+- **Modo Claro/Escuro** persistente (`localStorage`) + botão **⬇ PNG** em cada gráfico para exportação em alta nitidez (fundo branco).
+- **Bloco "Como Citar"** (ABNT e BibTeX com botão *Copiar*) e meta tags **Open Graph / Twitter Card** para compartilhamento social.
+
 ## [1.4.1] - 2026-12-15
 
 ### Melhorado (Portal HTML Interativo)

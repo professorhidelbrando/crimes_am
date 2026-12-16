@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitor de Crimes Violentos — Amazonas | NuPeC &amp; LAMAPP (UFAM)</title>
   <meta name="description" content="Observatório experimental de monitoramento automatizado, análise quantitativa e qualitativa de notícias sobre crimes violentos no Amazonas (UFAM/ICET/NuPeC/LAMAPP)." />
+  <!-- Open Graph / Compartilhamento Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Monitor de Crimes Violentos — Amazonas (UFAM / NuPeC / LAMAPP)" />
+  <meta property="og:description" content="Indicadores interativos, evolução temporal diária/semanal/mensal e análise textual quali-quanti da violência noticiada no Amazonas." />
+  <meta property="og:url" content="https://professorhidelbrando.github.io/crimes_am/" />
+  <meta property="og:image" content="https://professorhidelbrando.github.io/crimes_am/assets/logo_nupec.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet" />
@@ -19,9 +26,18 @@
       --ochre: #B45309;
       --bg: #F8F9FA;
       --card: #FFFFFF;
+      --ctrl-bg: #F1F5F9;
       --border: #E2E8F0;
       --text: #0F172A;
       --muted: #475569;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1220;
+      --card: #111C2E;
+      --ctrl-bg: #17253B;
+      --border: #243550;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
     }
     * { box-sizing: border-box; }
     body {
@@ -31,8 +47,10 @@
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     a { color: var(--teal); text-decoration: none; }
+    [data-theme="dark"] a { color: #5EEAD4; }
     a:hover { text-decoration: underline; }
 
     /* Top Nav */
@@ -47,24 +65,19 @@
     .topbar-inner {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 11px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .brand {
-      font-weight: 700;
-      font-size: 0.98rem;
-      letter-spacing: 0.2px;
-      color: #fff;
-    }
+    .brand { font-weight: 700; font-size: 0.96rem; color: #fff; }
     .nav-links {
       display: flex;
-      gap: 20px;
+      gap: 16px;
       align-items: center;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       flex-wrap: wrap;
     }
     .nav-links a { color: #CBD5E1; font-weight: 500; }
@@ -72,29 +85,33 @@
     .btn-nav {
       background: var(--teal);
       color: #fff !important;
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 8px;
       font-weight: 600 !important;
     }
-    .btn-nav:hover { background: #0d625b; }
+    .btn-theme {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
 
     /* Hero */
     .hero {
       background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 70%, #234678 100%);
       color: #fff;
-      padding: 52px 20px 44px;
+      padding: 48px 20px 40px;
     }
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
     .hero-badge {
       display: inline-block;
       background: rgba(15, 118, 110, 0.28);
       border: 1px solid rgba(94, 234, 212, 0.4);
       color: #99F6E4;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -104,56 +121,47 @@
     }
     .hero h1 {
       font-family: "Merriweather", Georgia, serif;
-      font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+      font-size: clamp(1.8rem, 3.2vw, 2.55rem);
       line-height: 1.22;
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       max-width: 820px;
     }
     .hero p.lead {
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       color: #E2E8F0;
       max-width: 760px;
-      margin: 0 0 26px;
+      margin: 0 0 24px;
     }
-    .hero-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
-    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 20px;
+      padding: 11px 19px;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.94rem;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      font-size: 0.92rem;
+      transition: transform 0.15s ease;
     }
     .btn:hover { transform: translateY(-1px); text-decoration: none; }
-    .btn-primary { background: var(--teal); color: #fff; }
-    .btn-outline { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-primary { background: var(--teal); color: #fff !important; }
+    .btn-outline { background: rgba(255,255,255,0.1); color: #fff !important; border: 1px solid rgba(255,255,255,0.3); }
     .hero-logos {
       display: flex;
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
-      padding-top: 18px;
+      padding-top: 16px;
       border-top: 1px solid rgba(255,255,255,0.14);
     }
     .hero-logos img {
-      height: 40px;
+      height: 38px;
       background: rgba(255,255,255,0.96);
       padding: 4px 8px;
       border-radius: 8px;
       object-fit: contain;
     }
-    .hero-meta {
-      margin-left: auto;
-      font-size: 0.8rem;
-      color: #CBD5E1;
-    }
+    .hero-meta { margin-left: auto; font-size: 0.8rem; color: #CBD5E1; }
 
     /* Sections */
     main { padding: 34px 0 60px; }
@@ -166,12 +174,14 @@
       color: var(--teal);
       margin-bottom: 4px;
     }
+    [data-theme="dark"] .section-kicker { color: #5EEAD4; }
     h2.section-title {
       font-family: "Merriweather", Georgia, serif;
-      font-size: 1.45rem;
+      font-size: 1.42rem;
       color: var(--navy);
       margin: 0 0 14px;
     }
+    [data-theme="dark"] h2.section-title { color: #E2E8F0; }
 
     /* Executive Brief */
     .story-brief {
@@ -180,17 +190,17 @@
       border-left: 4px solid var(--teal);
       border-radius: 10px;
       padding: 18px 22px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       box-shadow: 0 2px 6px rgba(15,23,42,0.04);
     }
-    .story-brief p { margin: 4px 0 0; font-size: 0.98rem; color: var(--text); }
+    .story-brief p { margin: 4px 0 0; font-size: 0.97rem; color: var(--text); }
 
     /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .kpi-card {
       background: var(--card);
@@ -203,20 +213,15 @@
     .kpi-card.letal { border-left-color: var(--crimson); }
     .kpi-card.teal  { border-left-color: var(--teal); }
     .kpi-label {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
     }
-    .kpi-value {
-      font-size: 1.9rem;
-      font-weight: 700;
-      color: var(--text);
-      margin: 4px 0;
-      line-height: 1.15;
-    }
+    .kpi-value { font-size: 1.85rem; font-weight: 700; color: var(--text); margin: 4px 0; line-height: 1.15; }
     .kpi-card.letal .kpi-value { color: var(--crimson); }
+    [data-theme="dark"] .kpi-card.letal .kpi-value { color: #F87171; }
     .kpi-sub { font-size: 0.8rem; color: var(--muted); }
 
     /* Chart Cards */
@@ -232,40 +237,47 @@
       padding: 20px 22px;
       box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
-    .card h3 {
-      margin: 0 0 4px;
-      font-size: 1.05rem;
-      color: var(--navy);
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
     }
-    .card .takeaway {
-      font-size: 0.84rem;
+    .card h3 { margin: 0; font-size: 1.03rem; color: var(--navy); }
+    [data-theme="dark"] .card h3 { color: #E2E8F0; }
+    .card .takeaway { font-size: 0.84rem; color: var(--muted); margin: 4px 0 14px; }
+    .btn-png {
+      background: var(--ctrl-bg);
       color: var(--muted);
-      margin: 0 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .chart-wrap { position: relative; height: 310px; }
+    .btn-png:hover { border-color: var(--teal); color: var(--teal); }
+    .chart-wrap { position: relative; height: 300px; }
     .chart-wrap-lg { position: relative; height: 360px; }
 
-    /* Controles dinamicos da serie temporal */
+    /* Controles dinamicos */
     .controls-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      background: #F1F5F9;
+      background: var(--ctrl-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 14px;
       margin-bottom: 14px;
     }
-    .ctrl-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ctrl-label {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -273,31 +285,26 @@
       margin-right: 4px;
     }
     .seg-btn {
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: var(--navy);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       padding: 5px 11px;
       border-radius: 7px;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.14s ease;
     }
     .seg-btn:hover { border-color: var(--teal); color: var(--teal); }
-    .seg-btn.active {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #FFFFFF;
-    }
-    .ctrl-select {
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
+    .seg-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .ctrl-select, .ctrl-input {
+      border: 1px solid var(--border);
+      background: var(--card);
       color: var(--text);
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 7px;
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-size: 0.84rem;
     }
+    .ctrl-input { min-width: 240px; flex: 1; }
     .ctrl-check {
       display: inline-flex;
       align-items: center;
@@ -315,15 +322,46 @@
       font-size: 0.83rem;
       color: var(--muted);
     }
-    .dynamic-kpis strong { color: var(--navy); }
+    .dynamic-kpis strong { color: var(--text); }
     .dynamic-kpis .tag-pico { color: var(--crimson); font-weight: 700; }
+    [data-theme="dark"] .dynamic-kpis .tag-pico { color: #F87171; }
 
-    /* Pipeline Steps */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
+    /* Tabela de Evidencias */
+    .table-wrap { overflow-x: auto; max-height: 440px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table.ev-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table.ev-table th {
+      position: sticky;
+      top: 0;
+      background: var(--ctrl-bg);
+      color: var(--muted);
+      text-align: left;
+      padding: 9px 11px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
     }
+    table.ev-table td { padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.ev-table tr:hover td { background: var(--ctrl-bg); }
+    .grav-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fff;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+    .g-extrema { background: #991B1B; }
+    .g-muito-alta { background: #C2410C; }
+    .g-alta { background: #B45309; }
+    .g-media { background: #1D4ED8; }
+    .g-outros { background: #64748B; }
+    mark.hl { background: #FEF08A; color: #0F172A; padding: 0 3px; border-radius: 3px; }
+
+    /* Pipeline Steps & Citacao */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .step-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -335,16 +373,16 @@
       display: inline-block;
       background: var(--navy);
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 2px 9px;
       border-radius: 999px;
       margin-bottom: 8px;
     }
-    .step-card h4 { margin: 0 0 6px; color: var(--navy); font-size: 0.98rem; }
-    .step-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+    .step-card h4 { margin: 0 0 6px; color: var(--navy); font-size: 0.96rem; }
+    [data-theme="dark"] .step-card h4 { color: #E2E8F0; }
+    .step-card p { margin: 0; font-size: 0.85rem; color: var(--muted); }
 
-    /* Callout metodologico */
     .callout {
       background: var(--navy-dark);
       color: #F8FAFC;
@@ -352,21 +390,28 @@
       border-left: 4px solid var(--teal);
       padding: 22px 26px;
     }
-    .callout h3 { margin: 0 0 8px; color: #fff; font-size: 1.08rem; }
-    .callout ul { margin: 0; padding-left: 20px; color: #E2E8F0; font-size: 0.9rem; }
+    .callout h3 { margin: 0 0 8px; color: #fff; font-size: 1.06rem; }
+    .callout ul { margin: 0; padding-left: 20px; color: #E2E8F0; font-size: 0.89rem; }
     .callout li { margin-bottom: 6px; }
 
-    /* Equipe */
-    .team-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
+    .cite-box {
+      background: var(--ctrl-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      color: var(--text);
+      margin: 8px 0 0;
     }
+
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 
     footer {
       background: var(--navy-dark);
       color: #94A3B8;
-      padding: 26px 20px;
+      padding: 24px 20px;
       font-size: 0.84rem;
       text-align: center;
       border-top: 3px solid var(--teal);
@@ -385,17 +430,20 @@
       <div class="brand">Monitor de Crimes Violentos — AM</div>
       <nav class="nav-links">
         <a href="#indicadores">Indicadores</a>
-        <a href="#qualitativa">Análise Textual</a>
+        <a href="#territorio">Território</a>
+        <a href="#qualitativa">Textual</a>
+        <a href="#evidencias">Evidências</a>
         <a href="#metodologia">Metodologia</a>
-        <a href="#equipe">Equipe</a>
-        <a class="btn-nav" href="https://hidelbrando-ufam.shinyapps.io/crimes_am/" target="_blank" rel="noopener">Abrir App Interativo ↗</a>
+        <a href="#citar">Como Citar</a>
+        <button type="button" id="btnTheme" class="btn-theme" aria-label="Alternar tema claro ou escuro">🌙 Escuro</button>
+        <a class="btn-nav" href="https://hidelbrando-ufam.shinyapps.io/crimes_am/" target="_blank" rel="noopener">App Shiny ↗</a>
       </nav>
     </div>
   </header>
 
   <section class="hero">
     <div class="container">
-      <span class="hero-badge">Observatório Experimental · Versão 1.4.1 · UFAM / ICET</span>
+      <span class="hero-badge">Observatório Experimental · Versão 1.4.2 · UFAM / ICET</span>
       <h1>Monitor de Crimes Violentos no Amazonas</h1>
       <p class="lead">
         Ciência de dados aplicada, mineração textual quali-quanti e pesquisa operacional para acompanhar a cobertura midiática de crimes violentos no estado do Amazonas.
@@ -413,13 +461,13 @@
         <img src="assets/logo_nupec.jpg" alt="NuPeC" />
         <img src="assets/Logo_UFAM.png" alt="UFAM" />
         <img src="assets/Logomarca ICET sem fundo PNG P.png" alt="ICET" />
-        <span class="hero-meta">Base atualizada: 15/12/2026 às 21:40 · Período: 18/01/2025 a 15/12/2026</span>
+        <span class="hero-meta">Base atualizada: 15/12/2026 às 22:20 · Período: 18/01/2025 a 15/12/2026</span>
       </div>
     </div>
   </section>
 
   <main class="container">
-    <!-- 1. Piramide Invertida: Sintese + KPIs -->
+    <!-- 1. Piramide Invertida -->
     <section id="indicadores">
       <div class="story-brief">
         <div class="section-kicker">Síntese Executiva</div>
@@ -450,8 +498,11 @@
       </div>
 
       <div class="card" style="margin-bottom:20px;">
-        <h3>Evolução Temporal Interativa (Dia a Dia, Semanal ou Mensal)</h3>
-        <p class="takeaway" id="takeawaySerieDinamica">Pico mensal registrado em Dez/2025 (237 ocorrências). Use os controles abaixo para alternar escala, janela temporal e portal.</p>
+        <div class="card-head">
+          <h3>Evolução Temporal Interativa (Dia a Dia, Semanal ou Mensal)</h3>
+          <button type="button" class="btn-png" data-export="chartSerie">⬇ PNG</button>
+        </div>
+        <p class="takeaway" id="takeawaySerieDinamica">Pico mensal registrado em Dez/2025 (237 ocorrências).</p>
 
         <div class="controls-bar">
           <div class="ctrl-group" role="group" aria-label="Escala temporal">
@@ -485,40 +536,115 @@
 
       <div class="grid-2">
         <div class="card">
-          <h3>Principais Tipos de Crime (cor = gravidade)</h3>
+          <div class="card-head">
+            <h3>Principais Tipos de Crime (cor = gravidade)</h3>
+            <button type="button" class="btn-png" data-export="chartTipos">⬇ PNG</button>
+          </div>
           <p class="takeaway">Cores semânticas destacam gravidade extrema (vermelho) e muito alta (terracota).</p>
           <div class="chart-wrap"><canvas id="chartTipos"></canvas></div>
         </div>
         <div class="card">
-          <h3>Cobertura por Portal Monitorado</h3>
+          <div class="card-head">
+            <h3>Cobertura por Portal Monitorado</h3>
+            <button type="button" class="btn-png" data-export="chartPortais">⬇ PNG</button>
+          </div>
           <p class="takeaway">Distribuição de registros violentos entre os quatro portais acompanhados no Amazonas.</p>
           <div class="chart-wrap"><canvas id="chartPortais"></canvas></div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Analise Qualitativa / Textual -->
+    <!-- 2. Exploracao Territorial -->
+    <section id="territorio">
+      <div class="section-kicker">Geografia da Cobertura</div>
+      <h2 class="section-title">Território: Zonas de Manaus × Interior do Amazonas</h2>
+      <div class="story-brief" style="margin-bottom:18px;">
+        <p>Nas manchetes violentas com referência geográfica explícita, foram identificadas <strong>379 menções a Manaus / zonas urbanas</strong> e <strong>206 menções a municípios do interior do AM</strong> (além de <strong>24 registros em ambiente fluvial/embarcações</strong>).</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Zonas de Manaus Mais Citadas</h3>
+            <button type="button" class="btn-png" data-export="chartZonas">⬇ PNG</button>
+          </div>
+          <p class="takeaway">Frequência de menções explícitas às zonas administrativas da capital nas manchetes.</p>
+          <div class="chart-wrap"><canvas id="chartZonas"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Municípios do Interior do AM Mais Citados</h3>
+            <button type="button" class="btn-png" data-export="chartInterior">⬇ PNG</button>
+          </div>
+          <p class="takeaway">Top 10 municípios do interior amazonense mencionados nas notícias violentas.</p>
+          <div class="chart-wrap"><canvas id="chartInterior"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Analise Qualitativa / Textual -->
     <section id="qualitativa">
       <div class="section-kicker">Abordagem Quanti-Quali</div>
       <h2 class="section-title">Mineração Textual e Enquadramento da Violência</h2>
       <div class="grid-2">
         <div class="card">
-          <h3>Bigramas Dominantes (Modus Operandi &amp; Território)</h3>
-          <p class="takeaway">Pares consecutivos de termos superam nuvens de palavras soltas ao preservar contexto criminal e territorial.</p>
+          <div class="card-head">
+            <h3>Bigramas Dominantes (Modus Operandi &amp; Território)</h3>
+            <button type="button" class="btn-png" data-export="chartBigramas">⬇ PNG</button>
+          </div>
+          <p class="takeaway">Pares consecutivos de termos preservam contexto criminal e territorial (superando nuvens de palavras soltas).</p>
           <div class="chart-wrap"><canvas id="chartBigramas"></canvas></div>
         </div>
         <div class="card">
-          <h3>Meio / Instrumento Explícito nas Manchetes</h3>
-          <p class="takeaway">Codificação temática qualitativa (inclui detecção de 24 ocorrências em ambiente fluvial/embarcações no AM).</p>
+          <div class="card-head">
+            <h3>Meio / Instrumento Explícito nas Manchetes</h3>
+            <button type="button" class="btn-png" data-export="chartMeio">⬇ PNG</button>
+          </div>
+          <p class="takeaway">Codificação temática qualitativa dos instrumentos citados nas notícias violentas.</p>
           <div class="chart-wrap"><canvas id="chartMeio"></canvas></div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Metodologia -->
+    <!-- 4. Evidencias Qualitativas (Ultimas 100 Manchetes) -->
+    <section id="evidencias">
+      <div class="section-kicker">Transparência &amp; KWIC</div>
+      <h2 class="section-title">Amostra Interativa de Evidências (Últimas 100 Manchetes Violentas)</h2>
+      <div class="card">
+        <div class="controls-bar">
+          <input type="text" id="evBusca" class="ctrl-input" placeholder="Buscar palavra-chave nas manchetes (ex.: zona leste, arma, facção)..." aria-label="Buscar manchetes" />
+          <div class="ctrl-group">
+            <span class="ctrl-label">Gravidade:</span>
+            <select id="evGrav" class="ctrl-select" aria-label="Filtrar por gravidade">
+              <option value="ALL">Todas</option>
+              <option value="extrema">Extrema</option>
+              <option value="muito alta">Muito alta</option>
+              <option value="alta">Alta</option>
+              <option value="media">Média</option>
+            </select>
+          </div>
+          <span id="evCount" style="font-size:0.82rem; color:var(--muted); font-weight:600;"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="ev-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Portal</th>
+                <th>Manchete (clique para abrir a fonte)</th>
+                <th>Tipo</th>
+                <th>Gravidade</th>
+              </tr>
+            </thead>
+            <tbody id="evBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Metodologia -->
     <section id="metodologia">
       <div class="section-kicker">Arquitetura &amp; Rigor Científico</div>
-      <h2 class="section-title">Fluxo Metodológico (v1.4.0)</h2>
+      <h2 class="section-title">Fluxo Metodológico (v1.4.2)</h2>
       <div class="steps-grid" style="margin-bottom:20px;">
         <div class="step-card">
           <span class="step-num">Etapa 1</span>
@@ -538,7 +664,7 @@
         <div class="step-card">
           <span class="step-num">Etapa 4</span>
           <h4>Storytelling &amp; Análise Textual</h4>
-          <p>Painel interativo Shiny com síntese narrativa, médias móveis, bigramas, TF-IDF editorial, enquadramento e KWIC.</p>
+          <p>Painel interativo Shiny e portal HTML com síntese narrativa, médias móveis, território, bigramas, TF-IDF e KWIC.</p>
         </div>
       </div>
 
@@ -552,7 +678,36 @@
       </div>
     </section>
 
-    <!-- 4. Equipe e Parcerias -->
+    <!-- 6. Como Citar -->
+    <section id="citar">
+      <div class="section-kicker">Crédito Científico</div>
+      <h2 class="section-title">Como Citar este Observatório</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Formato ABNT</h3>
+            <button type="button" class="btn-png" data-copy="citeAbnt">📋 Copiar</button>
+          </div>
+          <pre class="cite-box" id="citeAbnt">RODRIGUES, Hidelbrando Ferreira; SOUZA, Luiz Antônio Nascimento de; MENDONÇA, Tiago dos Santos; SILVA, Gisele Pena da. Monitor de Crimes Violentos — Amazonas (crimes_am, v1.4.2). Manaus: NuPeC / LAMAPP / UFAM / ICET, 2026. Disponível em: https://professorhidelbrando.github.io/crimes_am/.</pre>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Formato BibTeX</h3>
+            <button type="button" class="btn-png" data-copy="citeBib">📋 Copiar</button>
+          </div>
+          <pre class="cite-box" id="citeBib">@misc{crimes_am_2026,
+  author       = {Rodrigues, Hidelbrando Ferreira and Souza, Luiz Ant{\^o}nio Nascimento de and Mendon{\c{c}}a, Tiago dos Santos and Silva, Gisele Pena da},
+  title        = {Monitor de Crimes Violentos -- Amazonas (crimes\_am)},
+  year         = {2026},
+  version      = {1.4.2},
+  publisher    = {NuPeC / LAMAPP / UFAM / ICET},
+  url          = {https://professorhidelbrando.github.io/crimes_am/}
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Equipe e Parcerias -->
     <section id="equipe">
       <div class="section-kicker">Governança Institucional</div>
       <h2 class="section-title">Equipe e Parcerias</h2>
@@ -592,9 +747,57 @@
   </footer>
 
   <script>
-    const D = {"daily":[{"data":"2025-01-21","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-27","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-29","portal":"acritica","violentos":3,"letais":2},{"data":"2025-05-30","portal":"acritica","violentos":6,"letais":1},{"data":"2025-05-31","portal":"acritica","violentos":2,"letais":2},{"data":"2025-06-01","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-02","portal":"acritica","violentos":4,"letais":2},{"data":"2025-06-03","portal":"acritica","violentos":4,"letais":2},{"data":"2025-06-04","portal":"acritica","violentos":1,"letais":0},{"data":"2025-06-05","portal":"acritica","violentos":5,"letais":3},{"data":"2025-06-06","portal":"acritica","violentos":4,"letais":1},{"data":"2025-06-07","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-08","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-09","portal":"acritica","violentos":4,"letais":1},{"data":"2025-06-10","portal":"acritica","violentos":5,"letais":1},{"data":"2025-06-11","portal":"acritica","violentos":6,"letais":2},{"data":"2025-06-12","portal":"acritica","violentos":7,"letais":4},{"data":"2025-06-13","portal":"acritica","violentos":5,"letais":0},{"data":"2025-06-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-15","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-16","portal":"acritica","violentos":4,"letais":3},{"data":"2025-06-17","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-18","portal":"acritica","violentos":6,"letais":2},{"data":"2025-06-19","portal":"acritica","violentos":3,"letais":3},{"data":"2025-06-20","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-21","portal":"acritica","violentos":4,"letais":3},{"data":"2025-06-22","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-23","portal":"acritica","violentos":1,"letais":0},{"data":"2025-06-24","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-25","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-27","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-28","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-29","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-30","portal":"acritica","violentos":2,"letais":1},{"data":"2025-07-01","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-02","portal":"acritica","violentos":4,"letais":2},{"data":"2025-07-03","portal":"acritica","violentos":4,"letais":2},{"data":"2025-07-04","portal":"acritica","violentos":2,"letais":2},{"data":"2025-07-06","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-07","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-08","portal":"acritica","violentos":3,"letais":2},{"data":"2025-07-09","portal":"acritica","violentos":7,"letais":3},{"data":"2025-07-10","portal":"acritica","violentos":5,"letais":1},{"data":"2025-07-11","portal":"acritica","violentos":5,"letais":2},{"data":"2025-07-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-07-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-07-15","portal":"acritica","violentos":6,"letais":2},{"data":"2025-07-16","portal":"acritica","violentos":4,"letais":4},{"data":"2025-07-17","portal":"acritica","violentos":4,"letais":1},{"data":"2025-07-18","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-21","portal":"acritica","violentos":2,"letais":0},{"data":"2025-07-22","portal":"acritica","violentos":3,"letais":2},{"data":"2025-07-23","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-24","portal":"acritica","violentos":4,"letais":1},{"data":"2025-07-25","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-26","portal":"acritica","violentos":2,"letais":0},{"data":"2025-07-27","portal":"acritica","violentos":2,"letais":2},{"data":"2025-07-28","portal":"acritica","violentos":6,"letais":3},{"data":"2025-07-29","portal":"acritica","violentos":8,"letais":4},{"data":"2025-07-30","portal":"acritica","violentos":7,"letais":6},{"data":"2025-07-31","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-01","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-03","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-04","portal":"acritica","violentos":3,"letais":3},{"data":"2025-08-05","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-06","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-08","portal":"acritica","violentos":4,"letais":3},{"data":"2025-08-09","portal":"acritica","violentos":2,"letais":0},{"data":"2025-08-11","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-12","portal":"acritica","violentos":1,"letais":1},{"data":"2025-08-13","portal":"acritica","violentos":7,"letais":1},{"data":"2025-08-14","portal":"acritica","violentos":2,"letais":2},{"data":"2025-08-15","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-17","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-18","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-19","portal":"acritica","violentos":4,"letais":2},{"data":"2025-08-20","portal":"acritica","violentos":5,"letais":4},{"data":"2025-08-21","portal":"acritica","violentos":5,"letais":3},{"data":"2025-08-22","portal":"acritica","violentos":4,"letais":3},{"data":"2025-08-23","portal":"acritica","violentos":6,"letais":2},{"data":"2025-08-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-08-25","portal":"acritica","violentos":2,"letais":1},{"data":"2025-08-26","portal":"acritica","violentos":3,"letais":1},{"data":"2025-08-27","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-28","portal":"acritica","violentos":7,"letais":3},{"data":"2025-08-29","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-30","portal":"acritica","violentos":1,"letais":1},{"data":"2025-08-31","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-01","portal":"acritica","violentos":3,"letais":0},{"data":"2025-09-02","portal":"acritica","violentos":5,"letais":2},{"data":"2025-09-03","portal":"acritica","violentos":4,"letais":1},{"data":"2025-09-04","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-05","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-06","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-08","portal":"acritica","violentos":2,"letais":1},{"data":"2025-09-09","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-10","portal":"acritica","violentos":6,"letais":2},{"data":"2025-09-11","portal":"acritica","violentos":4,"letais":0},{"data":"2025-09-12","portal":"acritica","violentos":4,"letais":2},{"data":"2025-09-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-15","portal":"acritica","violentos":3,"letais":1},{"data":"2025-09-16","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-17","portal":"acritica","violentos":3,"letais":1},{"data":"2025-09-18","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-19","portal":"acritica","violentos":5,"letais":1},{"data":"2025-09-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-21","portal":"acritica","violentos":3,"letais":0},{"data":"2025-09-22","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-23","portal":"acritica","violentos":2,"letais":2},{"data":"2025-09-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-25","portal":"acritica","violentos":6,"letais":4},{"data":"2025-09-26","portal":"acritica","violentos":3,"letais":2},{"data":"2025-09-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-29","portal":"acritica","violentos":6,"letais":5},{"data":"2025-09-29","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-09-30","portal":"acritica","violentos":3,"letais":2},{"data":"2025-09-30","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-10-01","portal":"acritica","violentos":6,"letais":4},{"data":"2025-10-01","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-02","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-02","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-10-03","portal":"acritica","violentos":4,"letais":0},{"data":"2025-10-03","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-04","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-04","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-10-05","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-06","portal":"acritica","violentos":3,"letais":0},{"data":"2025-10-06","portal":"emtempo","violentos":6,"letais":1},{"data":"2025-10-07","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-07","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-08","portal":"acritica","violentos":6,"letais":1},{"data":"2025-10-08","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-10-09","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-09","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-10-10","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-10","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-10-12","portal":"acritica","violentos":3,"letais":0},{"data":"2025-10-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-13","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-10-14","portal":"acritica","violentos":4,"letais":1},{"data":"2025-10-14","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-10-15","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-15","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-10-16","portal":"acritica","violentos":6,"letais":4},{"data":"2025-10-16","portal":"emtempo","violentos":6,"letais":4},{"data":"2025-10-17","portal":"acritica","violentos":1,"letais":0},{"data":"2025-10-17","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-18","portal":"acritica","violentos":3,"letais":1},{"data":"2025-10-18","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-19","portal":"acritica","violentos":1,"letais":0},{"data":"2025-10-19","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-20","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-20","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-10-21","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-21","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-10-22","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-22","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-23","portal":"acritica","violentos":3,"letais":2},{"data":"2025-10-23","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-10-24","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-24","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-26","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-27","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-27","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-10-28","portal":"acritica","violentos":5,"letais":3},{"data":"2025-10-28","portal":"emtempo","violentos":6,"letais":3},{"data":"2025-10-29","portal":"acritica","violentos":5,"letais":3},{"data":"2025-10-29","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-10-30","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-30","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-10-31","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-01","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-01","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-03","portal":"acritica","violentos":2,"letais":1},{"data":"2025-11-03","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-11-04","portal":"acritica","violentos":4,"letais":2},{"data":"2025-11-04","portal":"emtempo","violentos":3,"letais":3},{"data":"2025-11-05","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-05","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-06","portal":"acritica","violentos":6,"letais":3},{"data":"2025-11-06","portal":"emtempo","violentos":7,"letais":3},{"data":"2025-11-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-07","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-11-08","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-09","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-09","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-10","portal":"acritica","violentos":5,"letais":0},{"data":"2025-11-10","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-11-11","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-11","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-12","portal":"acritica","violentos":4,"letais":2},{"data":"2025-11-12","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-11-13","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-13","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-11-14","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-15","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-15","portal":"emtempo","violentos":3,"letais":1},{"data":"2025-11-16","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-11-17","portal":"acritica","violentos":4,"letais":1},{"data":"2025-11-18","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-18","portal":"emtempo","violentos":6,"letais":5},{"data":"2025-11-19","portal":"acritica","violentos":5,"letais":2},{"data":"2025-11-19","portal":"emtempo","violentos":5,"letais":1},{"data":"2025-11-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-20","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-21","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-11-22","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-22","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-11-24","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-25","portal":"acritica","violentos":3,"letais":0},{"data":"2025-11-25","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-11-26","portal":"acritica","violentos":2,"letais":0},{"data":"2025-11-26","portal":"emtempo","violentos":7,"letais":3},{"data":"2025-11-27","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-27","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-11-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-28","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-11-29","portal":"acritica","violentos":2,"letais":1},{"data":"2025-11-29","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-30","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-01","portal":"acritica","violentos":1,"letais":0},{"data":"2025-12-01","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-12-02","portal":"acritica","violentos":8,"letais":3},{"data":"2025-12-02","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-03","portal":"acritica","violentos":4,"letais":1},{"data":"2025-12-03","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-12-04","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-04","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-05","portal":"acritica","violentos":7,"letais":3},{"data":"2025-12-05","portal":"emtempo","violentos":5,"letais":1},{"data":"2025-12-08","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-08","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-12-09","portal":"acritica","violentos":5,"letais":5},{"data":"2025-12-09","portal":"emtempo","violentos":6,"letais":5},{"data":"2025-12-10","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-10","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-12-10","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-11","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-11","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-11","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-12","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-12","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-12","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-13","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-13","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-13","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-14","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-14","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-15","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-15","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-16","portal":"acritica","violentos":5,"letais":2},{"data":"2025-12-16","portal":"d24am","violentos":4,"letais":3},{"data":"2025-12-16","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-16","portal":"g1_amazonas","violentos":2,"letais":1},{"data":"2025-12-17","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-17","portal":"d24am","violentos":1,"letais":0},{"data":"2025-12-17","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-17","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-18","portal":"acritica","violentos":3,"letais":0},{"data":"2025-12-18","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-19","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-19","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-12-19","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-20","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-12-20","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-21","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-21","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-22","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-22","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-23","portal":"acritica","violentos":2,"letais":2},{"data":"2025-12-23","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-12-23","portal":"g1_amazonas","violentos":6,"letais":5},{"data":"2025-12-24","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-24","portal":"g1_amazonas","violentos":1,"letais":0},{"data":"2025-12-25","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-26","portal":"acritica","violentos":7,"letais":4},{"data":"2025-12-26","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-12-26","portal":"g1_amazonas","violentos":3,"letais":2},{"data":"2025-12-27","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-27","portal":"d24am","violentos":4,"letais":3},{"data":"2025-12-27","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-12-27","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-28","portal":"d24am","violentos":3,"letais":2},{"data":"2025-12-28","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-29","portal":"acritica","violentos":2,"letais":1},{"data":"2025-12-29","portal":"d24am","violentos":10,"letais":3},{"data":"2025-12-29","portal":"emtempo","violentos":6,"letais":2},{"data":"2025-12-29","portal":"g1_amazonas","violentos":4,"letais":3},{"data":"2025-12-30","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-30","portal":"d24am","violentos":4,"letais":2},{"data":"2025-12-30","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-12-30","portal":"g1_amazonas","violentos":3,"letais":1},{"data":"2025-12-31","portal":"d24am","violentos":1,"letais":1},{"data":"2025-12-31","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-12-31","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2026-01-01","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2026-07-20","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-07-23","portal":"emtempo","violentos":3,"letais":2},{"data":"2026-07-25","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-26","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-27","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-28","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-29","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-02","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-03","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-08-04","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-05","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-09","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-10","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-11","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-12","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-13","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-15","portal":"emtempo","violentos":2,"letais":1},{"data":"2026-08-16","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-17","portal":"emtempo","violentos":3,"letais":3},{"data":"2026-08-18","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-24","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-25","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-26","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-27","portal":"emtempo","violentos":4,"letais":0},{"data":"2026-08-30","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-09-01","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-09-17","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-09-19","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-08","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-10","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-10-12","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-10-15","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-20","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-04","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-06","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-08","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-09","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-10","portal":"emtempo","violentos":3,"letais":1},{"data":"2026-11-12","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-13","portal":"emtempo","violentos":2,"letais":1},{"data":"2026-11-18","portal":"acritica","violentos":1,"letais":0},{"data":"2026-11-18","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-19","portal":"acritica","violentos":6,"letais":2},{"data":"2026-11-19","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-20","portal":"acritica","violentos":1,"letais":0},{"data":"2026-11-21","portal":"acritica","violentos":2,"letais":0},{"data":"2026-11-21","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-22","portal":"acritica","violentos":2,"letais":0},{"data":"2026-11-22","portal":"emtempo","violentos":3,"letais":2},{"data":"2026-11-23","portal":"acritica","violentos":4,"letais":1},{"data":"2026-11-23","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-24","portal":"acritica","violentos":10,"letais":4},{"data":"2026-11-24","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-25","portal":"acritica","violentos":3,"letais":0},{"data":"2026-11-25","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-26","portal":"acritica","violentos":1,"letais":1},{"data":"2026-11-27","portal":"acritica","violentos":5,"letais":2},{"data":"2026-11-27","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-28","portal":"acritica","violentos":1,"letais":1},{"data":"2026-11-29","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-30","portal":"acritica","violentos":7,"letais":4},{"data":"2026-11-30","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-01","portal":"acritica","violentos":9,"letais":3},{"data":"2026-12-02","portal":"acritica","violentos":14,"letais":8},{"data":"2026-12-03","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-04","portal":"acritica","violentos":7,"letais":2},{"data":"2026-12-05","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-05","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-12-07","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-08","portal":"acritica","violentos":3,"letais":1},{"data":"2026-12-09","portal":"acritica","violentos":4,"letais":2},{"data":"2026-12-09","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-10","portal":"acritica","violentos":7,"letais":2},{"data":"2026-12-10","portal":"d24am","violentos":2,"letais":0},{"data":"2026-12-11","portal":"acritica","violentos":4,"letais":2},{"data":"2026-12-12","portal":"acritica","violentos":1,"letais":0},{"data":"2026-12-12","portal":"d24am","violentos":1,"letais":1},{"data":"2026-12-13","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-13","portal":"d24am","violentos":1,"letais":1},{"data":"2026-12-14","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-14","portal":"d24am","violentos":1,"letais":0},{"data":"2026-12-14","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-14","portal":"g1_amazonas","violentos":1,"letais":0},{"data":"2026-12-15","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-15","portal":"d24am","violentos":1,"letais":0},{"data":"2026-12-15","portal":"g1_amazonas","violentos":1,"letais":0}],"portais":["acritica","d24am","emtempo","g1_amazonas"],"serie_labels":["Jan/2025","Mai/2025","Jun/2025","Jul/2025","Ago/2025","Set/2025","Out/2025","Nov/2025","Dez/2025","Jan/2026","Jul/2026","Ago/2026","Set/2026","Out/2026","Nov/2026","Dez/2026"],"serie_viol":[1,13,89,96,80,90,175,141,237,2,10,29,4,5,68,69],"serie_letais":[1,7,44,44,37,37,96,61,132,2,8,13,2,3,29,26],"tipos_labels":["Homicídio","Tráfico de Drogas/Facções","Roubo/Assalto","Estupro","Estupro de Vulnerável","Agressão Doméstica","Sequestro/Cárcere Privado","Esfaqueamento"],"tipos_values":[489,151,114,89,65,38,33,26],"tipos_colors":["#991B1B","#B45309","#B45309","#991B1B","#991B1B","#B45309","#C2410C","#B45309"],"bg_labels":["zona leste","ex companheira","tentar matar","morto tiros","encontrado morto","comando vermelho","divulga imagem","zona norte"],"bg_values":[44,35,33,25,21,19,19,19],"meio_labels":["Arma de fogo","Arma branca","Entorpecentes","Agressão física / objeto","Veículo / embarcação"],"meio_values":[92,82,78,39,22],"portal_labels":["acritica","emtempo","g1_amazonas","d24am"],"portal_values":[679,359,38,33]};
+    const D = {"daily":[{"data":"2025-01-21","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-27","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-05-29","portal":"acritica","violentos":3,"letais":2},{"data":"2025-05-30","portal":"acritica","violentos":6,"letais":1},{"data":"2025-05-31","portal":"acritica","violentos":2,"letais":2},{"data":"2025-06-01","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-02","portal":"acritica","violentos":4,"letais":2},{"data":"2025-06-03","portal":"acritica","violentos":4,"letais":2},{"data":"2025-06-04","portal":"acritica","violentos":1,"letais":0},{"data":"2025-06-05","portal":"acritica","violentos":5,"letais":3},{"data":"2025-06-06","portal":"acritica","violentos":4,"letais":1},{"data":"2025-06-07","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-08","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-09","portal":"acritica","violentos":4,"letais":1},{"data":"2025-06-10","portal":"acritica","violentos":5,"letais":1},{"data":"2025-06-11","portal":"acritica","violentos":6,"letais":2},{"data":"2025-06-12","portal":"acritica","violentos":7,"letais":4},{"data":"2025-06-13","portal":"acritica","violentos":5,"letais":0},{"data":"2025-06-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-15","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-16","portal":"acritica","violentos":4,"letais":3},{"data":"2025-06-17","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-18","portal":"acritica","violentos":6,"letais":2},{"data":"2025-06-19","portal":"acritica","violentos":3,"letais":3},{"data":"2025-06-20","portal":"acritica","violentos":3,"letais":2},{"data":"2025-06-21","portal":"acritica","violentos":4,"letais":3},{"data":"2025-06-22","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-23","portal":"acritica","violentos":1,"letais":0},{"data":"2025-06-24","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-25","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-27","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-28","portal":"acritica","violentos":2,"letais":1},{"data":"2025-06-29","portal":"acritica","violentos":1,"letais":1},{"data":"2025-06-30","portal":"acritica","violentos":2,"letais":1},{"data":"2025-07-01","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-02","portal":"acritica","violentos":4,"letais":2},{"data":"2025-07-03","portal":"acritica","violentos":4,"letais":2},{"data":"2025-07-04","portal":"acritica","violentos":2,"letais":2},{"data":"2025-07-06","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-07","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-08","portal":"acritica","violentos":3,"letais":2},{"data":"2025-07-09","portal":"acritica","violentos":7,"letais":3},{"data":"2025-07-10","portal":"acritica","violentos":5,"letais":1},{"data":"2025-07-11","portal":"acritica","violentos":5,"letais":2},{"data":"2025-07-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-07-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-07-15","portal":"acritica","violentos":6,"letais":2},{"data":"2025-07-16","portal":"acritica","violentos":4,"letais":4},{"data":"2025-07-17","portal":"acritica","violentos":4,"letais":1},{"data":"2025-07-18","portal":"acritica","violentos":3,"letais":1},{"data":"2025-07-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-21","portal":"acritica","violentos":2,"letais":0},{"data":"2025-07-22","portal":"acritica","violentos":3,"letais":2},{"data":"2025-07-23","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-24","portal":"acritica","violentos":4,"letais":1},{"data":"2025-07-25","portal":"acritica","violentos":1,"letais":0},{"data":"2025-07-26","portal":"acritica","violentos":2,"letais":0},{"data":"2025-07-27","portal":"acritica","violentos":2,"letais":2},{"data":"2025-07-28","portal":"acritica","violentos":6,"letais":3},{"data":"2025-07-29","portal":"acritica","violentos":8,"letais":4},{"data":"2025-07-30","portal":"acritica","violentos":7,"letais":6},{"data":"2025-07-31","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-01","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-03","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-04","portal":"acritica","violentos":3,"letais":3},{"data":"2025-08-05","portal":"acritica","violentos":3,"letais":0},{"data":"2025-08-06","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-08","portal":"acritica","violentos":4,"letais":3},{"data":"2025-08-09","portal":"acritica","violentos":2,"letais":0},{"data":"2025-08-11","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-12","portal":"acritica","violentos":1,"letais":1},{"data":"2025-08-13","portal":"acritica","violentos":7,"letais":1},{"data":"2025-08-14","portal":"acritica","violentos":2,"letais":2},{"data":"2025-08-15","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-17","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-18","portal":"acritica","violentos":3,"letais":2},{"data":"2025-08-19","portal":"acritica","violentos":4,"letais":2},{"data":"2025-08-20","portal":"acritica","violentos":5,"letais":4},{"data":"2025-08-21","portal":"acritica","violentos":5,"letais":3},{"data":"2025-08-22","portal":"acritica","violentos":4,"letais":3},{"data":"2025-08-23","portal":"acritica","violentos":6,"letais":2},{"data":"2025-08-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-08-25","portal":"acritica","violentos":2,"letais":1},{"data":"2025-08-26","portal":"acritica","violentos":3,"letais":1},{"data":"2025-08-27","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-28","portal":"acritica","violentos":7,"letais":3},{"data":"2025-08-29","portal":"acritica","violentos":1,"letais":0},{"data":"2025-08-30","portal":"acritica","violentos":1,"letais":1},{"data":"2025-08-31","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-01","portal":"acritica","violentos":3,"letais":0},{"data":"2025-09-02","portal":"acritica","violentos":5,"letais":2},{"data":"2025-09-03","portal":"acritica","violentos":4,"letais":1},{"data":"2025-09-04","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-05","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-06","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-08","portal":"acritica","violentos":2,"letais":1},{"data":"2025-09-09","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-10","portal":"acritica","violentos":6,"letais":2},{"data":"2025-09-11","portal":"acritica","violentos":4,"letais":0},{"data":"2025-09-12","portal":"acritica","violentos":4,"letais":2},{"data":"2025-09-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-15","portal":"acritica","violentos":3,"letais":1},{"data":"2025-09-16","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-17","portal":"acritica","violentos":3,"letais":1},{"data":"2025-09-18","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-19","portal":"acritica","violentos":5,"letais":1},{"data":"2025-09-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-09-21","portal":"acritica","violentos":3,"letais":0},{"data":"2025-09-22","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-23","portal":"acritica","violentos":2,"letais":2},{"data":"2025-09-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-09-25","portal":"acritica","violentos":6,"letais":4},{"data":"2025-09-26","portal":"acritica","violentos":3,"letais":2},{"data":"2025-09-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-09-29","portal":"acritica","violentos":6,"letais":5},{"data":"2025-09-29","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-09-30","portal":"acritica","violentos":3,"letais":2},{"data":"2025-09-30","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-10-01","portal":"acritica","violentos":6,"letais":4},{"data":"2025-10-01","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-02","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-02","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-10-03","portal":"acritica","violentos":4,"letais":0},{"data":"2025-10-03","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-04","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-04","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-10-05","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-06","portal":"acritica","violentos":3,"letais":0},{"data":"2025-10-06","portal":"emtempo","violentos":6,"letais":1},{"data":"2025-10-07","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-07","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-08","portal":"acritica","violentos":6,"letais":1},{"data":"2025-10-08","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-10-09","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-09","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-10-10","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-10","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-10-12","portal":"acritica","violentos":3,"letais":0},{"data":"2025-10-13","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-13","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-10-14","portal":"acritica","violentos":4,"letais":1},{"data":"2025-10-14","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-10-15","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-15","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-10-16","portal":"acritica","violentos":6,"letais":4},{"data":"2025-10-16","portal":"emtempo","violentos":6,"letais":4},{"data":"2025-10-17","portal":"acritica","violentos":1,"letais":0},{"data":"2025-10-17","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-18","portal":"acritica","violentos":3,"letais":1},{"data":"2025-10-18","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-19","portal":"acritica","violentos":1,"letais":0},{"data":"2025-10-19","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-10-20","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-20","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-10-21","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-21","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-10-22","portal":"acritica","violentos":2,"letais":1},{"data":"2025-10-22","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-10-23","portal":"acritica","violentos":3,"letais":2},{"data":"2025-10-23","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-10-24","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-24","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-10-26","portal":"acritica","violentos":1,"letais":1},{"data":"2025-10-27","portal":"acritica","violentos":2,"letais":2},{"data":"2025-10-27","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-10-28","portal":"acritica","violentos":5,"letais":3},{"data":"2025-10-28","portal":"emtempo","violentos":6,"letais":3},{"data":"2025-10-29","portal":"acritica","violentos":5,"letais":3},{"data":"2025-10-29","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-10-30","portal":"acritica","violentos":4,"letais":3},{"data":"2025-10-30","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-10-31","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-01","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-01","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-03","portal":"acritica","violentos":2,"letais":1},{"data":"2025-11-03","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-11-04","portal":"acritica","violentos":4,"letais":2},{"data":"2025-11-04","portal":"emtempo","violentos":3,"letais":3},{"data":"2025-11-05","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-05","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-06","portal":"acritica","violentos":6,"letais":3},{"data":"2025-11-06","portal":"emtempo","violentos":7,"letais":3},{"data":"2025-11-07","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-07","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-11-08","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-09","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-09","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-10","portal":"acritica","violentos":5,"letais":0},{"data":"2025-11-10","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-11-11","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-11","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-12","portal":"acritica","violentos":4,"letais":2},{"data":"2025-11-12","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-11-13","portal":"acritica","violentos":3,"letais":1},{"data":"2025-11-13","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-11-14","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-15","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-15","portal":"emtempo","violentos":3,"letais":1},{"data":"2025-11-16","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-11-17","portal":"acritica","violentos":4,"letais":1},{"data":"2025-11-18","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-18","portal":"emtempo","violentos":6,"letais":5},{"data":"2025-11-19","portal":"acritica","violentos":5,"letais":2},{"data":"2025-11-19","portal":"emtempo","violentos":5,"letais":1},{"data":"2025-11-20","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-20","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-11-21","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-11-22","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-22","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-24","portal":"acritica","violentos":2,"letais":0},{"data":"2025-11-24","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-11-25","portal":"acritica","violentos":3,"letais":0},{"data":"2025-11-25","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-11-26","portal":"acritica","violentos":2,"letais":0},{"data":"2025-11-26","portal":"emtempo","violentos":7,"letais":3},{"data":"2025-11-27","portal":"acritica","violentos":1,"letais":0},{"data":"2025-11-27","portal":"emtempo","violentos":2,"letais":2},{"data":"2025-11-28","portal":"acritica","violentos":1,"letais":1},{"data":"2025-11-28","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-11-29","portal":"acritica","violentos":2,"letais":1},{"data":"2025-11-29","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-11-30","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-01","portal":"acritica","violentos":1,"letais":0},{"data":"2025-12-01","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-12-02","portal":"acritica","violentos":8,"letais":3},{"data":"2025-12-02","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-03","portal":"acritica","violentos":4,"letais":1},{"data":"2025-12-03","portal":"emtempo","violentos":4,"letais":3},{"data":"2025-12-04","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-04","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-05","portal":"acritica","violentos":7,"letais":3},{"data":"2025-12-05","portal":"emtempo","violentos":5,"letais":1},{"data":"2025-12-08","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-08","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-12-09","portal":"acritica","violentos":5,"letais":5},{"data":"2025-12-09","portal":"emtempo","violentos":6,"letais":5},{"data":"2025-12-10","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-10","portal":"emtempo","violentos":5,"letais":4},{"data":"2025-12-10","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-11","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-11","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-11","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-12","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-12","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-12","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-13","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-13","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-13","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-14","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-14","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-14","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-15","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-15","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-16","portal":"acritica","violentos":5,"letais":2},{"data":"2025-12-16","portal":"d24am","violentos":4,"letais":3},{"data":"2025-12-16","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-16","portal":"g1_amazonas","violentos":2,"letais":1},{"data":"2025-12-17","portal":"acritica","violentos":2,"letais":0},{"data":"2025-12-17","portal":"d24am","violentos":1,"letais":0},{"data":"2025-12-17","portal":"emtempo","violentos":3,"letais":2},{"data":"2025-12-17","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-18","portal":"acritica","violentos":3,"letais":0},{"data":"2025-12-18","portal":"emtempo","violentos":5,"letais":3},{"data":"2025-12-19","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-19","portal":"emtempo","violentos":5,"letais":2},{"data":"2025-12-19","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-20","portal":"emtempo","violentos":2,"letais":0},{"data":"2025-12-20","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2025-12-21","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-21","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-22","portal":"acritica","violentos":3,"letais":1},{"data":"2025-12-22","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-23","portal":"acritica","violentos":2,"letais":2},{"data":"2025-12-23","portal":"emtempo","violentos":4,"letais":2},{"data":"2025-12-23","portal":"g1_amazonas","violentos":6,"letais":5},{"data":"2025-12-24","portal":"emtempo","violentos":4,"letais":1},{"data":"2025-12-24","portal":"g1_amazonas","violentos":1,"letais":0},{"data":"2025-12-25","portal":"emtempo","violentos":1,"letais":1},{"data":"2025-12-26","portal":"acritica","violentos":7,"letais":4},{"data":"2025-12-26","portal":"emtempo","violentos":5,"letais":5},{"data":"2025-12-26","portal":"g1_amazonas","violentos":3,"letais":2},{"data":"2025-12-27","portal":"acritica","violentos":1,"letais":1},{"data":"2025-12-27","portal":"d24am","violentos":4,"letais":3},{"data":"2025-12-27","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-12-27","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-28","portal":"d24am","violentos":3,"letais":2},{"data":"2025-12-28","portal":"g1_amazonas","violentos":1,"letais":1},{"data":"2025-12-29","portal":"acritica","violentos":2,"letais":1},{"data":"2025-12-29","portal":"d24am","violentos":10,"letais":3},{"data":"2025-12-29","portal":"emtempo","violentos":6,"letais":2},{"data":"2025-12-29","portal":"g1_amazonas","violentos":4,"letais":3},{"data":"2025-12-30","portal":"acritica","violentos":4,"letais":3},{"data":"2025-12-30","portal":"d24am","violentos":4,"letais":2},{"data":"2025-12-30","portal":"emtempo","violentos":2,"letais":1},{"data":"2025-12-30","portal":"g1_amazonas","violentos":3,"letais":1},{"data":"2025-12-31","portal":"d24am","violentos":1,"letais":1},{"data":"2025-12-31","portal":"emtempo","violentos":1,"letais":0},{"data":"2025-12-31","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2026-01-01","portal":"g1_amazonas","violentos":2,"letais":2},{"data":"2026-07-20","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-07-23","portal":"emtempo","violentos":3,"letais":2},{"data":"2026-07-25","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-26","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-27","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-28","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-07-29","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-02","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-03","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-08-04","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-05","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-09","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-10","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-11","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-12","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-13","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-15","portal":"emtempo","violentos":2,"letais":1},{"data":"2026-08-16","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-17","portal":"emtempo","violentos":3,"letais":3},{"data":"2026-08-18","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-08-24","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-08-25","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-26","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-08-27","portal":"emtempo","violentos":4,"letais":0},{"data":"2026-08-30","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-09-01","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-09-17","portal":"emtempo","violentos":2,"letais":0},{"data":"2026-09-19","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-08","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-10","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-10-12","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-10-15","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-10-20","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-04","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-06","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-08","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-09","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-10","portal":"emtempo","violentos":3,"letais":1},{"data":"2026-11-12","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-13","portal":"emtempo","violentos":2,"letais":1},{"data":"2026-11-18","portal":"acritica","violentos":1,"letais":0},{"data":"2026-11-18","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-19","portal":"acritica","violentos":6,"letais":2},{"data":"2026-11-19","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-20","portal":"acritica","violentos":1,"letais":0},{"data":"2026-11-21","portal":"acritica","violentos":2,"letais":0},{"data":"2026-11-21","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-22","portal":"acritica","violentos":2,"letais":0},{"data":"2026-11-22","portal":"emtempo","violentos":3,"letais":2},{"data":"2026-11-23","portal":"acritica","violentos":4,"letais":1},{"data":"2026-11-23","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-24","portal":"acritica","violentos":10,"letais":4},{"data":"2026-11-24","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-25","portal":"acritica","violentos":3,"letais":0},{"data":"2026-11-25","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-11-26","portal":"acritica","violentos":1,"letais":1},{"data":"2026-11-27","portal":"acritica","violentos":5,"letais":2},{"data":"2026-11-27","portal":"emtempo","violentos":2,"letais":2},{"data":"2026-11-28","portal":"acritica","violentos":1,"letais":1},{"data":"2026-11-29","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-11-30","portal":"acritica","violentos":7,"letais":4},{"data":"2026-11-30","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-01","portal":"acritica","violentos":9,"letais":3},{"data":"2026-12-02","portal":"acritica","violentos":14,"letais":8},{"data":"2026-12-03","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-04","portal":"acritica","violentos":7,"letais":2},{"data":"2026-12-05","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-05","portal":"emtempo","violentos":1,"letais":1},{"data":"2026-12-07","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-08","portal":"acritica","violentos":3,"letais":1},{"data":"2026-12-09","portal":"acritica","violentos":4,"letais":2},{"data":"2026-12-09","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-10","portal":"acritica","violentos":7,"letais":2},{"data":"2026-12-10","portal":"d24am","violentos":2,"letais":0},{"data":"2026-12-11","portal":"acritica","violentos":4,"letais":2},{"data":"2026-12-12","portal":"acritica","violentos":1,"letais":0},{"data":"2026-12-12","portal":"d24am","violentos":1,"letais":1},{"data":"2026-12-13","portal":"acritica","violentos":1,"letais":1},{"data":"2026-12-13","portal":"d24am","violentos":1,"letais":1},{"data":"2026-12-14","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-14","portal":"d24am","violentos":1,"letais":0},{"data":"2026-12-14","portal":"emtempo","violentos":1,"letais":0},{"data":"2026-12-14","portal":"g1_amazonas","violentos":1,"letais":0},{"data":"2026-12-15","portal":"acritica","violentos":2,"letais":0},{"data":"2026-12-15","portal":"d24am","violentos":1,"letais":0},{"data":"2026-12-15","portal":"g1_amazonas","violentos":1,"letais":0}],"portais":["acritica","d24am","emtempo","g1_amazonas"],"tipos_labels":["Homicídio","Tráfico de Drogas/Facções","Roubo/Assalto","Estupro","Estupro de Vulnerável","Agressão Doméstica","Sequestro/Cárcere Privado","Esfaqueamento"],"tipos_values":[489,151,114,89,65,38,33,26],"tipos_colors":["#991B1B","#B45309","#B45309","#991B1B","#991B1B","#B45309","#C2410C","#B45309"],"bg_labels":["zona leste","ex companheira","tentar matar","morto tiros","encontrado morto","comando vermelho","divulga imagem","zona norte"],"bg_values":[44,35,33,25,21,19,19,19],"meio_labels":["Arma de fogo","Arma branca","Entorpecentes","Agressão física / objeto","Veículo / embarcação"],"meio_values":[92,82,78,39,22],"portal_labels":["acritica","emtempo","g1_amazonas","d24am"],"portal_values":[679,359,38,33],"zonas_labels":["Zona Leste","Zona Norte","Zona Sul","Zona Oeste","Centro","Centro-Sul"],"zonas_values":[44,19,10,10,6,1],"inter_labels":["Manacapuru","Itacoatiara","Parintins","Tefé","Coari","Humaitá","Borba","Tabatinga","Iranduba","Autazes"],"inter_values":[37,16,13,13,10,9,9,7,6,6],"recentes":[{"data":"15/12/2026","portal":"acritica","titulo":"Polícia Base Arpão 2: forças de segurança prendem duas pessoas por tráfico de drogas em embarcação no Rio Solimões As ações resultaram em um prejuízo de mais de 682 mil reais ao crime organizado há 3 horas · Polícia","url":"https://www.acritica.com/policia/base-arpao-2-forcas-de-seguranca-prendem-duas-pessoas-por-trafico-de-drogas-em-embarcacao-no-rio-solimoes/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"15/12/2026","portal":"acritica","titulo":"Polícia Base Arpão 2: forças de segurança prendem duas pessoas por tráfico de drogas em embarcação no Rio Solimões As ações resultaram em um prejuízo de mais de 682 mil reais ao crime organizado há 5 horas · Polícia","url":"https://www.acritica.com/policia/base-arpao-2-forcas-de-seguranca-prendem-duas-pessoas-por-trafico-de-drogas-em-embarcacao-no-rio-solimoes/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"15/12/2026","portal":"d24am","titulo":"Armado com faca, homem descumpre medida protetiva e ameaça ex com faca","url":"https://d24am.com/policia/armado-com-faca-homem-descumpre-medida-protetiva-e-ameaca-ex-com-faca-no-am/","categoria":"Lesão Corporal Grave","tipo":"Esfaqueamento","gravidade":"alta"},{"data":"15/12/2026","portal":"g1_amazonas","titulo":"Após ser flagrado saindo de motel com filha de 11 anos, pai suspeito de estupro de vulnerável tem prisão preventiva decretada em Manaus","url":"https://g1.globo.com/am/amazonas/noticia/2026/12/15/apos-ser-flagrado-saindo-de-motel-com-filha-de-11-anos-pai-suspeito-de-estupro-de-vulneravel-tem-prisao-preventiva-decretada-em-manaus.ghtml","categoria":"Violência Sexual","tipo":"Estupro de Vulnerável","gravidade":"extrema"},{"data":"14/12/2026","portal":"acritica","titulo":"Polícia Operação da PF no AM mira esquema de tráfico e lavagem que movimentou mais de R$ 200 milhões Operação Torre 9 conta com o apoio do BOPE/PMAM para cumprimento de um mandado de prisão preventiva, cinco de prisão temporária e oito de busca e apreensão em Manaus e no Rio de Janeiro ontem · Polícia","url":"https://www.acritica.com/policia/operacao-da-pf-no-am-mira-esquema-de-trafico-e-lavagem-que-movimentou-mais-de-r-200-milhoes/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"14/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende comerciante por estupro de vulnerável contra três crianças em Manaus As vítimas recebiam guloseimas e eram ameaçadas pelo investigado para que os abusos não fossem denunciados ontem · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-comerciante-por-estupro-de-vulneravel-contra-tres-criancas-em-manaus/","categoria":"Violência Sexual","tipo":"Estupro de Vulnerável","gravidade":"extrema"},{"data":"14/12/2026","portal":"d24am","titulo":"Grupo ligado a facção movimenta R$ 200 milhões com tráfico no AM e no RJ","url":"https://d24am.com/policia/grupo-ligado-a-faccao-movimenta-r-200-milhoes-com-trafico-no-am-e-no-rj/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"14/12/2026","portal":"emtempo","titulo":"PF mira facção que movimentou R$ 200 milhões com tráfico e lavagem de dinheiro no AM","url":"https://emtempo.com.br/615156/policia/pf-mira-faccao-que-movimentou-r-200-milhoes-com-trafico-e-lavagem-de-dinheiro-no-am/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"14/12/2026","portal":"g1_amazonas","titulo":"Pai é preso por suspeita de estupro de vulnerável após mãe rastrear celular e encontrar filha de 11 anos saindo de motel em Manaus","url":"https://g1.globo.com/am/amazonas/noticia/2026/12/14/pai-e-preso-por-suspeita-de-estupro-de-vulneravel-apos-mae-rastrear-celular-e-encontrar-filha-de-11-anos-saindo-de-motel-em-manaus.ghtml","categoria":"Violência Sexual","tipo":"Estupro de Vulnerável","gravidade":"extrema"},{"data":"13/12/2026","portal":"acritica","titulo":"Polícia Violência deixa dois mortos em Manaus neste sábado Joubert Costa Nascimento, de 25 anos, foi baleado enquanto caminhava no bairro Santo Antônio. Mouralles Lopes, de 32, morreu em hospital da capital após ser transferido de Tefé. 13/12/2026 · Polícia","url":"https://www.acritica.com/policia/violencia-deixa-dois-mortos-em-manaus-neste-sabado/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"13/12/2026","portal":"d24am","titulo":"Homem é morto e outro fica ferido durante ataque a tiros em Manaus","url":"https://d24am.com/policia/homem-e-morto-e-outro-fica-ferido-durante-ataque-a-tiros-em-manaus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"12/12/2026","portal":"acritica","titulo":"Polícia Homem é preso suspeito de agredir companheira em comunidade indígena no AM Denúncia feita por representantes indígenas mobilizou uma equipe integrada, que percorreu cerca de três horas de trajeto fluvial para chegar à comunidade Laranjal, em Nova Olinda do Norte 12/12/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-suspeito-de-agredir-companheira-em-comunidade-indigena-no-am/","categoria":"Violência Doméstica","tipo":"Agressão Doméstica","gravidade":"alta"},{"data":"12/12/2026","portal":"d24am","titulo":"Manaus concentra 71,7% das mortes violentas no AM; Jorge Teixeira lidera","url":"https://d24am.com/policia/manaus-concentra-717-das-mortes-violentas-no-am-jorge-teixeira-lidera/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"11/12/2026","portal":"acritica","titulo":"Polícia Dois torcedores do Botafogo são presos por morte de santista em SP Operação conjunta entre as polícias de SP e RJ apura confronto na Rodovia dos Imigrantes; seis seguem procurados. 11/12/2026 · Polícia","url":"https://www.acritica.com/policia/dois-torcedores-do-botafogo-sao-presos-por-morte-de-santista-em-sp/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"11/12/2026","portal":"acritica","titulo":"Polícia PC-AM participa de operação interestadual de combate à lavagem de dinheiro oriundo do tráfico de drogas A ação resultou no cumprimento de 13 mandados de busca e apreensão em Manaus, Tabatinga e São Gabriel da Cachoeira 11/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-participa-de-operacao-interestadual-de-combate-a-lavagem-de-dinheiro-oriundo-do-trafico-de-drogas/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"11/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem por estupro de vulnerável contra adolescente de 16 anos na zona leste de Manaus O autor mantinha uma relação de amizade com a família da vítima e frequentava o lugar nos fins de semana 11/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-por-estupro-de-vulneravel-contra-adolescente-de-16-anos-na-zona-leste-de-manaus/","categoria":"Violência Sexual","tipo":"Estupro de Vulnerável","gravidade":"extrema"},{"data":"11/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem por tentativa de feminicídio contra a própria prima em Careiro da Várzea Vítima foi atingida na cabeça durante discussão e sofreu traumatismo craniano 11/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-por-tentativa-de-feminicidio-contra-a-propria-prima-em-careiro-da-varzea/","categoria":"Crime Letal Violento","tipo":"Feminicídio","gravidade":"extrema"},{"data":"10/12/2026","portal":"acritica","titulo":"Polícia Em Itacoatiara, Polícia Civil prende homem em flagrante por tráfico de drogas A prisão foi efetuada em via pública 10/12/2026 · Polícia","url":"https://www.acritica.com/policia/em-itacoatiara-policia-civil-prende-homem-em-flagrante-por-trafico-de-drogas/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"10/12/2026","portal":"acritica","titulo":"Polícia Em Nova Olinda do Norte, PC-AM prende homem que descumpriu medidas cautelares após prisão por homicídio A prisão preventiva do indivíduo foi decretada após o descumprimento de medidas cautelares impostas pela Justiça, em julho deste ano 10/12/2026 · Polícia","url":"https://www.acritica.com/policia/em-nova-olinda-do-norte-pc-am-prende-homem-que-descumpriu-medidas-cautelares-apos-prisao-por-homicidio/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"10/12/2026","portal":"acritica","titulo":"Polícia PC-AM divulga imagens de dupla procurada por roubo a ônibus da linha 640 em Manaus Denúncias podem ser feitas pelos números (92) 98827-8814 ou 3667-7543, do Nurrc; 197 e (92) 3667-7575, da PC-AM 10/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-divulga-imagens-de-dupla-procurada-por-roubo-a-onibus-da-linha-640-em-manaus/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"10/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem por descumprimento de medida protetiva e lesão corporal praticados contra ex-companheira, em Tefé O investigado invadiu o imóvel da vítima e a agrediu fisicamente após não aceitar o término do relacionamento deles 10/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-por-descumprimento-de-medida-protetiva-e-lesao-corporal-praticados-contra-ex-companheira-em-tefe/","categoria":"Violência Doméstica","tipo":"Agressão Doméstica","gravidade":"alta"},{"data":"10/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem por estupro de vulnerável contra jovem com TEA na zona sul de Manaus Após levar a adolescente para um motel, homem a agrediu e ainda gravou vídeos dos abusos 10/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-por-estupro-de-vulneravel-contra-jovem-com-tea-na-zona-sul-de-manaus/","categoria":"Violência Sexual","tipo":"Estupro de Vulnerável","gravidade":"extrema"},{"data":"10/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem por tentativa de homicídio qualificado em Presidente Figueiredo O crime teria sido motivado após um desentendimento envolvendo um aparelho celular 10/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-por-tentativa-de-homicidio-qualificado-em-presidente-figueiredo/","categoria":"Crime Letal Violento","tipo":"Tentativa de Homicídio","gravidade":"muito alta"},{"data":"10/12/2026","portal":"acritica","titulo":"Polícia Polícia Civil prende homem por roubo majorado em estabelecimento comercial em Itacoatiara O suspeito teria subtraído aproximadamente R$ 18 mil do comércio 10/12/2026 · Polícia","url":"https://www.acritica.com/policia/policia-civil-prende-homem-por-roubo-majorado-em-estabelecimento-comercial-em-itacoatiara/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"10/12/2026","portal":"d24am","titulo":"Dupla é procurada por roubo a ônibus da linha 640 em Manaus","url":"https://d24am.com/policia/dupla-e-procurada-por-roubo-a-onibus-da-linha-640-em-manaus/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"10/12/2026","portal":"d24am","titulo":"Filho ameaça os pais com faca e tenta colocar fogo na casa em Manacapuru","url":"https://d24am.com/policia/filho-ameaca-os-pais-com-faca-e-tenta-colocar-fogo-na-casa-em-manacapuru/","categoria":"Lesão Corporal Grave","tipo":"Esfaqueamento","gravidade":"alta"},{"data":"09/12/2026","portal":"acritica","titulo":"Polícia Bicheiro Vinícius Drumond é executado na Barra da Tijuca, no Rio Herdeiro da contravenção na Zona da Leopoldina foi morto no subsolo de shopping e polícia apura emboscada 09/12/2026 · Polícia","url":"https://www.acritica.com/policia/bicheiro-vinicius-drumond-e-executado-na-barra-da-tijuca-no-rio/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"09/12/2026","portal":"acritica","titulo":"Polícia Em Pauini, Polícia prende dois homens por tráfico de drogas e tentativa de homicídio Os homens foram presos em bairros distintos do município do interior 09/12/2026 · Polícia","url":"https://www.acritica.com/policia/em-pauini-policia-prende-dois-homens-por-trafico-de-drogas-e-tentativa-de-homicidio/","categoria":"Crime Letal Violento","tipo":"Tentativa de Homicídio","gravidade":"muito alta"},{"data":"09/12/2026","portal":"acritica","titulo":"Polícia Mulheres realizam vigília em Manaus e pedem que morte de Julieta Hernández seja reconhecida como feminicídio Mobilização ocorreu em frente ao Fórum Henoch Reis, na véspera do julgamento da apelação que pede a reclassificação do crime de latrocínio para feminicídio 09/12/2026 · Polícia","url":"https://www.acritica.com/policia/mulheres-realizam-vigilia-em-manaus-e-pedem-que-morte-de-julieta-hernandez-seja-reconhecida-como-feminicidio/","categoria":"Roubo Violento","tipo":"Latrocínio","gravidade":"extrema"},{"data":"09/12/2026","portal":"acritica","titulo":"Polícia Operação prende 24 pessoas após assassinato de empresário no Paraná Investigação sobre o latrocínio de Jair Mortes revelou atuação de facção criminosa no Sudoeste do estado e em Santa Catarina. 09/12/2026 · Polícia","url":"https://www.acritica.com/policia/operacao-prende-24-pessoas-apos-assassinato-de-empresario-no-parana/","categoria":"Roubo Violento","tipo":"Latrocínio","gravidade":"extrema"},{"data":"09/12/2026","portal":"emtempo","titulo":"Estagiária denuncia investigador por estupro dentro de delegacia em Manaus","url":"https://emtempo.com.br/614864/policia/estagiaria-denuncia-investigador-por-estupro-dentro-de-delegacia-em-manaus/","categoria":"Violência Sexual","tipo":"Estupro","gravidade":"extrema"},{"data":"08/12/2026","portal":"acritica","titulo":"Polícia Influenciador é preso em Curitiba com três cobras exóticas ilegais Animais eram usados em gravações para redes sociais e exibidos em casa noturna; homem responderá por tráfico 08/12/2026 · Polícia","url":"https://www.acritica.com/policia/influenciador-e-preso-em-curitiba-com-tres-cobras-exoticas-ilegais/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"08/12/2026","portal":"acritica","titulo":"Polícia Mulher de 26 anos é presa suspeita de matar companheiro em Araçatuba Vítima de 28 anos foi atingida no pescoço; suspeita alegou legítima defesa após ser agredida durante discussão. 08/12/2026 · Polícia","url":"https://www.acritica.com/policia/mulher-de-26-anos-e-presa-suspeita-de-matar-companheiro-em-aracatuba/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"08/12/2026","portal":"acritica","titulo":"Polícia Operação combate esquema de tráfico de drogas por delivery no Paraná Ação cumpriu mandados judiciais em oito cidades do Paraná e de Santa Catarina após apreensão de celular em presídio. 08/12/2026 · Polícia","url":"https://www.acritica.com/policia/operacao-combate-esquema-de-trafico-de-drogas-por-delivery-no-parana/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"07/12/2026","portal":"acritica","titulo":"Polícia Caso Julieta Hernández: TJAM julga pedido para reconhecer feminicídio Família da artista venezuelana busca reclassificar o crime, condenado como latrocínio, e rever a absolvição dos réus por estupro 07/12/2026 · Polícia","url":"https://www.acritica.com/policia/caso-julieta-hernandez-tjam-julga-pedido-para-reconhecer-feminicidio/","categoria":"Violência Sexual","tipo":"Estupro","gravidade":"extrema"},{"data":"07/12/2026","portal":"acritica","titulo":"Polícia Motociclista atinge suspeito de assalto em fuga e ambos ficam feridos em Manaus Acidente ocorreu na ponte da Cacique Caminha após homem atravessar a via correndo com suposta bolsa roubada 07/12/2026 · Polícia","url":"https://www.acritica.com/policia/motociclista-atinge-suspeito-de-assalto-em-fuga-e-ambos-ficam-feridos-em-manaus/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"05/12/2026","portal":"acritica","titulo":"Polícia Instituto Sou da Paz aponta falta de transparência em dados de homicídios no Amazonas Em uma década de monitoramento, o Amazonas só integrou a pesquisa em duas ocasiões, referentes aos homicídios cometidos em 2022 e 2023, tendo registrado, em ambos os anos, uma taxa de esclarecimento de 41% 05/12/2026 · Polícia","url":"https://www.acritica.com/policia/instituto-sou-da-paz-aponta-falta-de-transparencia-em-dados-de-homicidios-no-amazonas/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"05/12/2026","portal":"emtempo","titulo":"Marido é preso suspeito de matar companheira estrangulada e simular suicídio em Manaus","url":"https://emtempo.com.br/614589/policia/suspeito-feminicidio-preso-manaus-ramal-agua-branca/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"04/12/2026","portal":"acritica","titulo":"Polícia Em Manaus, PC-AM prende homem por tentativa de homicídio ocorrido em Parintins Suspeito é considerado de alta periculosidade e já responde por homicídio, roubo e violência doméstica 04/12/2026 · Polícia","url":"https://www.acritica.com/policia/em-manaus-pc-am-prende-homem-por-tentativa-de-homicidio-ocorrido-em-parintins/","categoria":"Crime Letal Violento","tipo":"Tentativa de Homicídio","gravidade":"muito alta"},{"data":"04/12/2026","portal":"acritica","titulo":"Polícia Facções criminosas atuam em 54,7% dos municípios da Amazônia Legal Estudo do Fórum Brasileiro de Segurança Pública aponta avanço do Comando Vermelho e do PCC sobre crimes ambientais 04/12/2026 · Polícia","url":"https://www.acritica.com/policia/faccoes-criminosas-atuam-em-547-dos-municipios-da-amazonia-legal/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"04/12/2026","portal":"acritica","titulo":"Polícia PC-AM divulga imagem de homem procurado por estupro de vulnerável e ameaça contra quatro irmãs no Paraná As denúncias podem ser repassadas ao repassadas ao número (92) 99962-2441, disque-denúncia da Depca, ou 181, da SSP-AM 04/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-divulga-imagem-de-homem-procurado-por-estupro-de-vulneravel-e-ameaca-contra-quatro-irmas-no-parana/","categoria":"Violência Sexual","tipo":"Estupro","gravidade":"extrema"},{"data":"04/12/2026","portal":"acritica","titulo":"Polícia PC-AM, PMAM e GCM prendem mulher em flagrante por tráfico de drogas e cumprem mandados de busca e apreensão em Novo Aripuanã Ação foi deflagrada após informações de que mãe e filho estariam envolvidos com o comércio ilegal de drogas 04/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-pmam-e-gcm-prendem-mulher-em-flagrante-por-trafico-de-drogas-e-cumprem-mandados-de-busca-e-apreensao-em-novo-aripuana/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"04/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem em flagrante por roubo praticado em farmácia no bairro Tarumã A ação resultou na recuperação de dois celulares subtraídos durante o assalto, além da apreensão de uma motocicleta utilizada no crime 04/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-em-flagrante-por-roubo-praticado-em-farmacia-no-bairro-taruma/","categoria":"Roubo Violento","tipo":"Roubo à Mão Armada","gravidade":"muito alta"},{"data":"04/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem em flagrante por violência doméstica, maus-tratos a criança e cárcere privado em Itapiranga A denúncia chegou por meio de um vídeo recebido na terça-feira (1º/12) e mobilizou toda a rede de proteção do município 04/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-em-flagrante-por-violencia-domestica-maus-tratos-a-crianca-e-carcere-privado-em-itapiranga/","categoria":"Privação de Liberdade","tipo":"Sequestro/Cárcere Privado","gravidade":"muito alta"},{"data":"04/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem por feminicídio da companheira após ele alegar que vítima tirou a própria vida O exame necroscópico constatou que a causa da morte foi estrangulamento 04/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-por-feminicidio-da-companheira-apos-ele-alegar-que-vitima-tirou-a-propria-vida/","categoria":"Crime Letal Violento","tipo":"Feminicídio","gravidade":"extrema"},{"data":"03/12/2026","portal":"acritica","titulo":"Polícia Jovem desaparecido é encontrado morto e enterrado em lixão de Coari, no interior do Amazonas Vítima estava desaparecida desde 22 de novembro; localização ocorreu após denúncia recebida por influenciador digital. 03/12/2026 · Polícia","url":"https://www.acritica.com/policia/jovem-desaparecido-e-encontrado-morto-e-enterrado-em-lixao-de-coari-no-interior-do-amazonas/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Em Amaturá, PC-AM prende homem pelo estupro de vulnerável da própria enteada de 12 anos Os abusos ocorriam na residência da família quando a mãe se ausentava 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/em-amatura-pc-am-prende-homem-pelo-estupro-de-vulneravel-da-propria-enteada-de-12-anos/","categoria":"Violência Sexual","tipo":"Estupro","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Empresário investigado por homicídio é morto a tiros no Piauí Wesley Borges da Silva foi surpreendido por criminosos ao sair de casa na zona rural do município de União 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/empresario-investigado-por-homicidio-e-morto-a-tiros-no-piaui/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Homem é preso por agredir e ameaçar matar companheira no Amazonas Investigado teria estrangulado a vítima, provocado ferimentos no rosto e ameaçado matá-la com um tiro após o fim do relacionamento. A prisão ocorreu em Atalaia do Norte 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-por-agredir-e-ameacar-matar-companheira-no-amazonas/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Homem é preso por ameaçar ex-companheira grávida em Manaus Suspeito de 59 anos teria ameaçado matar a vítima caso ela denunciasse o descumprimento de medida protetiva à polícia 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-por-ameacar-ex-companheira-gravida-em-manaus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Homem é preso por invadir casa e agredir ex com pedaço de madeira no AM Suspeito de 54 anos também teria ameaçado matar a vítima e descumprido medidas protetivas em Urucurituba 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-por-invadir-casa-e-agredir-ex-com-pedaco-de-madeira-no-am/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Homem que se passava por bruxo é preso suspeito de extorsão Investigado ameaçava vítimas com rituais e morte por meio de áudios para exigir transferências de dinheiro 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/homem-que-se-passava-por-bruxo-e-preso-suspeito-de-extorsao/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia MP denuncia lutador de jiu-jítsu por tentativa de feminicídio Homem agrediu vizinhas e socou mais de 30 vezes mulher em elevador 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/mp-denuncia-lutador-de-jiu-jitsu-por-tentativa-de-feminicidio/","categoria":"Crime Letal Violento","tipo":"Feminicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia MP pede oitiva do dono de arma usada por pai que matou filho no Ceará Promotoria quer saber como revólver registrado para outra pessoa foi parar com suspeito de matar filho e balear ex-mulher. 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/mp-pede-oitiva-do-dono-de-arma-usada-por-pai-que-matou-filho-no-ceara/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Operação combate grupo suspeito de invasões e crimes ambientais Ação conjunta da Polícia Civil e da Força Nacional cumpriu mandado de prisão contra suspeito com histórico no tráfico. 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/operacao-combate-grupo-suspeito-de-invasoes-e-crimes-ambientais/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem em flagrante por série de crimes cometidos contra a ex-companheira em Tefé Suspeito invadiu a residência da vítima, fez ameaças e a agrediu após ela se recusar a reatar o relacionamento 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-em-flagrante-por-serie-de-crimes-cometidos-contra-a-ex-companheira-em-tefe/","categoria":"Violência Doméstica","tipo":"Agressão Doméstica","gravidade":"alta"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia PF deflagra operações contra o abuso sexual infantojuvenil em Manaus Ações cumpriram mandados de busca e apreensão e resultaram na prisão em flagrante de duas pessoas 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/pf-deflagra-operacoes-contra-o-abuso-sexual-infantojuvenil-em-manaus/","categoria":"Violência Sexual","tipo":"Abuso Sexual","gravidade":"muito alta"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Polícia prende idoso por estupro de vulnerável contra a bisneta de quatro anos O crime aconteceu enquanto os pais da vítima havia saído para pescar e deixado a criança sob supervisão do autor 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/policia-prende-idoso-por-estupro-de-vulneravel-contra-a-bisneta-de-quatro-anos/","categoria":"Violência Sexual","tipo":"Estupro de Vulnerável","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Polícia resgata família e apura dois assassinatos na Vila do Jacaré Operação conjunta retirou parentes sob ameaça de facção criminosa após duas mortes na comunidade rural de Manacapuru. 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/policia-resgata-familia-e-apura-dois-assassinatos-na-vila-do-jacare/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"02/12/2026","portal":"acritica","titulo":"Polícia Quem é Guilherme Torres Ferreira, novo delegado-geral da Polícia Civil do Amazonas Na corporação desde 2014, delegado comandou operações de combate ao narcotráfico e a facções criminosas, além de investigações contra a corrupção 02/12/2026 · Polícia","url":"https://www.acritica.com/policia/quem-e-guilherme-torres-ferreira-novo-delegado-geral-da-policia-civil-do-amazonas/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Ataque a tiros deixa oito mortos e dois feridos em Natal Vítimas estavam em loja de conveniência no bairro Felipe Camarão quando homens armados chegaram em uma caminhonete. 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/ataque-a-tiros-deixa-oito-mortos-e-dois-feridos-em-natal/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Condenado por roubo é preso após tentar fugir da polícia em Manaus Homem de 32 anos recebeu pena de cinco anos, três meses e 29 dias por roubar o celular de uma mulher em um ponto de ônibus no Novo Aleixo 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/condenado-por-roubo-e-preso-apos-tentar-fugir-da-policia-em-manaus/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Dupla é presa por tráfico de drogas próximo ao T4 Eles foram presos após denúncia de venda de drogas na área 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/dupla-e-presa-por-trafico-de-drogas-proximo-ao-t4/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Homem é assassinado a facadas no pescoço no município de Maués Crime ocorreu no bairro Ramalho Júnior; populares relataram que a vítima havia se envolvido em uma confusão momentos antes. 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-assassinado-a-facadas-no-pescoco-no-municipio-de-maues/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Homem é preso após espancar ex-companheira e ameaçar incendiar casa com filhos dentro em Manaus Mulher foi agredida na frente das duas crianças, de quem o suspeito chegou a retirar de casa e circular de carro pelo bairro 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-apos-espancar-ex-companheira-e-ameacar-incendiar-casa-com-filhos-dentro-em-manaus/","categoria":"Violência Doméstica","tipo":"Agressão Doméstica","gravidade":"alta"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Homem investigado por tráfico e estupro de crianças é preso no interior do AM Suspeito de 45 anos foi localizado em comunidade rural de São Paulo de Olivença; investigações apontam crimes sexuais contra vítimas de 10 e 12 anos 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/homem-investigado-por-trafico-e-estupro-de-criancas-e-preso-no-interior-do-am/","categoria":"Violência Sexual","tipo":"Estupro de Vulnerável","gravidade":"extrema"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Mulher faz estagiária da Polícia Civil refém em delegacia no Pará Vítima foi rendida com faca em Marituba e libertada pelo Bope após duas horas e meia de negociação 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/mulher-faz-estagiaria-da-policia-civil-refem-em-delegacia-no-para/","categoria":"Lesão Corporal Grave","tipo":"Esfaqueamento","gravidade":"alta"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Polícia Civil apura roubos e apreende carro clonado em Manaus Operação deflagrada no conjunto Viver Melhor investiga crimes na Zona Norte e o comércio de veículos adulterados 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/policia-civil-apura-roubos-e-apreende-carro-clonado-em-manaus/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"01/12/2026","portal":"acritica","titulo":"Polícia Polícia prende suspeito de homicídio e mulher por receptação após furto de celulares em Manaus Grupo levou 18 celulares, um notebook e R$ 1,1 mil de loja na Chapada; prejuízo estimado ultrapassa R$ 100 mil 01/12/2026 · Polícia","url":"https://www.acritica.com/policia/policia-prende-suspeito-de-homicidio-e-mulher-por-receptacao-apos-furto-de-celulares-em-manaus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"30/11/2026","portal":"acritica","titulo":"Polícia Assalto a casa em condomínio no Coroado tem dois disparos e crianças feitas reféns Quatro homens armados e encapuzados invadiram a residência de empresários no domingo (29), em Manaus. Há recompensa por informações que ajudem a identificar os envolvidos 30/11/2026 · Polícia","url":"https://www.acritica.com/policia/assalto-a-casa-em-condominio-no-coroado-tem-dois-disparos-e-criancas-feitas-refens/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"30/11/2026","portal":"acritica","titulo":"Polícia Briga entre vizinhas motivada por fofoca termina em morte em Goiânia Vítima foi até a casa da suspeita armada com uma faca; autora do golpe fatal foi presa 13 horas após o crime. 30/11/2026 · Polícia","url":"https://www.acritica.com/policia/briga-entre-vizinhas-motivada-por-fofoca-termina-em-morte-em-goiania/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"30/11/2026","portal":"acritica","titulo":"Polícia Homem é preso após agredir ex-companheira e tentar roubar celular em Tefé Segundo a Polícia Civil, suspeito deu um soco no rosto da vítima após ela recusar uma tentativa de reconciliação 30/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-apos-agredir-ex-companheira-e-tentar-roubar-celular-em-tefe/","categoria":"Violência Doméstica","tipo":"Agressão Doméstica","gravidade":"alta"},{"data":"30/11/2026","portal":"acritica","titulo":"Polícia Homem é preso após tentar matar namorado a facadas em Goiás Suspeito de 39 anos atacou a vítima por ciúmes após esconder celular em Rio Verde; ferido está internado em estado grave. 30/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-apos-tentar-matar-namorado-a-facadas-em-goias/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"30/11/2026","portal":"acritica","titulo":"Polícia Homem é preso em Manacapuru por armazenar imagens de abuso sexual infantil Investigação começou após denúncia internacional que identificou o compartilhamento de 158 arquivos; polícia apura possível venda do material e participação de terceiros 30/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-em-manacapuru-por-armazenar-imagens-de-abuso-sexual-infantil/","categoria":"Violência Sexual","tipo":"Abuso Sexual","gravidade":"muito alta"},{"data":"30/11/2026","portal":"acritica","titulo":"Polícia Homem é preso por agredir e ameaçar de morte ex-companheira em Manaus Suspeito puxou a vítima pelos cabelos, deu socos e chutes e tentou atacá-la com uma faca, segundo a Polícia Civil 30/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-por-agredir-e-ameacar-de-morte-ex-companheira-em-manaus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"30/11/2026","portal":"acritica","titulo":"Polícia Preso suspeito de ajudar na fuga de atirador que matou homem no Sambódromo Segundo a Polícia Civil, investigado recebeu R$ 50 para transportar o autor dos disparos; suspeito de executar o crime está foragido 30/11/2026 · Polícia","url":"https://www.acritica.com/policia/preso-suspeito-de-ajudar-na-fuga-de-atirador-que-matou-homem-no-sambodromo/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"30/11/2026","portal":"emtempo","titulo":"Alerta internacional sobre compartilhamento de 158 imagens de abuso sexual infantil leva à prisão no AM","url":"https://emtempo.com.br/614127/policia/homem-preso-compartilhar-imagens-abuso-sexual-infantil-amazonas/","categoria":"Violência Sexual","tipo":"Abuso Sexual","gravidade":"muito alta"},{"data":"29/11/2026","portal":"emtempo","titulo":"Vídeo mostra picape de Rafaela Cris atingindo motos em acidente que deixou dois mortos no Alvorada","url":"https://emtempo.com.br/614050/policia/video-mostra-picape-de-rafaela-cris-atingindo-motos-em-acidente-que-deixou-dois-mortos-no-alvorada/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"28/11/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem investigado por homicídio após desentendimento em Tabatinga A vítima foi atingida com uma facada no tórax e morreu após ser socorrida e encaminhada à unidade hospitalar 28/11/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-investigado-por-homicidio-apos-desentendimento-em-tabatinga/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"27/11/2026","portal":"acritica","titulo":"Polícia Em Manacapuru, PC-AM prende homem que agrediu adolescente grávida Vítima, de 17 anos, é companheira do suspeito e já havia sido agredida em outras ocasiões 27/11/2026 · Polícia","url":"https://www.acritica.com/policia/em-manacapuru-pc-am-prende-homem-que-agrediu-adolescente-gravida/","categoria":"Violência Doméstica","tipo":"Agressão Doméstica","gravidade":"alta"},{"data":"27/11/2026","portal":"acritica","titulo":"Polícia Homem é preso suspeito de contratar grupo para sequestrar ex-companheira em Manaus Vítima de 50 anos conseguiu escapar da tentativa de sequestro no bairro Redenção. Suspeito também responderá por descumprimento de medida protetiva 27/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-suspeito-de-contratar-grupo-para-sequestrar-ex-companheira-em-manaus/","categoria":"Privação de Liberdade","tipo":"Sequestro/Cárcere Privado","gravidade":"muito alta"},{"data":"27/11/2026","portal":"acritica","titulo":"Polícia Influenciadora Rafaela Cris segue presa após acidente que deixou dois mortos em Manaus Motorista da caminhonete RAM foi autuada em flagrante e deve passar por audiência de custódia nesta sexta-feira (27); ela tem cerca de 100 mil seguidores nas redes sociais 27/11/2026 · Polícia","url":"https://www.acritica.com/policia/influenciadora-rafaela-cris-segue-presa-apos-acidente-que-deixou-dois-mortos-em-manaus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"27/11/2026","portal":"acritica","titulo":"Polícia Justiça decreta prisão preventiva de Rafaela Cris após acidente com dois mortos em Manaus Influenciadora digital permanecerá presa após decisão judicial nesta sexta-feira (27) 27/11/2026 · Polícia","url":"https://www.acritica.com/policia/justica-decreta-prisao-preventiva-de-rafaela-cris-apos-acidente-com-dois-mortos-em-manaus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"27/11/2026","portal":"acritica","titulo":"Polícia Venezuelano é preso em Manaus por estupro de vulnerável praticado contra as enteadas Os abuso foram descobertos após a vítima de 12 anos procurar a coordenação pedagógica da escola onde estuda para denunciar os abusos 27/11/2026 · Polícia","url":"https://www.acritica.com/policia/venezuelano-e-preso-em-manaus-por-estupro-de-vulneravel-praticado-contra-as-enteadas/","categoria":"Violência Sexual","tipo":"Estupro","gravidade":"extrema"},{"data":"27/11/2026","portal":"emtempo","titulo":"Além das mortes no Alvorada, Rafaela Cris é autuada por deixar filho sozinho em piscina de condomínio","url":"https://emtempo.com.br/613785/policia/alem-das-mortes-no-alvorada-rafaela-cris-e-autuada-por-deixar-filho-sozinho-em-piscina-de-condominio/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"27/11/2026","portal":"emtempo","titulo":"Justiça converte em preventiva prisão de blogueira envolvida em acidente com duas mortes em Manaus","url":"https://emtempo.com.br/613840/policia/prisao-influenciadora-convertida-preventiva-acidente-manaus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"26/11/2026","portal":"acritica","titulo":"Polícia Morte de psicólogo em Manaus: família contesta soltura de réus Ministério Público pediu absolvição de três acusados pelo assassinato de Manuel Guedes; caso aguarda sentença judicial. 26/11/2026 · Polícia","url":"https://www.acritica.com/policia/morte-de-psicologo-em-manaus-familia-contesta-soltura-de-reus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"25/11/2026","portal":"acritica","titulo":"Polícia Homem conhecido como ‘X-Tudo’ é preso enquanto dormia no RJ Jefferson dos Santos Teixeira foi localizado pela Polícia Civil em Nova Iguaçu; suspeito tinha mandado por roubo 25/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-conhecido-como-x-tudo-e-preso-enquanto-dormia-no-rj/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"25/11/2026","portal":"acritica","titulo":"Polícia PC-AM prende homem por injúria, ameaça e lesão corporal contra ex-companheira Suspeito segurava uma arma branca quando agrediu a ex-companheira com socos e chutes durante discussão 25/11/2026 · Polícia","url":"https://www.acritica.com/policia/pc-am-prende-homem-por-injuria-ameaca-e-lesao-corporal-contra-ex-companheira/","categoria":"Violência Doméstica","tipo":"Agressão Doméstica","gravidade":"alta"},{"data":"25/11/2026","portal":"acritica","titulo":"Polícia Polícia Civil divulga imagem de homem procurado por tráfico de drogas em Juruá Denúncias podem ser feitas pelos 197 e (92) 3667-7575, da PC-AM, ou pelo 181, da SSP-AM 25/11/2026 · Polícia","url":"https://www.acritica.com/policia/policia-civil-divulga-imagem-de-homem-procurado-por-trafico-de-drogas-em-jurua/","categoria":"Crime Organizado","tipo":"Tráfico de Drogas/Facções","gravidade":"alta"},{"data":"25/11/2026","portal":"emtempo","titulo":"Menina de 11 anos é contaminada com IST após ser abusada por dois anos pelo vizinho em Manaus","url":"https://emtempo.com.br/613490/policia/exame-ist-menina-abuso-sexual-manaus/","categoria":"Violência Sexual","tipo":"Abuso Sexual","gravidade":"muito alta"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Condenado a mais de cinco anos de prisão por roubo majorado é capturado em Manaus Suspeito é apontado como responsável por diversos roubos no bairro São José Operário 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/condenado-a-mais-de-cinco-anos-de-prisao-por-roubo-majorado-e-capturado-em-manaus/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Homem é encontrado amarrado e ferido em cativeiro na zona norte de Manaus Vítima foi localizada pela Rocam em um casebre abandonado na invasão Vovó Maroca, após denúncia de sequestro; suspeitos fugiram para uma área de mata 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-encontrado-amarrado-e-ferido-em-cativeiro-na-zona-norte-de-manaus/","categoria":"Privação de Liberdade","tipo":"Sequestro/Cárcere Privado","gravidade":"muito alta"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Homem é preso suspeito de esfaquear a própria sobrinha de 19 anos em Manaus Jovem foi atingida por pelo menos quatro golpes de faca no bairro Colônia Terra Nova. O suspeito foi preso preventivamente nesta terça-feira (24) 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-suspeito-de-esfaquear-a-propria-sobrinha-de-19-anos-em-manaus/","categoria":"Lesão Corporal Grave","tipo":"Esfaqueamento","gravidade":"alta"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Homem é preso suspeito de matar e incendiar ex-enteado em São Gonçalo Suspeito foi detido durante o sepultamento da vítima e confessou o crime, motivado pela não aceitação do fim do relacionamento com a mãe do jovem. 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-e-preso-suspeito-de-matar-e-incendiar-ex-enteado-em-sao-goncalo/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Homem simula o próprio sequestro para extorquir esposa e acaba preso Suspeito viajou para Minas Gerais com duas garotas de programa e enviou fotos amarrado para exigir dinheiro da companheira. 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/homem-simula-o-proprio-sequestro-para-extorquir-esposa-e-acaba-preso/","categoria":"Privação de Liberdade","tipo":"Sequestro/Cárcere Privado","gravidade":"muito alta"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Mulher é presa por tentar matar vizinho a facadas no Coroado, em Manaus Crime ocorreu após desentendimento durante consumo de bebidas; suspeita de 38 anos foi detida na zona Leste. 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/mulher-e-presa-por-tentar-matar-vizinho-a-facadas-no-coroado-em-manaus/","categoria":"Crime Letal Violento","tipo":"Homicídio","gravidade":"extrema"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Mulher trans é presa no Rio de Janeiro por extorsão e roubos Suspeita ameaçava vazar imagens íntimas de vítima e é investigada por assaltos que somam R$ 122 mil em prejuízos 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/mulher-trans-e-presa-no-rio-de-janeiro-por-extorsao-e-roubos/","categoria":"Roubo Violento","tipo":"Roubo/Assalto","gravidade":"alta"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Operação prende nove pessoas por violência sexual contra menores no AM Ações da Polícia Civil ocorreram nos municípios de Atalaia do Norte, Tabatinga e Benjamin Constant, com apreensão de eletrônicos. 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/operacao-prende-nove-pessoas-por-violencia-sexual-contra-menores-no-am/","categoria":"Violência Sexual","tipo":"Estupro de Vulnerável","gravidade":"extrema"},{"data":"24/11/2026","portal":"acritica","titulo":"Polícia Polícia Civil prende homem por tentativa de homicídio em Parintins Os golpes atingiram o ombro, o braço e o tórax da vítima 24/11/2026 · Polícia","url":"https://www.acritica.com/policia/policia-civil-prende-homem-por-tentativa-de-homicidio-em-parintins/","categoria":"Crime Letal Violento","tipo":"Tentativa de Homicídio","gravidade":"muito alta"}]};
 
-    // Popular seletor de portais
+    // 1. Modo Claro / Escuro com persistencia
+    const btnTheme = document.getElementById("btnTheme");
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      btnTheme.textContent = t === "dark" ? "☀️ Claro" : "🌙 Escuro";
+      try { localStorage.setItem("crimes_am_theme", t); } catch (e) {}
+    }
+    const savedTheme = (() => { try { return localStorage.getItem("crimes_am_theme"); } catch (e) { return null; } })();
+    if (savedTheme === "dark") applyTheme("dark");
+    btnTheme.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(cur);
+    });
+
+    // 2. Exportacao de graficos em PNG com fundo branco limpo
+    document.querySelectorAll("[data-export]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.export;
+        const srcCanvas = document.getElementById(id);
+        if (!srcCanvas) return;
+        const tmp = document.createElement("canvas");
+        tmp.width = srcCanvas.width;
+        tmp.height = srcCanvas.height;
+        const ctx = tmp.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, tmp.width, tmp.height);
+        ctx.drawImage(srcCanvas, 0, 0);
+        const link = document.createElement("a");
+        link.download = `crimes_am_${id}.png`;
+        link.href = tmp.toDataURL("image/png");
+        link.click();
+      });
+    });
+
+    // 3. Copiar citacao (ABNT / BibTeX)
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        try {
+          await navigator.clipboard.writeText(el.textContent.trim());
+          const orig = btn.textContent;
+          btn.textContent = "✓ Copiado";
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch (e) {}
+      });
+    });
+
+    // 4. Evolucao Temporal Dinamica (Diaria / Semanal / Mensal)
     const selPortal = document.getElementById("selPortal");
     (D.portais || []).forEach(p => {
       const opt = document.createElement("option");
@@ -605,41 +808,27 @@
 
     const state = { scale: "day", window: "90", portal: "ALL", mm: true, acum: false };
     let chartSerie = null;
-
     const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 
-    function parseISO(s) {
-      const [y, m, d] = s.split("-").map(Number);
-      return new Date(Date.UTC(y, m - 1, d));
-    }
-    function fmtISO(dt) {
-      return dt.toISOString().slice(0, 10);
-    }
-    function fmtBR(iso) {
-      const [y, m, d] = iso.split("-");
-      return `${d}/${m}/${y}`;
-    }
+    function parseISO(s) { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); }
+    function fmtISO(dt) { return dt.toISOString().slice(0, 10); }
+    function fmtBR(iso) { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
     function bucketKey(iso, scale) {
       if (scale === "day") return iso;
-      const dt = parseISO(iso);
       if (scale === "month") return iso.slice(0, 7) + "-01";
-      // week: segunda-feira da semana
+      const dt = parseISO(iso);
       const day = dt.getUTCDay();
-      const diff = (day === 0 ? -6 : 1 - day);
-      dt.setUTCDate(dt.getUTCDate() + diff);
+      dt.setUTCDate(dt.getUTCDate() + (day === 0 ? -6 : 1 - day));
       return fmtISO(dt);
     }
     function bucketLabel(key, scale) {
       const [y, m, d] = key.split("-");
-      if (scale === "month") return `${MESES[Number(m) - 1]}/${y}`;
-      return `${d}/${m}/${y.slice(2)}`;
+      return scale === "month" ? `${MESES[Number(m) - 1]}/${y}` : `${d}/${m}/${y.slice(2)}`;
     }
     function movingAvg(arr, k) {
       return arr.map((_, i) => {
-        const start = Math.max(0, i - k + 1);
-        const slice = arr.slice(start, i + 1);
-        const sum = slice.reduce((a, b) => a + b, 0);
-        return Number((sum / slice.length).toFixed(2));
+        const sl = arr.slice(Math.max(0, i - k + 1), i + 1);
+        return Number((sl.reduce((a, b) => a + b, 0) / sl.length).toFixed(2));
       });
     }
 
@@ -660,16 +849,10 @@
 
       const filtrados = rows.filter(r => r.data >= minISO && r.data <= maxISO);
       const map = new Map();
-
-      // Preencher dias contínuos quando escala = day (para nao esconder dias zerados)
       if (state.scale === "day") {
         const cur = parseISO(minISO);
-        while (cur <= maxDt) {
-          map.set(fmtISO(cur), { v: 0, l: 0 });
-          cur.setUTCDate(cur.getUTCDate() + 1);
-        }
+        while (cur <= maxDt) { map.set(fmtISO(cur), { v: 0, l: 0 }); cur.setUTCDate(cur.getUTCDate() + 1); }
       }
-
       filtrados.forEach(r => {
         const k = bucketKey(r.data, state.scale);
         const prev = map.get(k) || { v: 0, l: 0 };
@@ -689,7 +872,6 @@
       let maxIdx = 0;
       violArr.forEach((v, i) => { if (v > violArr[maxIdx]) maxIdx = i; });
 
-      // Tendencia: 2a metade vs 1a metade
       const mid = Math.floor(violArr.length / 2);
       let tendTxt = "estável";
       if (mid >= 2) {
@@ -725,7 +907,7 @@
           label: state.acum ? "Crimes violentos (acum.)" : "Crimes violentos",
           data: violArr,
           borderColor: "#1B365D",
-          backgroundColor: "rgba(27, 54, 93, 0.10)",
+          backgroundColor: "rgba(27, 54, 93, 0.12)",
           fill: true,
           tension: 0.2,
           borderWidth: 2,
@@ -735,14 +917,12 @@
           label: state.acum ? "Crimes letais (acum.)" : "Crimes letais (CLV)",
           data: letalArr,
           borderColor: "#991B1B",
-          backgroundColor: "rgba(153, 27, 27, 0.08)",
           fill: false,
           tension: 0.2,
           borderWidth: 2,
           pointRadius: state.scale === "day" && letalArr.length > 45 ? 1.5 : 3
         }
       ];
-
       if (state.mm && !state.acum && violArr.length >= 4) {
         datasets.push({
           label: "Média móvel (7)",
@@ -765,10 +945,7 @@
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           plugins: { legend: { position: "top" } },
-          scales: {
-            x: { ticks: { maxTicksLimit: 14 } },
-            y: { beginAtZero: true }
-          }
+          scales: { x: { ticks: { maxTicksLimit: 14 } }, y: { beginAtZero: true } }
         }
       });
     }
@@ -781,7 +958,6 @@
         renderSerieDinamica();
       });
     });
-
     document.querySelectorAll("[data-window]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-window]").forEach(b => b.classList.remove("active"));
@@ -790,92 +966,77 @@
         renderSerieDinamica();
       });
     });
-
     selPortal.addEventListener("change", () => { state.portal = selPortal.value; renderSerieDinamica(); });
     document.getElementById("chkMM").addEventListener("change", e => { state.mm = e.target.checked; renderSerieDinamica(); });
     document.getElementById("chkAcum").addEventListener("change", e => { state.acum = e.target.checked; renderSerieDinamica(); });
-
     renderSerieDinamica();
 
-    new Chart(document.getElementById("chartPortais"), {
-      type: "bar",
-      data: {
-        labels: D.portal_labels,
-        datasets: [{
-          label: "Crimes violentos",
-          data: D.portal_values,
-          backgroundColor: D.portal_labels.map((_, i) => i === 0 ? "#1B365D" : "#0F766E"),
-          borderRadius: 6
-        }]
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { beginAtZero: true } }
-      }
-    });
+    // 5. Demais graficos
+    function makeHBar(id, labels, values, colors, labelTxt) {
+      new Chart(document.getElementById(id), {
+        type: "bar",
+        data: { labels, datasets: [{ label: labelTxt, data: values, backgroundColor: colors, borderRadius: 6 }] },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+      });
+    }
 
-    new Chart(document.getElementById("chartTipos"), {
-      type: "bar",
-      data: {
-        labels: D.tipos_labels,
-        datasets: [{
-          label: "Ocorrências",
-          data: D.tipos_values,
-          backgroundColor: D.tipos_colors,
-          borderRadius: 6
-        }]
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { beginAtZero: true } }
-      }
-    });
+    makeHBar("chartTipos", D.tipos_labels, D.tipos_values, D.tipos_colors, "Ocorrências");
+    makeHBar("chartPortais", D.portal_labels, D.portal_values, D.portal_labels.map((_, i) => i === 0 ? "#1B365D" : "#0F766E"), "Crimes violentos");
+    makeHBar("chartZonas", D.zonas_labels, D.zonas_values, D.zonas_labels.map((_, i) => i === 0 ? "#991B1B" : "#1B365D"), "Menções");
+    makeHBar("chartInterior", D.inter_labels, D.inter_values, D.inter_labels.map((_, i) => i === 0 ? "#0F766E" : "#64748B"), "Menções");
+    makeHBar("chartBigramas", D.bg_labels, D.bg_values, D.bg_labels.map((_, i) => i < 2 ? "#1B365D" : "#94A3B8"), "Manchetes");
+    makeHBar("chartMeio", D.meio_labels, D.meio_values, D.meio_labels.map((_, i) => i === 0 ? "#0F766E" : "#64748B"), "Manchetes");
 
-    new Chart(document.getElementById("chartBigramas"), {
-      type: "bar",
-      data: {
-        labels: D.bg_labels,
-        datasets: [{
-          label: "Manchetes",
-          data: D.bg_values,
-          backgroundColor: D.bg_labels.map((_, i) => i < 2 ? "#1B365D" : "#94A3B8"),
-          borderRadius: 6
-        }]
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { beginAtZero: true } }
-      }
-    });
+    // 6. Tabela Interativa de Evidencias (XSS-safe + destaque KWIC)
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"\x27]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "\x27": "&#39;" }[c]));
+    }
+    function gravClass(g) {
+      if (g === "extrema") return "g-extrema";
+      if (g === "muito alta") return "g-muito-alta";
+      if (g === "alta") return "g-alta";
+      if (g === "media" || g === "média") return "g-media";
+      return "g-outros";
+    }
+    function renderEvidencias() {
+      const q = (document.getElementById("evBusca").value || "").trim();
+      const qLow = q.toLowerCase();
+      const gSel = document.getElementById("evGrav").value;
 
-    new Chart(document.getElementById("chartMeio"), {
-      type: "bar",
-      data: {
-        labels: D.meio_labels,
-        datasets: [{
-          label: "Manchetes",
-          data: D.meio_values,
-          backgroundColor: D.meio_labels.map((_, i) => i === 0 ? "#0F766E" : "#64748B"),
-          borderRadius: 6
-        }]
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { beginAtZero: true } }
+      const list = (D.recentes || []).filter(r => {
+        if (gSel !== "ALL" && r.gravidade !== gSel) return false;
+        if (qLow && !r.titulo.toLowerCase().includes(qLow) && !r.tipo.toLowerCase().includes(qLow)) return false;
+        return true;
+      });
+
+      document.getElementById("evCount").textContent = `${list.length} de ${(D.recentes || []).length} manchetes`;
+      const tbody = document.getElementById("evBody");
+      if (!list.length) {
+        tbody.innerHTML = "<tr><td colspan=\"5\" style=\"text-align:center; color:var(--muted); padding:20px;\">Nenhuma manchete encontrada para o filtro informado.</td></tr>";
+        return;
       }
-    });
+
+      const safeRe = q ? new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi") : null;
+      tbody.innerHTML = list.map(r => {
+        let tit = escHtml(r.titulo);
+        if (safeRe) tit = tit.replace(safeRe, m => `<mark class="hl">${m}</mark>`);
+        const okUrl = /^https?:\/\//i.test(r.url || "");
+        const titCell = okUrl
+          ? `<a href="${escHtml(r.url)}" target="_blank" rel="noopener noreferrer">${tit} ↗</a>`
+          : tit;
+        return `<tr>
+          <td style="white-space:nowrap;">${escHtml(r.data)}</td>
+          <td>${escHtml(r.portal)}</td>
+          <td>${titCell}</td>
+          <td>${escHtml(r.tipo)}</td>
+          <td><span class="grav-pill ${gravClass(r.gravidade)}">${escHtml(r.gravidade)}</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("evBusca").addEventListener("input", renderEvidencias);
+    document.getElementById("evGrav").addEventListener("change", renderEvidencias);
+    renderEvidencias();
   </script>
 </body>
 </html>
