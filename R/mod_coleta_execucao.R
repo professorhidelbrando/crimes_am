@@ -254,6 +254,10 @@ register_coleta_execucao_server <- function(
             workdir_env = workdir_env
           ),
           wd = getwd(),
+          libpath = .libPaths(),
+          user_profile = FALSE,
+          system_profile = FALSE,
+          cmdargs = c("--no-save", "--no-restore", "--no-init-file"),
           stdout = bg_log,
           stderr = "2>&1",
           supervise = TRUE
