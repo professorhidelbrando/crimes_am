@@ -1,6 +1,6 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 1.9.2 - Capa Editorial Executiva, Navegacao Fluida & Artigo Reprodutivel
+# Versao 1.9.3 - Capa Editorial Executiva, Navegacao Fluida & Artigo Embutido (www/)
 ############################################################
 library(shiny)
 source("global.R")
@@ -49,7 +49,7 @@ ui <- bslib::page_navbar(
   ),
   footer = tags$footer(
     class = "app-footer",
-    tags$span("Monitor de Crimes Violentos — Amazonas · NuPeC / LAMAPP (UFAM / ICET) · v1.9.2"),
+    tags$span("Monitor de Crimes Violentos — Amazonas · NuPeC / LAMAPP (UFAM / ICET) · v1.9.3"),
     tags$span(
       class = "app-footer-links",
       tags$a(href = "https://professorhidelbrando.github.io/crimes_am/", target = "_blank", rel = "noopener noreferrer", "Portal HTML"),
@@ -400,16 +400,13 @@ server <- function(input, output, session) {
   })
 
   output$artigo_ui <- renderUI({
-    html_pre <- file.path("docs", "ArtigoWebSrapingSegurancapublica.html")
-    url_artigo_gh <- "https://professorhidelbrando.github.io/crimes_am/ArtigoWebSrapingSegurancapublica.html"
-
-    if (file.exists(html_pre)) {
+    if (file.exists(file.path("www", "artigo_crimes_am.html"))) {
+      src_iframe <- "artigo_crimes_am.html"
+    } else if (file.exists(file.path("docs", "ArtigoWebSrapingSegurancapublica.html"))) {
       shiny::addResourcePath("artigo_docs", normalizePath("docs", mustWork = FALSE))
       src_iframe <- "artigo_docs/ArtigoWebSrapingSegurancapublica.html"
-      href_btn   <- src_iframe
     } else {
-      src_iframe <- url_artigo_gh
-      href_btn   <- url_artigo_gh
+      return(HTML("<p><strong>Artigo indisponível:</strong> execute a compilação do RMarkdown para gerar <code>www/artigo_crimes_am.html</code>.</p>"))
     }
 
     tagList(
@@ -417,7 +414,7 @@ server <- function(input, output, session) {
         class = "d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2",
         tags$small(class = "text-muted", "Artigo científico compilado com a base consolidada (2015–2026, 4 figuras e 3 tabelas dinâmicas)."),
         tags$a(
-          href = href_btn,
+          href = src_iframe,
           target = "_blank",
           rel = "noopener noreferrer",
           class = "btn btn-outline-primary btn-sm",

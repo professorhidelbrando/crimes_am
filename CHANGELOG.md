@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.9.3] - 2026-12-30
+
+### Corrigido (Artigo no Deploy do Shiny App)
+- Embutido o artigo pré-compilado em `www/artigo_crimes_am.html` (servido diretamente pelo próprio Shiny em `src = "artigo_crimes_am.html"`, eliminando erro 404/dependência de URL externa no `shinyapps.io`).
+- Ajustado `.rscignore`: removido `*.html` (para incluir `www/artigo_crimes_am.html`) e adicionado `ArtigoWebSrapingSegurancapublica.Rmd` (evitando que o `rsconnect`/RStudio tente processar o `.Rmd` durante o deploy).
+
 ## [1.9.2] - 2026-12-30
 
 ### Melhorado (Capa Editorial Executiva no Shiny)

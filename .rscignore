@@ -40,8 +40,8 @@ configurar_rsconnect.R
 versionar.bat
 versionar.sh
 05_boletim_crimes.Rmd
+ArtigoWebSrapingSegurancapublica.Rmd
 revisaoES.Rmd
-*.html
 *.tmp
 *.bak
 *.Rproj
