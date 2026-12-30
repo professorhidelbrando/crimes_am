@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.9.0] - 2026-12-30
+
+### Melhorado (Redesign de Navegação Fluida e Hub Inicial no Shiny)
+- **Barra de navegação fixa (`sticky`) e enxuta (`app.R`, `www/style.css`)**: reorganizada em 6 itens diretos (`Início`, `Monitor`, `Década`, `Textual`, `Auditoria`, `Gestão ▾`), com destaque visual na aba ativa, rolagem automática suave ao topo ao trocar de aba e botão flutuante **↑ Topo**.
+- **Hub Inicial interativo (`Início`)**: KPIs ao vivo da base consolidada + **4 cards de acesso rápido** (1 clique via `bslib::nav_select()` para *Monitor Dinâmico*, *Evolução na Década*, *Análise Textual* e *Auditoria & Relatórios*) + acordeão recolhível para *Metodologia* e *Como Citar (ABNT & BibTeX)*, eliminando sobrecarga visual na abertura.
+- **Rodapé institucional e micro-interações**: suavização visual durante recálculo (`.recalculating`), elevação suave em hover e link direto para o Portal HTML público.
+
 ## [1.8.1] - 2026-12-30
 
 ### Adicionado (Paridade de Relatórios HTML → App Shiny)
