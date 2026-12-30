@@ -30,6 +30,7 @@ if (exists("crimes_am_set_paths")) crimes_am_set_paths()
 if (file.exists("R/classification_utils.R")) source("R/classification_utils.R")
 if (file.exists("R/storage_db.R")) source("R/storage_db.R")
 if (file.exists("R/auditoria_dados.R")) source("R/auditoria_dados.R")
+if (file.exists("R/analise_anual.R")) source("R/analise_anual.R")
 
 DIR_PIPELINE  <- "scripts"
 DIR_PROCESSED <- if (exists("DIR_PROCESSED")) DIR_PROCESSED else file.path("data", "processed")

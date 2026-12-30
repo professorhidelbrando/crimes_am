@@ -2,6 +2,14 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.8.0] - 2026-12-30
+
+### Adicionado (Análise Longitudinal Ano a Ano + Marcos de Entrada dos Portais)
+- **Motor longitudinal (`R/analise_anual.R`)**: implementadas `obter_marcos_entrada_portais()` (detecta automaticamente a 1ª data e o ano de início contínuo de cada portal), `calcular_evolucao_anual()` (com 3 coortes balanceadas: *Longa 2017–2026*, *Multiportal 2022–2026* e *Todos*), `testar_tendencia_mann_kendall()` (teste não-paramétrico de Mann-Kendall + inclinação de Theil-Sen), `calcular_sazonalidade_anual()`, `calcular_composicao_anual()` e `calcular_territorio_anual()`.
+- **Nova aba `Evolução Anual` no App Shiny (`R/mod_evolucao_anual.R` e `app.R`)**: seletor de coorte balanceada, toggle *Deduplicar eventos cross-portal*, badges e **linhas verticais anotadas no gráfico apontando o momento de entrada de cada portal**, KPIs de CAGR/Mann-Kendall/Pico/Letalidade, curvas sazonais (Jan–Dez por ano), composição % estrutural, interiorização (Manaus × Interior) e tabela YoY exportável.
+- **Portal HTML (`scripts/gerar_site_html.R` → `docs/index.html`)**: nova seção interativa **Evolução na Década (Ano a Ano)** com seletor de coorte, badges de entrada dos portais e plugin Chart.js que desenha os marcos verticais de entrada de cada portal diretamente no gráfico.
+- **Testes unitários (`tests/testthat/test_analise_anual.R`)**: 14 novas verificações cobrindo marcos de entrada, coortes balanceadas, YoY, CAGR e Mann-Kendall.
+
 ## [1.7.1] - 2026-12-30
 
 ### Melhorado (Idempotência da Coleta — Não Repetir Períodos Concluídos)

@@ -1,10 +1,11 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 1.7.1 - Arquitetura modular bslib 5 (Editorial, Territorio, Automacao & Auditoria)
+# Versao 1.8.0 - Arquitetura modular bslib 5 (Editorial, Evolucao Anual, Territorio & Auditoria)
 ############################################################
 library(shiny)
 source("global.R")
 source("R/mod_dashboard.R")
+source("R/mod_evolucao_anual.R")
 source("R/mod_analise_textual.R")
 source("R/mod_relatorios.R")
 source("R/mod_controle_coleta.R")
@@ -80,6 +81,12 @@ ui <- bslib::page_navbar(
     title = "Monitor Dinâmico",
     icon = icon("chart-line"),
     mod_dashboard_ui("dashboard")
+  ),
+
+  bslib::nav_panel(
+    title = "Evolução Anual",
+    icon = icon("calendar-alt"),
+    mod_evolucao_anual_ui("evolucao_anual")
   ),
 
   bslib::nav_panel(
@@ -269,6 +276,7 @@ server <- function(input, output, session) {
   outputOptions(output, "artigo_ui", suspendWhenHidden = TRUE)
 
   mod_dashboard_server("dashboard", dados_enr)
+  mod_evolucao_anual_server("evolucao_anual", dados_enr)
   mod_analise_textual_server("textual", dados_enr)
   mod_relatorios_server("relatorios", dados_est, dados_enr)
   mod_controle_coleta_server("coleta", dados_enr, dados_est)

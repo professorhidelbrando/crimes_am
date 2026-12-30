@@ -15,6 +15,7 @@ suppressPackageStartupMessages({
 })
 
 if (file.exists("R/analise_textual.R")) source("R/analise_textual.R")
+if (file.exists("R/analise_anual.R")) source("R/analise_anual.R")
 
 dir.create(file.path("docs", "assets"), recursive = TRUE, showWarnings = FALSE)
 
@@ -216,10 +217,46 @@ sintese_texto <- sprintf(
   htmlEscape(pico_mes_lbl)
 )
 
+# 7. Evolucao Anual na Decada + Marcos de Entrada dos Portais
+marcos_entrada <- if (exists("obter_marcos_entrada_portais", mode = "function")) {
+  obter_marcos_entrada_portais(df) %>%
+    transmute(
+      portal        = portal,
+      label         = portal_label,
+      mes_ano       = format(primeira_data, "%m/%Y"),
+      primeira_data = format(primeira_data, "%d/%m/%Y"),
+      ano_continuo  = ano_inicio_continuo,
+      total         = total_noticias
+    )
+} else {
+  tibble()
+}
+
+coortes_js <- if (exists("calcular_evolucao_anual", mode = "function")) {
+  lapply(c("longa_2017", "multiportal_2022", "todos"), function(cid) {
+    ev <- calcular_evolucao_anual(df, coorte = cid, apenas_violentos = TRUE, eventos_unicos = FALSE)
+    list(
+      id        = cid,
+      label     = COORTES_ANUAIS[[cid]]$label,
+      descricao = COORTES_ANUAIS[[cid]]$descricao,
+      cagr_pct  = ev$cagr_pct,
+      mk_tau    = ev$tendencia$tau,
+      mk_p      = ev$tendencia$p_valor,
+      mk_sen    = ev$tendencia$inclinacao_sen,
+      mk_dir    = ev$tendencia$direcao,
+      tabela    = ev$tabela
+    )
+  }) %>% stats::setNames(c("longa_2017", "multiportal_2022", "todos"))
+} else {
+  list()
+}
+
 # JSON para Chart.js + tabelas/filtros client-side
 js_data <- toJSON(list(
   daily         = serie_diaria_portal,
   portais       = sort(unique(serie_diaria_portal$portal)),
+  marcos        = marcos_entrada,
+  coortes       = coortes_js,
   tipos_labels  = top_tipos$tipo_principal,
   tipos_values  = top_tipos$n,
   tipos_colors  = top_tipos$cor,
@@ -772,6 +809,31 @@ html_tpl <- r'---(<!DOCTYPE html>
         <div class="chart-wrap-lg"><canvas id="chartSerie"></canvas></div>
       </div>
 
+      <!-- Evolucao na Decada (Ano a Ano) com Marcos de Entrada dos Portais -->
+      <div class="card" style="margin-bottom:18px;" id="anual">
+        <div class="card-head">
+          <h3>Evolução na Década (Ano a Ano) &amp; Marcos de Entrada dos Portais</h3>
+          <button type="button" class="btn-png" data-export="chartAnual">⬇ PNG</button>
+        </div>
+        <p class="takeaway" id="anualTakeaway">Comparação anual com controle de coorte balanceada, Δ% YoY, letalidade e indicação do início de cada portal.</p>
+
+        <div class="controls-bar" style="margin-bottom:10px;">
+          <div class="ctrl-group" role="group" aria-label="Coorte anual">
+            <span class="ctrl-label">Coorte:</span>
+            <button type="button" class="seg-btn active" data-coorte="longa_2017">Longa 2017–2026 (2 portais)</button>
+            <button type="button" class="seg-btn" data-coorte="multiportal_2022">Multiportal 2022–2026 (3 portais)</button>
+            <button type="button" class="seg-btn" data-coorte="todos">Todos os portais (2016–2026)</button>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-check"><input type="checkbox" id="chkMarcos" checked /> Apontar entrada dos portais</label>
+          </div>
+        </div>
+
+        <div class="dynamic-kpis" id="anualMarcos" style="gap:8px; margin-bottom:10px;"></div>
+        <div class="dynamic-kpis" id="anualStats"></div>
+        <div class="chart-wrap-lg"><canvas id="chartAnual"></canvas></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
@@ -1208,6 +1270,150 @@ html_tpl <- r'---(<!DOCTYPE html>
     document.getElementById("chkMM").addEventListener("change", e => { state.mm = e.target.checked; renderSerieDinamica(); });
     document.getElementById("chkAcum").addEventListener("change", e => { state.acum = e.target.checked; renderSerieDinamica(); });
     renderSerieDinamica();
+
+    // 4b. Evolucao Anual (Ano a Ano) com Marcos de Entrada dos Portais
+    let chartAnual = null;
+    const anualState = { coorte: "longa_2017", marcos: true };
+
+    const marcosPlugin = {
+      id: "marcosPortais",
+      afterDatasetsDraw(chart) {
+        if (!anualState.marcos) return;
+        const marcos = D.marcos || [];
+        const xScale = chart.scales.x;
+        const yScale = chart.scales.y;
+        if (!xScale || !yScale || !marcos.length) return;
+        const ctx = chart.ctx;
+        const labels = chart.data.labels || [];
+        const grouped = {};
+        marcos.forEach(m => {
+          const yr = String(m.ano_continuo);
+          const idx = labels.indexOf(yr);
+          if (idx >= 0) {
+            if (!grouped[idx]) grouped[idx] = [];
+            grouped[idx].push(`▸ ${m.label} (${m.mes_ano})`);
+          }
+        });
+        ctx.save();
+        Object.keys(grouped).forEach(k => {
+          const idx = Number(k);
+          const x = xScale.getPixelForValue(idx) - (idx > 0 ? (xScale.getPixelForValue(idx) - xScale.getPixelForValue(idx - 1)) * 0.42 : 0);
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "#0F766E";
+          ctx.lineWidth = 1.5;
+          ctx.moveTo(x, yScale.top);
+          ctx.lineTo(x, yScale.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#0F766E";
+          ctx.font = "600 10px Inter, sans-serif";
+          grouped[k].forEach((txt, li) => {
+            ctx.fillText(txt, x + 4, yScale.top + 12 + li * 13);
+          });
+        });
+        ctx.restore();
+      }
+    };
+
+    function renderAnual() {
+      const cObj = (D.coortes || {})[anualState.coorte];
+      if (!cObj || !cObj.tabela || !cObj.tabela.length) return;
+
+      const marcosEl = document.getElementById("anualMarcos");
+      if (marcosEl && D.marcos) {
+        marcosEl.innerHTML = `<span style="font-weight:700; color:var(--text);">Entrada dos portais:</span> ` +
+          D.marcos.map(m => `<span style="background:var(--ctrl-bg); border:1px solid var(--border); padding:2px 8px; border-radius:6px;"><strong>${m.label}</strong>: ${m.primeira_data} (contínuo em ${m.ano_continuo})</span>`).join(" ");
+      }
+
+      const tab = cObj.tabela;
+      const labels = tab.map(r => String(r.ano));
+      const vals = tab.map(r => Number(r.total));
+      const letalPct = tab.map(r => Number(r.letalidade_pct));
+      const yoy = tab.map(r => r.yoy_pct);
+
+      const cagr = Array.isArray(cObj.cagr_pct) ? cObj.cagr_pct[0] : cObj.cagr_pct;
+      const mkDir = Array.isArray(cObj.mk_dir) ? cObj.mk_dir[0] : cObj.mk_dir;
+      const mkTau = Array.isArray(cObj.mk_tau) ? cObj.mk_tau[0] : cObj.mk_tau;
+      const mkP = Array.isArray(cObj.mk_p) ? cObj.mk_p[0] : cObj.mk_p;
+      const desc = Array.isArray(cObj.descricao) ? cObj.descricao[0] : cObj.descricao;
+      const ultimo = tab[tab.length - 1];
+      const maxVal = Math.max(...vals);
+      const pico = tab[vals.indexOf(maxVal)];
+
+      document.getElementById("anualTakeaway").textContent = `${desc} ${mkDir || ""}`;
+      document.getElementById("anualStats").innerHTML = `
+        <span>Ritmo anual (CAGR): <strong>${cagr != null ? (cagr >= 0 ? "+" : "") + cagr.toFixed(1) + "%/ano" : "—"}</strong></span>
+        <span>Mann-Kendall: <strong>τ = ${mkTau != null ? mkTau.toFixed(2) : "—"} (p = ${mkP != null ? mkP.toFixed(3) : "—"})</strong></span>
+        <span>Pico histórico: <span class="tag-pico">${pico.ano} (${pico.total.toLocaleString("pt-BR")})</span></span>
+        <span>Último YoY (${ultimo.ano}): <strong>${ultimo.yoy_pct != null ? (ultimo.yoy_pct >= 0 ? "+" : "") + Number(ultimo.yoy_pct).toFixed(1) + "%" : "—"}</strong></span>
+      `;
+
+      if (chartAnual) chartAnual.destroy();
+      chartAnual = new Chart(document.getElementById("chartAnual"), {
+        type: "bar",
+        plugins: [marcosPlugin],
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "bar",
+              label: "Crimes Violentos",
+              data: vals,
+              backgroundColor: "#1B365D",
+              borderRadius: 6,
+              yAxisID: "y"
+            },
+            {
+              type: "line",
+              label: "Índice de Letalidade (%)",
+              data: letalPct,
+              borderColor: "#991B1B",
+              backgroundColor: "#991B1B",
+              borderWidth: 2.5,
+              tension: 0.2,
+              pointRadius: 4,
+              yAxisID: "y1"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top" },
+            tooltip: {
+              callbacks: {
+                afterBody(items) {
+                  const i = items[0].dataIndex;
+                  const yv = yoy[i];
+                  return yv != null ? `Variação YoY: ${yv >= 0 ? "+" : ""}${Number(yv).toFixed(1)}%` : "";
+                }
+              }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: "Crimes Violentos" } },
+            y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Letalidade (%)" } }
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-coorte]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-coorte]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        anualState.coorte = btn.dataset.coorte;
+        renderAnual();
+      });
+    });
+    document.getElementById("chkMarcos").addEventListener("change", e => {
+      anualState.marcos = e.target.checked;
+      renderAnual();
+    });
+    renderAnual();
 
     // 5. Demais graficos
     function makeHBar(id, labels, values, colors, labelTxt) {
