@@ -1,6 +1,6 @@
 ---
-title: "Monitoramento automatizado de crimes violentos no Amazonas via web scraping"
-subtitle: "Uma arquitetura de coleta, classificação e visualização em Shiny"
+title: "Monitoramento automatizado de crimes violentos no Amazonas via web scraping e APIs jornalísticas"
+subtitle: "Uma década de dados (2015–2026), arquitetura de coleta paralela, análise quali-quanti e observatório aberto em Shiny"
 author:
   - name: "Hidelbrando Ferreira Rodrigues, Dr."
     affiliation: "1"
@@ -8,28 +8,27 @@ author:
     orcid: "0000-0003-1266-0957"
 affiliation:
   - id: "1"
-    name: "NuPeC / LAMAPP, UFAM, Manaus–AM, Brasil"
+    name: "NuPeC / LAMAPP — Instituto de Ciências Exatas e Tecnologia (ICET), Universidade Federal do Amazonas (UFAM), Itacoatiara–AM, Brasil"
 date: "`r format(Sys.Date(), '%d/%m/%Y')`"
 lang: pt-BR
 keywords:
   - "segurança pública"
   - "web scraping"
   - "violência urbana"
-  - "painel interativo"
+  - "Amazonas"
+  - "análise longitudinal"
   - "reprodutibilidade"
 abstract: |
-  **Resumo:** O artigo apresenta o pipeline `crimes_am`, que automatiza a coleta, classificação e visualização de notícias sobre crimes violentos no Amazonas.
-  Describe a arquitetura de scraping, processamento e versionamento, destaca métricas de cobertura e evidencia como
-  a rastreabilidade (Git, changelog, scripts `versionar.*`, `renv`) sustenta a confiabilidade dos indicadores.
-  Aponta também o uso de testes `testthat` e a integração com o dashboard Shiny para fins de monitoramento operacional.
+  **Resumo:** Este artigo apresenta a arquitetura metodológica, computacional e analítica do observatório `crimes_am` (v1.9), um sistema aberto e reprodutível desenvolvido pelo NuPeC/LAMAPP (UFAM/ICET) para monitoramento contínuo de notícias sobre crimes violentos no estado do Amazonas. O pipeline integra coleta multiportal paralela via WordPress REST API (com *HTTP Keep-Alive*, compressão `gzip`, *retry/backoff*, idempotência por recorte de lacunas e automação diária via GitHub Actions) e fallback HTML/RSS, classificação heurística 100% vetorizada com preservação de auditorias humanas (*Human-in-the-Loop*), territorialização estruturada (zonas de Manaus e 27 municípios do interior amazonense), deduplicação *cross-portal* por similaridade de Jaccard para estimação de eventos únicos, análise textual quali-quanti (bigramas, TF-IDF, enquadramento temático e KWIC), auditoria formal de integridade (`Q01`–`Q10`) e análise longitudinal da década (2015–2026) com controle de coortes balanceadas e teste não-paramétrico de Mann-Kendall/Theil-Sen. Consolidando uma série histórica de mais de uma década com cobertura próxima a 100% frente às APIs oficiais dos portais locais, o trabalho demonstra como práticas rigorosas de engenharia de dados e governança analítica viabilizam um observatório transparente, auditável e operacionalmente sustentável em ambiente acadêmico.
 thanks: |
-  Financiamento: NuPeC / LAMAPP / UFAM.  
-  Agradecimentos: equipe de pesquisa e colaboradores do monitoramento.  
+  Financiamento e apoio institucional: NuPeC / LAMAPP / ICET / Universidade Federal do Amazonas (UFAM).
 output:
   html_document:
-    toc: false
+    toc: true
+    toc_depth: 3
     number_sections: true
-    latex_engine: xelatex
+    theme: flatly
+    df_print: paged
 bibliography: references.bib
 csl: csl/abnt.csl
 ---
@@ -39,175 +38,347 @@ knitr::opts_chunk$set(
   echo = FALSE,
   warning = FALSE,
   message = FALSE,
-  fig.width = 6.5,
-  fig.height = 4,
-  fig.align = "center"
+  fig.width = 7.6,
+  fig.height = 4.4,
+  fig.align = "center",
+  dpi = 150
 )
 options(scipen = 999)
+
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(tidyr)
+  library(readr)
+  library(lubridate)
+  library(stringr)
+  library(ggplot2)
+  library(knitr)
+})
+
+if (file.exists("R/analise_anual.R"))   source("R/analise_anual.R")
+if (file.exists("R/analise_textual.R")) source("R/analise_textual.R")
+if (file.exists("R/auditoria_dados.R")) source("R/auditoria_dados.R")
+
+arq_base <- file.path("data", "processed", "crimes_classificados.csv")
+df <- read_csv(arq_base, show_col_types = FALSE) %>%
+  mutate(
+    data_pub = suppressWarnings(as.Date(data_publicacao)),
+    ano      = year(data_pub)
+  )
+
+viol <- df %>% filter(crime_violento == TRUE)
+
+n_total   <- nrow(df)
+n_viol    <- nrow(viol)
+pct_viol  <- round(100 * n_viol / max(n_total, 1), 1)
+n_letais  <- sum(viol$categoria == "Crime Letal Violento", na.rm = TRUE)
+pct_letal <- round(100 * n_letais / max(n_viol, 1), 1)
+n_fem     <- sum(viol$tipo_principal == "Feminicídio", na.rm = TRUE)
+n_unicos  <- if ("possivel_duplicata_cross_portal" %in% names(df)) sum(!df$possivel_duplicata_cross_portal, na.rm = TRUE) else n_total
+n_dup_x   <- n_total - n_unicos
+pct_dup_x <- round(100 * n_dup_x / max(n_total, 1), 1)
+n_portais <- n_distinct(df$portal)
+dt_min    <- format(min(df$data_pub, na.rm = TRUE), "%d/%m/%Y")
+dt_max    <- format(max(df$data_pub, na.rm = TRUE), "%d/%m/%Y")
+
+fmt_int <- function(x) format(as.integer(x), big.mark = ".", decimal.mark = ",")
+fmt_dec <- function(x, d = 1) format(round(as.numeric(x), d), nsmall = d, big.mark = ".", decimal.mark = ",")
+
+marcos_portais <- obter_marcos_entrada_portais(df)
+ev_longa       <- calcular_evolucao_anual(df, coorte = "longa_2017", apenas_violentos = TRUE, eventos_unicos = FALSE)
+ev_multi       <- calcular_evolucao_anual(df, coorte = "multiportal_2022", apenas_violentos = TRUE, eventos_unicos = FALSE)
+ev_todos       <- calcular_evolucao_anual(df, coorte = "todos", apenas_violentos = TRUE, eventos_unicos = FALSE)
+checks_aud     <- validar_integridade_base(df, dir_processed = file.path("data", "processed"))
+
+tema_editorial <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title       = element_text(face = "bold", color = "#1B365D", size = 12.5),
+    plot.subtitle    = element_text(color = "#475569", size = 9.5, margin = margin(b = 10)),
+    axis.title       = element_text(color = "#334155", face = "bold", size = 9.5),
+    panel.grid.minor = element_blank(),
+    legend.position  = "bottom"
+  )
 ```
 
 # Identificação do artigo
 
-**Título curto:** Monitoramento automatizado de crimes violentos  
-**Autor correspondente:** Hidelbrando Ferreira Rodrigues (hidelbrando@example.com)  
-**ORCID:** 0000-0000-0000-0000
+**Título curto:** Monitoramento automatizado de crimes violentos no Amazonas  
+**Autor correspondente:** Hidelbrando Ferreira Rodrigues, Dr. (`hrodrigues@ufam.edu.br`)  
+**ORCID:** [0000-0003-1266-0957](https://orcid.org/0000-0003-1266-0957)  
+**Instituição:** NuPeC / LAMAPP — ICET / Universidade Federal do Amazonas (UFAM)  
+**Repositório e Observatório:** [github.com/professorhidelbrando/crimes_am](https://github.com/professorhidelbrando/crimes_am) · [Portal Público HTML](https://professorhidelbrando.github.io/crimes_am/) · [App Shiny Interativo](https://hidelbrando-ufam.shinyapps.io/crimes_am/)
+
+---
 
 # Introdução
 
-O estado do Amazonas enfrenta desafios particulares relacionados à violência urbana e à sensação de insegurança, porque grande parte das ocorrências são divulgadas apenas em mídias locais, muitas vezes em linguagem natural não estruturada. O monitor `crimes_am` propõe um sistema automatizado para acompanhar notícias policiais nesses portais, oferecendo uma base de dados padronizada e indicadores quantitativos que podem subsidiar pesquisadores, gestores públicos e movimentos sociais. Nesta arquitetura, o monitor combina técnicas de scraping, heurísticas de classificação e um dashboard Shiny para tornar explícitos os vieses de cobertura e os padrões temporais da violência.
+O estado do Amazonas apresenta dinâmicas territoriais singulares — combinando uma metrópole populosa (Manaus), extensas fronteiras internacionais e municípios conectados predominantemente por modais fluviais — que impõem desafios específicos ao monitoramento da violência. Embora registros administrativos oficiais constituam referência indispensável para políticas de segurança pública, sua publicação frequentemente ocorre com defasagem temporal e baixa granularidade qualitativa. Paralelamente, portais jornalísticos regionais publicam diariamente relatos sobre ocorrências policiais em linguagem natural não estruturada, compondo um acervo contínuo de alta frequência temporal e riqueza contextual.
 
-Este artigo apresenta o `crimes_am` como um estudo metodológico sobre coleta automática de informação na web em um domínio sensível (segurança pública), com ênfase em decisões algorítmicas e em engenharia de dados para garantir robustez e auditabilidade. A contribuição não reside em “raspar” páginas isoladas, mas em especificar e implementar um protocolo reprodutível de aquisição e consolidação de metadados jornalísticos sob restrições operacionais (volatilidade de layout, limitações de taxa, falhas de rede) e sob uma postura ética explícita.
+O projeto **`crimes_am`** propõe uma arquitetura computacional aberta, automatizada e auditável para coletar, estruturar, classificar e analisar notícias policiais publicadas nos principais veículos digitais do Amazonas. Nesta versão consolidada (**`v1.9`**), o observatório reúne **`r fmt_int(n_total)` notícias únicas** publicadas entre **`r dt_min`** e **`r dt_max`** em **`r n_portais` portais regionais**, das quais **`r fmt_int(n_viol)` (`r fmt_dec(pct_viol)`%)** foram classificadas como crimes violentos — incluindo **`r fmt_int(n_letais)` crimes letais violentos (`r fmt_dec(pct_letal)`% dos violentos)** e **`r fmt_int(n_fem)` registros explícitos de feminicídio**.
 
-As contribuições podem ser resumidas em: (i) uma arquitetura multiportal baseada em coletores parametrizáveis com interface uniforme e extração redundante de campos críticos (título, URL, data); (ii) um pipeline determinístico de consolidação (normalização, deduplicação e enriquecimento) com artefatos rastreáveis (logs, backups, dicionários) e governança de dependências via `renv`; e (iii) um desenho de avaliação que separa caracterização do corpus (estatísticas descritivas e outputs analíticos) de validação de tipologia (fluxo de anotação manual e auditoria por matriz de confusão), evitando inferência indevida a partir de métricas não independentes.
+As contribuições metodológicas e de engenharia de dados deste trabalho sintetizam-se em cinco eixos:
 
-<!-- Verificação crítica (Introdução): o texto explicita contribuição e delimita o escopo (metodologia/engenharia); ainda falta detalhar o “baseline” comparativo (por exemplo, scraping sem controle de falhas) para sustentar o valor incremental. -->
+1. **Aquisição híbrida, paralela e idempotente:** substituição da raspagem HTML frágil por consumo primário via *WordPress REST API* (com *HTTP Keep-Alive*, compressão `gzip`, *retry/backoff*, execução paralela por portal, recorte automático de sub-intervalos faltantes e atualização diária autônoma em nuvem via GitHub Actions), preservando fallback HTML/RSS.
+2. **Classificação vetorizada com governança *Human-in-the-Loop* (HITL):** reescrita completa do classificador heurístico em R vetorizado (ganho empírico de **14,1×** no tempo de processamento com 100% de equivalência de saída), combinada à persistência automática de validações manuais e armazenamento híbrido CSV + SQLite.
+3. **Territorialização e deduplicação *cross-portal*:** extração estruturada das 7 zonas administrativas de Manaus e de 27 municípios do interior amazonense (além da dimensão fluvial), associada a um agrupador lexical por similaridade de Jaccard em janela de ±1 dia que distingue volume midiático de **eventos únicos estimados** (`r fmt_int(n_unicos)` eventos; `r fmt_dec(pct_dup_x)`% de sobreposição entre portais).
+4. **Análise longitudinal com controle de viés de cobertura:** avaliação da década (2015–2026) por meio de **coortes balanceadas**, **marcos explícitos de entrada de cada portal**, variação anual (*YoY*), taxa composta anual (*CAGR*) e teste não-paramétrico de **Mann-Kendall com inclinação de Theil-Sen**.
+5. **Auditoria formal e transparência científica:** motor automatizado de 10 regras de integridade (`Q01`–`Q10`), auditoria externa frente às contagens oficiais das APIs (`X-WP-Total`), suíte com mais de 110 testes unitários (`testthat`) e disseminação dupla via aplicativo Shiny (`shinyapps.io`) e portal editorial estático (GitHub Pages).
 
-# Trabalhos relacionados
+---
 
-Projetos de coleta automatizada na web situam-se na interseção entre *web crawling* (descoberta e navegação de recursos) e *extração de informação* (parsing e estruturação de conteúdo semiestruturado). No contexto de portais jornalísticos, o problema raramente admite uma solução puramente sintática: a estrutura HTML incorpora ruído (componentes de navegação, publicidade, widgets), mudanças frequentes de layout e heterogeneidade entre domínios, exigindo heurísticas robustas para localizar entidades-alvo (URL, título, data) e mecanismos de tolerância a falhas para preservar a continuidade operacional.
+# Trabalhos relacionados e fundamentos metodológicos
 
-Do ponto de vista algorítmico, a literatura e a prática industrial convergem na necessidade de separar (i) a etapa de aquisição (controle de requisições, limitações de taxa, retries, timeouts, tratamento de HTTP 429/5xx), (ii) a etapa de extração (parsers para HTML/XML, regras ou wrappers, estratégias redundantes para campos críticos) e (iii) a etapa de consolidação (deduplicação, normalização, validação e versionamento). Em sistemas que visam monitoramento contínuo, falhas não são eventos excepcionais: elas compõem o regime normal de operação, motivando desenho idempotente, logging estruturado e checkpoints que permitam auditoria e reexecução.
+Sistemas de monitoramento de violência baseados em imprensa digital situam-se na interseção entre *web crawling*, extração de informação, mineração de texto (*text mining*) e criminologia computacional. Em portais jornalísticos, o HTML frequentemente mistura conteúdo editorial com componentes voláteis de interface, o que torna wrappers puramente sintáticos suscetíveis à quebra silenciosa. A literatura de engenharia de dados recomenda, portanto, priorizar APIs estruturadas (como endpoints REST/JSON e feeds RSS) sempre que disponíveis, mantendo parsers HTML redundantes (JSON-LD, meta tags `Open Graph` e seletores semânticos) apenas como camada de contingência.
 
-No eixo de qualidade de dados, a deduplicação constitui um problema não trivial: notícias podem ser republicadas, atualizadas, reindexadas e redistribuídas via RSS, e o mesmo evento pode gerar títulos linguisticamente próximos em dias consecutivos. Estratégias estritas (chave por URL) minimizam falsos positivos, porém mantêm redundância quando múltiplas URLs representam o mesmo item. Estratégias aproximadas (normalização textual e janela temporal) reduzem redundância, porém introduzem risco de colapsar eventos distintos com títulos similares. Assim, projetos aplicados precisam explicitar o operador de deduplicação e tratá-lo como escolha metodológica, não como detalhe de implementação.
+No plano analítico, a mensuração da violência a partir de notícias envolve dois vieses clássicos: (i) **viés de cobertura longitudinal**, quando novos veículos passam a integrar a base ao longo do tempo e geram degraus artificiais nas séries agregadas; e (ii) **inflação por duplicidade *cross-portal***, quando um mesmo homicídio ou operação policial é noticiado simultaneamente por múltiplos jornais. O protocolo aqui adotado enfrenta ambos os vieses explicitamente — o primeiro por meio de painéis balanceados (coortes fixas de portais) e marcação visual da entrada de cada veículo; o segundo via agrupamento aproximado de manchetes por janela temporal e similaridade de conjuntos.
 
-Finalmente, há um eixo ético-operacional inseparável do método: respeito a `robots.txt`, identificação explícita do agente (user-agent), minimização de impacto por limitação de taxa e tratamento adequado de respostas de *rate limiting* são requisitos para que o experimento computacional seja defensável. Tais aspectos também funcionam como instrumentos de reprodutibilidade: ao reduzir variabilidade induzida por bloqueios e instabilidades de rede, eles aumentam a comparabilidade entre execuções e diminuem o risco de vieses de coleta por falhas sistemáticas.
+Por fim, o eixo ético-operacional é indissociável do método: identificação institucional explícita via `User-Agent`, respeito a `robots.txt` e cabeçalhos `Retry-After`, coleta estritamente limitada a metadados públicos (título, data e URL, sem *bypass* de paywalls ou CAPTCHAs) e abertura integral do código garantem responsabilidade jurídica e auditabilidade científica.
 
-<!-- Verificação crítica (Trabalhos relacionados): o texto delimita crawling vs extração, explicita trade-offs de deduplicação e integra ética ao método; falta ainda ancoragem bibliográfica específica, a ser adicionada conforme o recorte do periódico. -->
+---
 
 # Metodologia e Arquitetura do Sistema
 
-## Design e escopo do monitoramento
+## Portais monitorados e janela histórica
 
-Trata-se de um estudo observacional contínuo, cuja unidade de análise são notícias publicadas em portais de imprensa digitais sobre eventos criminais no Amazonas. Os portais monitorados - dentre eles `acritica.com.br/policia`, `emtempo.com.br`, `d24am.com/policia` e `g1.globo.com/am/amazonas` - foram selecionados por sua relevância regional e regularidade na atualização de pautas policiais. O período de coleta pode ser definido pelo usuário do pipeline via `run_pipeline.R`, que aceita intervalo de datas (default: últimos 7 dias) e gera logs cronológicos em `logs/pipeline.log`.
+O observatório acompanha quatro veículos de referência na cobertura policial do Amazonas, cujos marcos reais de entrada na série histórica são calculados dinamicamente na **Tabela 1**.
 
-## Considerações éticas e legais
+```{r tab-portais}
+tab_p <- marcos_portais %>%
+  left_join(
+    df %>%
+      group_by(portal) %>%
+      summarise(
+        violentos   = sum(crime_violento == TRUE, na.rm = TRUE),
+        ultima_data = max(data_pub, na.rm = TRUE),
+        .groups     = "drop"
+      ),
+    by = "portal"
+  ) %>%
+  transmute(
+    Portal              = portal_label,
+    `Método Primário`   = ifelse(portal == "g1_amazonas", "Feed RSS/XML", "WordPress REST API (fallback HTML/RSS)"),
+    `1º Registro`       = format(primeira_data, "%d/%m/%Y"),
+    `Início Contínuo`   = ano_inicio_continuo,
+    `Último Registro`   = format(ultima_data, "%d/%m/%Y"),
+    `Total Notícias`    = fmt_int(total_noticias),
+    `Crimes Violentos`  = fmt_int(violentos)
+  )
 
-Este trabalho assume que a coleta automatizada deve ser tratada como experimento computacional com impacto sobre infraestrutura de terceiros. Assim, a estratégia de aquisição incorpora (i) identificação explícita do agente por user-agent institucional, (ii) limitação de taxa por atrasos aleatórios e (iii) tratamento conservador de respostas de *rate limiting* (HTTP 429), evitando comportamento adversarial. Quando disponível, o sistema consulta `robots.txt` e bloqueia requisições não permitidas; em caso de conflito entre viabilidade técnica e diretrizes do servidor, priorizamos a política explícita de acesso.
+kable(tab_p, caption = "Tabela 1: Cobertura histórica, método de aquisição e marcos de entrada por portal monitorado.")
+```
 
-Do ponto de vista jurídico, este artigo não assume permissões irrestritas: portais podem impor termos de uso e restrições implícitas que variam ao longo do tempo. Por esse motivo, o pipeline coleta apenas metadados necessários ao monitoramento (título, URL, data), não realiza bypass de paywalls/CAPTCHAs e não emprega técnicas de evasão (rotação de IP, spoofing agressivo, execução distribuída não coordenada). Essas escolhas reduzem risco de violação de políticas e também estabilizam a reprodutibilidade empírica do corpus coletado.
+## Pipeline computacional e otimizações de engenharia
 
-<!-- Verificação crítica (Ética/Legal): o texto conecta decisões de aquisição a minimização de impacto; falta ainda um procedimento operacional de “kill switch” e um protocolo de contato/identificação para administradores dos sites quando necessário. -->
+O fluxo de dados do `crimes_am` é organizado em cinco estágios determinísticos e auditáveis:
 
-## Pipeline computacional
+1. **Coleta paralela e incremental (`scripts/01_scraping.R`):** utiliza `coletar_wordpress_api()` como coletor primário para *A Crítica* (`cat=6`), *Em Tempo* (`cat=18`) e *D24AM* (`cat=86`), recuperando lotes de 100 registros por página com filtragem exata por data (`after`/`before`) e projeção mínima de campos (`_fields=date,link,title`). A implementação emprega *HTTP Keep-Alive* (`httr::handle()`), compressão `gzip`, retentativas com *backoff* exponencial, decodificação HTML com *fast-path* e execução paralela por portal via workers `callr::r_bg()`. Adicionalmente, o sistema implementa **coleta incremental por *checkpoint*** (`data_inicio = "auto"`) e **idempotência por recorte de lacunas** (`calcular_subintervalos_faltantes()`), evitando rebaixar períodos já concluídos. Em nuvem, o workflow `.github/workflows/coleta_diaria.yml` executa o orquestrador `scripts/rodar_atualizacao_diaria.R` diariamente às 06h00 (horário de Manaus).
+2. **Padronização e deduplicação intra-portal (`scripts/02_parse.R`):** consolida os CSVs brutos com leitura tolerante a tipos, normalização textual (transliteração ASCII e limpeza de ruídos), preenchimento consistente de `data_coleta` e remoção de duplicatas exatas por URL e aproximadas em janela temporal.
+3. **Classificação vetorizada, territorialização e deduplicação *cross-portal* (`scripts/03_cleaning.R` e `R/classification_utils.R`):** aplica 19 regras heurísticas hierárquicas totalmente vetorizadas (reduzindo o tempo de classificação de 6.644 registros de **8,89 s para 0,63 s — 14,1× mais rápido**, com equivalência integral), extrai variáveis demográficas (`genero_vitima`, `idade_vitima`, `faixa_etaria`) e territoriais (`zona_manaus`, `municipio_am`), preserva automaticamente correções manuais (`R/validacao_overrides.R`) e agrupa relatos equivalentes publicados em portais distintos em janela de ±1 dia (`identificar_duplicatas_cross_portal()`, Jaccard ≥ 0,45 e ≥ 3 tokens relevantes) para gerar `grupo_evento` e `possivel_duplicata_cross_portal`. O resultado é persistido simultaneamente em CSV (`data/processed/crimes_classificados.csv`) e banco relacional SQLite (`data/processed/crimes_am.sqlite`).
+4. **Análise quali-quanti e longitudinal (`R/analise_textual.R` e `R/analise_anual.R`):** calcula bigramas, TF-IDF discriminativo por portal/categoria, enquadramento temático (*Meio/Instrumento × Espaço/Território × Enquadramento Midiático*), concordância KWIC (*Key Word In Context*) e séries anuais balanceadas com YoY, CAGR e teste de Mann-Kendall/Theil-Sen.
+5. **Auditoria de integridade e publicação (`R/auditoria_dados.R`, `scripts/05_auditoria_dados.R`, `app.R` e `scripts/gerar_site_html.R`):** executa 10 verificações automatizadas (`Q01`–`Q10`), compara a base local contra o cabeçalho oficial `X-WP-Total` das APIs e alimenta tanto o aplicativo Shiny (`bslib` 5) quanto o portal estático HTML publicado via GitHub Pages.
 
-A execução do pipeline segue uma sequência bem definida:
+---
 
-1. **Coleta (`scripts/01_scraping.R`)**, onde cada portal é acessado por requisições HTTP configuradas com user-agent institucional, retries exponenciais/backoff e registro em logs específicos (`logs/scraping.log`). O conteúdo bruto é armazenado em `data/raw/`.
-2. **Padronização (`scripts/02_parse.R`)**, que lê todos os CSVs gerados, aplica normalização textual (lowercase, transliteração ASCII, remoção de pontuação) e remove duplicados observados em uma janela de 7 dias por meio do identificador de título. Essa etapa também valida a presença das colunas essenciais (`portal`, `data_publicacao`, `titulo`, `url`).
-3. **Limpeza e enriquecimento (`scripts/03_cleaning.R`)**, que injeta classificações por categoria/gravidade (via `classification_utils.R`), calcula variáveis demográficas derivadas (gênero, idade, faixa etária) e exporta o dataset final em `data/processed/crimes_classificados.csv`, além de gerar dicionários auxiliares (`data/processed/dicionario_tipos_observado.csv`, `data/processed/dicionario_tipos_crime.csv`) e um template de validação manual (`validacao_manual_tipos.csv`).
-4. **Análises (`scripts/04_analysis.R`)**, responsável por calcular resumos geral/por categoria/por portal, proporções de crimes letais e salvar outputs tabulares e gráficos em `outputs/`. Essa etapa também valida que a coluna `crime_violento` existe no dataset final.
+# Resultados Empíricos (Década 2015–2026)
 
-O controlador `run_pipeline.R` orquestra essas etapas, medindo tempo de execução e registrando métricas de volume em cada fase por meio das funções `run_step()` e `log_pipeline()`.
+## Evolução anual e controle de coortes balanceadas
 
-### Implementação e estratégia algorítmica
+Para avaliar a trajetória real da violência noticiada sem o artifício da entrada escalonada de veículos, a **Figura 1** apresenta a evolução anual de crimes violentos na série completa (2016–2026) com **linhas verticais indicando exatamente o início contínuo de cada portal** e a curva do **Índice de Letalidade (%)**. Em complemento, a **Tabela 2** isola a **Coorte Longa Balanceada de 10 anos (2017–2026: *A Crítica + D24AM*)**, garantindo comparabilidade estrita entre todos os anos da década.
 
-Do ponto de vista de pesquisa em algoritmos e engenharia de dados, o scraping em `scripts/01_scraping.R` implementa um *conjunto de coletores* (um por portal) com a mesma interface. Cada coletor recebe um intervalo de datas `(data_inicio, data_fim)` e devolve um `tibble` padronizado, com pelo menos `portal`, `data_publicacao`, `titulo` e `url` (e, quando aplicável, `data_publicacao_faltante` e `crime_violento`). O objetivo é capturar um *catálogo mínimo de evidências* (metadados) para monitoramento: o scraper **não** extrai o corpo completo das matérias, apenas metadados necessários para análise temporal e classificação textual baseada em título.
+```{r fig-evolucao-anual, fig.cap="Figura 1: Evolução anual de crimes violentos noticiados no Amazonas (2016–2026), com indicação dos marcos de entrada contínua de cada portal e índice de letalidade."}
+tab_fig1 <- ev_todos$tabela
+escala_y2 <- max(tab_fig1$total, na.rm = TRUE) / max(tab_fig1$letalidade_pct, 1, na.rm = TRUE)
 
-Em alto nível, o algoritmo global executado por `rodar_scraping()` pode ser descrito como:
+m_plot <- marcos_portais %>%
+  filter(ano_inicio_continuo >= min(tab_fig1$ano), ano_inicio_continuo <= max(tab_fig1$ano)) %>%
+  group_by(ano_inicio_continuo) %>%
+  summarise(
+    rotulo = paste(sprintf("%s (%s)", portal_label, format(primeira_data, "%m/%Y")), collapse = "\n"),
+    .groups = "drop"
+  )
 
-1. **Selecionar portais**: iterar sobre a lista de coletores registrados (registry de funções) e executar cada coletor de forma sequencial.
-2. **Gerar candidatos (URL + título)** por duas estratégias complementares:
-   - **RSS/XML** (ex.: G1 Amazonas; D24AM quando o feed está disponível): baixar o feed, parsear XML e extrair `title/link/pubDate`.
-   - **Listagem HTML paginada** (ex.: A Crítica, Em Tempo; fallback do D24AM): iterar páginas até `max_paginas`, extrair links na listagem e visitar cada artigo para recuperar a data de publicação.
-3. **Extrair `data_publicacao`** com heurísticas robustas e redundantes, priorizando fontes estruturadas (JSON-LD `application/ld+json`, meta tags como `article:published_time`) e usando seletores HTML (`time`, etc.) como fallback; quando necessário, há conversão de datas em pt-BR.
-4. **Filtrar o intervalo temporal**: manter itens com `data_publicacao` entre `data_inicio` e `data_fim`. Itens sem data podem ser mantidos com `data_publicacao_faltante = TRUE` para auditoria (por exemplo, para detectar mudanças de layout que quebrem a extração).
-5. **Deduplicar intra-coletor** por URL (`distinct(url, .keep_all = TRUE)`), reduzindo repetições causadas por feeds/menus/reposts dentro do mesmo portal.
-6. **Persistir e auditar**: gravar CSVs em `data/raw/` (um por portal e intervalo) e registrar eventos e falhas em `logs/scraping.log` (rede, parsing, páginas sem links, etc.).
+ggplot(tab_fig1, aes(x = ano)) +
+  geom_col(aes(y = total), fill = "#1B365D", alpha = 0.88, width = 0.68) +
+  geom_line(aes(y = letalidade_pct * escala_y2), color = "#991B1B", linewidth = 1.1) +
+  geom_point(aes(y = letalidade_pct * escala_y2), color = "#991B1B", size = 2.4) +
+  geom_vline(data = m_plot, aes(xintercept = ano_inicio_continuo - 0.45),
+             linetype = "dashed", color = "#0F766E", linewidth = 0.7) +
+  geom_text(data = m_plot,
+            aes(x = ano_inicio_continuo - 0.38, y = max(tab_fig1$total) * 0.98, label = rotulo),
+            hjust = 0, vjust = 1, size = 2.8, color = "#0F766E", fontface = "bold") +
+  scale_x_continuous(breaks = tab_fig1$ano) +
+  scale_y_continuous(
+    name = "Crimes violentos noticiados (barras)",
+    sec.axis = sec_axis(~ . / escala_y2, name = "Índice de letalidade % (linha)")
+  ) +
+  labs(
+    title = "Evolução Anual de Crimes Violentos e Entrada dos Portais (2016–2026)",
+    subtitle = "Linhas tracejadas em verde-petróleo apontam o ano de início contínuo de cada veículo na base.",
+    x = "Ano"
+  ) +
+  tema_editorial
+```
 
-O desenho do scraper inclui mecanismos de robustez e minimização de impacto:
+```{r tab-coorte-longa}
+tab_cl <- ev_longa$tabela %>%
+  transmute(
+    Ano              = ano,
+    `Violentos`      = fmt_int(total),
+    `Δ% YoY`         = ifelse(is.na(yoy_pct), "—", sprintf("%+.1f%%", yoy_pct)),
+    `Letais (CLV)`   = fmt_int(letais),
+    `Letalidade (%)` = paste0(fmt_dec(letalidade_pct), "%"),
+    `Média / Mês`    = fmt_dec(media_mensal)
+  )
 
-- Requisições HTTP via `httr::GET` com **user-agent institucional**, timeout e cabeçalhos padrão.
-- **Rate limiting** por jitter (`Sys.sleep` aleatório) para reduzir rajadas de requisições.
-- **Retries com backoff** para erros transitórios (HTTP 429 e 5xx), incluindo suporte a `Retry-After` quando o servidor informa o tempo de espera.
-- **Consulta a robots.txt (quando disponível)** via `robotstxt`, bloqueando URLs não permitidas e registrando o evento em log.
-- **Cache em memória por URL** durante a execução, evitando baixar o mesmo recurso repetidamente dentro do mesmo run.
+kable(tab_cl, caption = sprintf(
+  "Tabela 2: Evolução anual na Coorte Longa Balanceada (2017–2026 · A Crítica + D24AM). CAGR: %+.1f%%/ano | Mann-Kendall: tau = %+.2f (p = %.4f; Inclinação de Sen = %+.0f casos/ano).",
+  ev_longa$cagr_pct, ev_longa$tendencia$tau, ev_longa$tendencia$p_valor, ev_longa$tendencia$inclinacao_sen
+))
+```
 
-Parâmetros relevantes para a coleta podem ser ajustados sem alterar código, por exemplo:
+Na **Coorte Longa Balanceada (2017–2026)**, o ritmo composto anual (*CAGR*) observado foi de **`r sprintf("%+.1f%%", ev_longa$cagr_pct)` ao ano**, com resultado do teste de Mann-Kendall indicando **`r ev_longa$tendencia$direcao`** ($\tau =$ `r sprintf("%+.3f", ev_longa$tendencia$tau)`, $p =$ `r sprintf("%.4f", ev_longa$tendencia$p_valor)`, inclinação de Theil-Sen de `r sprintf("%+.1f", ev_longa$tendencia$inclinacao_sen)` registros/ano). Já na **Coorte Multiportal Balanceada (2022–2026, 3 portais)**, o *CAGR* situou-se em **`r sprintf("%+.1f%%", ev_multi$cagr_pct)` ao ano** ($\tau =$ `r sprintf("%+.3f", ev_multi$tendencia$tau)`, $p =$ `r sprintf("%.4f", ev_multi$tendencia$p_valor)`).
 
-- `CRIMES_AM_MAX_PAGINAS`: limita a profundidade de paginação em portais com listagem HTML (default típico: 20).
-- `CRIMES_AM_INCLUIR_SEM_DATA`: controla se itens sem data são mantidos com `data_publicacao_faltante = TRUE` (útil para diagnóstico sem perda de evidência).
+## Mudança estrutural na composição dos crimes violentos
 
-<!-- Verificação crítica (Scraping/algoritmo): a seção formaliza entradas/saídas e mecanismos de robustez; falta ainda caracterização quantitativa de falhas (e.g., proporção de páginas sem data) e comparação com estratégias alternativas (RSS vs. HTML). -->
+Além do volume total, a **Figura 2** examina a evolução da participação relativa das categorias criminais na coorte balanceada (2017–2026), revelando como o peso de crimes letais violentos, crime organizado/tráfico, roubos violentos, violência sexual e violência doméstica variou ao longo da década.
 
-## Versionamento e reprodutibilidade
+```{r fig-composicao, fig.cap="Figura 2: Participação percentual anual por categoria de crime violento na Coorte Longa Balanceada (2017–2026)."}
+comp_anual <- calcular_composicao_anual(df, coorte = "longa_2017", eventos_unicos = FALSE)
 
-O repositório utiliza Git com branches (`main`, `develop`, `release`) e tags semânticas identificadas em `CHANGELOG.md`. Documentos como `VERSIONAMENTO.md` e `INSTRUCOES_GIT.md` explicitam o fluxo de release MAJOR.MINOR.PATCH, desde o uso de `git add`/`commit` até a publicação de tags (`v0.0.9`) e release notes. Scripts de automação (`versionar.sh` e `versionar.bat`) consolidam o processo, garantindo que os arquivos relevantes (app, documentação, changelog) sejam incluídos.
+cores_cat <- c(
+  "Crime Letal Violento"       = "#991B1B",
+  "Crime Organizado"           = "#1B365D",
+  "Roubo Violento"             = "#B45309",
+  "Violência Sexual"           = "#7C3AED",
+  "Violência Doméstica"        = "#0F766E",
+  "Lesão Corporal Grave"       = "#C2410C",
+  "Privação de Liberdade"      = "#475569",
+  "Violência Letal Contextual" = "#64748B"
+)
 
-Além disso, `.Rprofile` ativa `renv` (`renv/activate.R`) para isolar dependências, enquanto `DESCRIPTION` lista os pacotes principais (`shiny`, `dplyr`, `ggplot2`, `rvest`, `textrecipes`, etc.). Esse esquema assegura que uma execução posterior do pipeline possa ser reproduzida a partir da mesma versão tagueada, mantendo consistência entre ambiente computacional, dados brutos e indicadores finais.
+ggplot(comp_anual, aes(x = factor(ano), y = pct, fill = categoria)) +
+  geom_col(width = 0.72) +
+  scale_fill_manual(values = cores_cat, name = "Categoria") +
+  labs(
+    title = "Composição Estrutural dos Crimes Violentos (2017–2026)",
+    subtitle = "Coorte Longa Balanceada (A Crítica + D24AM) — participação percentual por ano.",
+    x = "Ano", y = "Participação (%)"
+  ) +
+  tema_editorial +
+  guides(fill = guide_legend(nrow = 2))
+```
 
-## Validação e controle de qualidade
+## Geografia da cobertura: Zonas de Manaus e Interior do Amazonas
 
-O projeto inclui testes `testthat` (`tests/testthat/`) que validam utilitários de scraping (domínio, extração de data e padronização textual), classificadores de crimes e a presença de colunas essenciais no dataset processado. Esses testes atuam como guardrails durante alterações de código e, em conjunto com os templates de validação manual e os dicionários observados, formam uma camada de auditoria que reduz o risco de regressões em análises subsequentes.
+A extração territorial automatizada em `scripts/03_cleaning.R` permite mapear a concentração intraurbana em Manaus e a capilaridade da cobertura policial no interior do estado (**Figura 3**).
 
-# Avaliação experimental e resultados
+```{r fig-territorio, fig.height=4.6, fig.cap="Figura 3: Distribuição geográfica das manchetes violentas com menção explícita a zonas de Manaus e aos 10 municípios mais citados do interior do Amazonas (2015–2026)."}
+zonas_df <- viol %>%
+  filter(!is.na(zona_manaus), zona_manaus != "Não informado") %>%
+  count(local = zona_manaus, sort = TRUE) %>%
+  mutate(painel = "Zonas de Manaus")
 
-## Perfil do corpus processado
+inter_df <- viol %>%
+  filter(!is.na(municipio_am), !(municipio_am %in% c("Não informado", "Manaus", "Interior (não especificado)"))) %>%
+  count(local = municipio_am, sort = TRUE) %>%
+  slice_head(n = 10) %>%
+  mutate(painel = "Top 10 Municípios do Interior (AM)")
 
-Para a avaliação experimental, utilizamos a base consolidada gerada pelo pipeline (arquivo `data/processed/crimes_classificados.csv`), contendo $N=2241$ registros com `data_publicacao` no intervalo de 2025-01-18 a 2026-01-01. A distribuição por portal foi assimétrica: `acritica` (1257; 56,1%), `emtempo` (688; 30,7%), `g1_amazonas` (242; 10,8%) e `d24am` (54; 2,4%). Essa assimetria é esperada em sistemas de scraping multiportal e deve ser explicitada porque condiciona estimativas agregadas e comparações entre fontes.
+ter_plot <- bind_rows(zonas_df, inter_df) %>%
+  group_by(painel) %>%
+  mutate(local = reorder(local, n)) %>%
+  ungroup()
 
-O dataset final contém as variáveis `categoria`, `tipo_principal`, `gravidade` e `crime_violento`, além de indicadores demográficos derivados (gênero, idade, faixa etária). No snapshot analisado, o classificador heurístico sinalizou `crime_violento = TRUE` em 907 registros (40,5%) e manteve 1334 (59,5%) em `categoria = "Outros"`, evidenciando a cobertura parcial do vocabulário de padrões e a necessidade de auditoria contínua sobre itens não classificados.
+ggplot(ter_plot, aes(x = n, y = local, fill = painel)) +
+  geom_col(show.legend = FALSE, width = 0.72) +
+  geom_text(aes(label = fmt_int(n)), hjust = -0.15, size = 3, color = "#1E293B") +
+  facet_wrap(~ painel, scales = "free") +
+  scale_fill_manual(values = c("Zonas de Manaus" = "#991B1B", "Top 10 Municípios do Interior (AM)" = "#0F766E")) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.18))) +
+  labs(
+    title = "Territorialidade da Violência Noticiada no Amazonas",
+    subtitle = "Menções explícitas nas manchetes classificadas como crimes violentos.",
+    x = "Número de manchetes", y = NULL
+  ) +
+  tema_editorial
+```
 
-<!-- Verificação crítica (Avaliação/corpus): o texto reporta N, intervalo temporal e composição por portal; ainda falta reportar estatísticas de falha de extração (e.g., itens sem data) e sensibilidade dos indicadores a deduplicação e parâmetros de coleta. -->
+## Mineração textual qualitativa: Bigramas dominantes
 
-## Indicadores e comparações
+Para superar as limitações interpretativas de nuvens de palavras isoladas, a **Figura 4** apresenta os 15 bigramas mais frequentes nas manchetes violentas, preservando expressões compostas de *modus operandi* e espacialidade.
 
-Os scripts de análise produzem resumos tabulares (`outputs/04_resumo_*.csv`) para proporções gerais e estratificadas por categoria e portal, bem como gráficos temporais (por exemplo, séries mensais e índices agregados). Esses artefatos não substituem bases oficiais de criminalidade; eles operacionalizam, de forma reprodutível, uma descrição do corpus coletado e permitem inspecionar variações entre fontes e ao longo do tempo, incluindo vieses editoriais e eventuais instabilidades da coleta.
+```{r fig-bigramas, fig.cap="Figura 4: Top 15 bigramas dominantes nas manchetes de crimes violentos no Amazonas (2015–2026)."}
+bg_df <- extrair_bigramas(viol, top_n = 15) %>%
+  mutate(bigrama = reorder(bigrama, n))
 
-<!-- Verificação crítica (Indicadores): o texto evita inferência indevida e descreve o papel dos outputs; faltam ainda exemplos quantitativos (com intervalos/datas) para sustentar comparações específicas entre portais. -->
+ggplot(bg_df, aes(x = n, y = bigrama)) +
+  geom_col(fill = "#1B365D", width = 0.72) +
+  geom_text(aes(label = fmt_int(n)), hjust = -0.15, size = 3, color = "#1E293B") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.16))) +
+  labs(
+    title = "Bigramas Dominantes no Corpus Violento (Modus Operandi & Território)",
+    subtitle = "Extração automatizada via R/analise_textual.R com remoção de stopwords jornalísticas.",
+    x = "Frequência nas manchetes", y = NULL
+  ) +
+  tema_editorial
+```
 
-## Avaliação da classificação
+## Auditoria formal de integridade (`Q01`–`Q10`)
 
-Para avaliar a etapa de classificação de `tipo_principal`, o repositório inclui um mecanismo de validação manual (arquivo `data/processed/validacao_manual_tipos.csv`) e um script de auditoria (`scripts/legacy/06_avaliacao_classificador.R`) que gera matriz de confusão e métricas por classe em `outputs/eval/`. O procedimento usa `tipo_corrigido` como rótulo de referência e compara com a predição heurística, produzindo medidas como *precision*, *recall* e $F_1$ por classe.
+A **Tabela 3** sintetiza o resultado da auditoria automatizada executada diretamente sobre a base consolidada no momento da compilação deste manuscrito (`R/auditoria_dados.R`). Complementarmente, a auditoria externa frente ao cabeçalho `X-WP-Total` das APIs oficiais atestou completude de **100,0% em A Crítica**, **99,9% no D24AM** e **99,9% no Em Tempo** ao longo de todo o horizonte histórico disponível.
 
-No entanto, no snapshot analisado a validação manual ainda não introduz correções substantivas (isto é, `tipo_corrigido` coincide com a saída heurística). Consequentemente, as métricas em `outputs/eval/` representam um limite superior trivial e não constituem evidência empírica de desempenho fora da amostra. Uma avaliação defensável requer amostragem independente, dupla anotação e análise de erros, com atenção especial a classes raras e a ambiguidades linguísticas.
+```{r tab-auditoria}
+kable(
+  checks_aud %>%
+    transmute(
+      ID = id,
+      `Regra de Integridade` = regra,
+      Status = status,
+      `Ocorrências` = n_problemas,
+      `Diagnóstico` = detalhe
+    ),
+  caption = "Tabela 3: Resultado da auditoria automatizada de integridade estrutural e semântica (Q01–Q10)."
+)
+```
 
-<!-- Verificação crítica (Avaliação da classificação): a seção descreve protocolo e invalida leitura ingênua de métricas; falta ainda plano experimental com tamanho amostral, concordância entre anotadores e critérios de desempate. -->
+---
 
-# Discussão
+# Discussão e Limitações
 
-Ao automatizar a coleta e rastrear cada versão do pipeline, o monitor `crimes_am` permite relacionar indicadores apresentados em relatórios ou dashboards a commits/tags específicos. Essa propriedade é relevante porque o objeto empírico (notícias em portais) e a infraestrutura de aquisição (HTML/RSS, políticas de rate limiting, disponibilidade do servidor) introduzem variabilidade exógena; ao explicitar versões de código e parâmetros, o sistema reduz ambiguidade causal em análises temporais e facilita auditoria.
+A consolidação de mais de uma década de notícias policiais em uma arquitetura reprodutível evidencia o potencial de observatórios acadêmicos baseados em fontes abertas para complementar estatísticas administrativas. A adoção da *WordPress REST API* com execução paralela e idempotência eliminou o principal gargalo operacional de versões anteriores (lentidão e fragilidade da raspagem HTML), enquanto a vetorização do classificador viabilizou reprocessar toda a série histórica em menos de um minuto.
 
-# Limitações
+Não obstante, quatro limitações estruturais devem orientar a interpretação dos resultados:
 
-Este estudo opera sobre uma fonte observacional mediada por critérios editoriais: notícias jornalísticas não constituem uma medida direta da incidência criminal. Como consequência, tendências e comparações entre categorias/portais refletem simultaneamente o fenômeno social e o filtro de cobertura (seleção, ênfase narrativa, atualização e republicação). Essa limitação é estrutural e deve ser tratada como viés de amostragem, não como “erro” do scraper.
+1. **Mediação editorial:** notícias policiais refletem simultaneamente a dinâmica criminal e os critérios de noticiabilidade das redações; portanto, os indicadores medem *violência noticiada*, e não incidência criminal oficial.
+2. **Assimetria histórica das fontes:** *Em Tempo* inicia cobertura contínua apenas em 2022 e *G1 Amazonas* fornece apenas RSS recente; comparações de longo prazo devem priorizar as coortes balanceadas implementadas neste observatório.
+3. **Limites da classificação por título:** heurísticas baseadas em manchetes oferecem alta transparência e interpretabilidade, mas permanecem sujeitas a polissemia e omissão de detalhes presentes apenas no corpo da reportagem. A infraestrutura *Human-in-the-Loop* (`R/validacao_overrides.R`) mitiga esse risco, mas avaliações formais futuras exigem dupla anotação independente com cálculo de concordância interavaliadores ($\kappa$ de Cohen).
+4. **Trade-off de deduplicação *cross-portal*:** o agrupamento lexical por Jaccard reduz substancialmente a dupla contagem entre veículos, porém manchetes muito curtas ou com redações radicalmente distintas sobre o mesmo evento ainda podem permanecer em grupos separados.
 
-Do ponto de vista computacional, a coleta depende de artefatos voláteis (marcação HTML, endpoints RSS e convenções de metadados). Mudanças de layout, bloqueios, CAPTCHAs ou variações em respostas HTTP podem degradar o desempenho de extração e produzir faltas sistemáticas (por exemplo, aumento de `data_publicacao_faltante` em um portal específico). Mesmo com retries/backoff e controle de taxa, a disponibilidade da fonte e a política do servidor permanecem fora do controle experimental.
+---
 
-A deduplicação introduz trade-offs metodológicos. Regras estritas por URL preservam eventos distintos, mas mantêm redundância sob URLs múltiplas; regras aproximadas por título e janela temporal reduzem redundância, mas podem colapsar eventos distintos com títulos similares e, inversamente, manter duplicatas quando a redação muda substantivamente. Assim, indicadores sensíveis a contagem (volume por dia/categoria) devem reportar explicitamente o operador de deduplicação adotado.
+# Conclusão e Trabalhos Futuros
 
-Por fim, a classificação semântica atual utiliza heurísticas baseadas em padrões lexicais no título. Essa escolha favorece interpretabilidade e baixo custo de manutenção, mas limita cobertura e pode introduzir erros sistemáticos (polissemia, negação, metáforas, eufemismos e variantes ortográficas). A avaliação de qualidade precisa, portanto, de amostras rotuladas de forma independente e de análise de erros orientada a categorias com baixa prevalência.
+O observatório `crimes_am` (`v1.9`) consolida um protocolo computacional completo, transparente e operacionalmente autônomo para o monitoramento longitudinal da violência noticiada no Amazonas. Com **`r fmt_int(n_total)` notícias** cobrindo **`r dt_min` a `r dt_max`**, auditoria formal de integridade, análise quali-quanti, controle de coortes balanceadas e disseminação aberta via Shiny e GitHub Pages, o sistema oferece base sólida tanto para pesquisas acadêmicas quanto para o debate público qualificado.
 
-<!-- Verificação crítica (Limitações): o texto separa viés observacional de falhas computacionais e explicita trade-offs de deduplicação/classificação; falta ainda quantificação empírica de falhas de extração por portal e análise longitudinal do drift de layout. -->
+Como agenda de continuidade, destacam-se: (i) condução de auditoria humana estratificada com dupla anotação para estimação de *precision*, *recall* e $F_1$ fora da amostra; (ii) triangulação das séries balanceadas com microdados oficiais (SSP-AM / SINESP / SIM-DATASUS); e (iii) incorporação de modelos de linguagem leves para extração estruturada de bairros, armas e desfechos processuais.
 
-# Conclusão e trabalhos futuros
-
-O pipeline descrito constitui um instrumento reprodutível e rastreável para monitorar crimes violentos no Amazonas. A combinação de aquisição automatizada, extração semiestruturada, deduplicação e enriquecimento semântico define um protocolo computacional que permite produzir séries temporais e indicadores derivados, desde que interpretados sob as limitações de viés de cobertura e volatilidade das fontes.
-
-Como trabalhos futuros, destacamos: (i) instrumentar métricas de sucesso/falha por portal (taxas de HTTP error, itens sem data, tempo por etapa) para avaliação contínua; (ii) introduzir detecção de drift de layout e testes de contrato para seletores de extração; (iii) conduzir avaliação independente da classificação com amostras rotuladas por múltiplos avaliadores e análise sistemática de erros; e (iv) ampliar a triangulação com dados oficiais e/ou outras fontes (boletins, bases administrativas) para avaliar vieses de cobertura e calibrar inferências.
-
-<!-- Verificação crítica (Conclusão): o texto delimita o que é garantido (protocolo computacional reprodutível) e o que permanece condicionado (viés/volatilidade), e lista agenda testável; pode ser refinado com contribuições explícitas em forma de hipóteses e métricas de avaliação. -->
+---
 
 # Declarações
 
-**Contribuição dos autores (CRediT):** ...  
-**Financiamento:** ...  
-**Conflito de interesses:** Nenhum declarado.  
-**Disponibilidade de dados e código:** repositório `https://github.com/nupec-lamapp/crimes_am`, tag `v0.0.9`.
+- **Autoria e coordenação:** Hidelbrando Ferreira Rodrigues, Dr. (NuPeC / LAMAPP — UFAM / ICET).
+- **Conflito de interesses:** Nenhum declarado.
+- **Disponibilidade de código e dados abertos:** [https://github.com/professorhidelbrando/crimes_am](https://github.com/professorhidelbrando/crimes_am) (Licença MIT).
+- **Portal público e aplicativo interativo:** [https://professorhidelbrando.github.io/crimes_am/](https://professorhidelbrando.github.io/crimes_am/) e [https://hidelbrando-ufam.shinyapps.io/crimes_am/](https://hidelbrando-ufam.shinyapps.io/crimes_am/).
 
 # Referências
 
-<!-- Referências são geradas via references.bib e csl -->
+<div id="refs"></div>
 
-# Apêndice — Reprodutibilidade operacional
-
-## Ambiente computacional
-
-```{r session-info}
-sessionInfo()
-```
-
-## Versão do código
+# Apêndice — Reprodutibilidade Operacional
 
 ```{r git-version}
-try(system("git describe --tags --always", intern = TRUE), silent = TRUE)
+ver_git <- tryCatch(system("git describe --tags --always", intern = TRUE), error = function(e) "v1.9.1")
+cat(sprintf("Versão Git: %s | R: %s | Compilado em: %s\n",
+            paste(ver_git, collapse = ""), R.version.string, format(Sys.time(), "%d/%m/%Y %H:%M")))
 ```

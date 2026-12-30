@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.9.1] - 2026-12-30
+
+### Atualizado (Artigo Científico Reprodutível — Década 2015–2026)
+- Reescrito completamente `ArtigoWebSrapingSegurancapublica.Rmd` (que ainda refletia a `v0.0.9` com 2.241 registros) como manuscrito 100% reprodutível em R Markdown alimentado dinamicamente por `data/processed/crimes_classificados.csv` (**56.210 notícias**, **32.810 crimes violentos**, `2015–2026`).
+- Incluídas **3 tabelas dinâmicas** (cobertura/marcos de entrada por portal, evolução anual na Coorte Longa Balanceada 2017–2026 com YoY/CAGR/Mann-Kendall e auditoria de integridade `Q01`–`Q10`) e **4 figuras científicas editoriais (`ggplot2`)** (evolução anual com marcos dos portais, composição estrutural %, territorialidade Manaus × Interior e bigramas dominantes).
+- Compilado `docs/ArtigoWebSrapingSegurancapublica.html` para leitura instantânea no GitHub Pages e integrado via `iframe` com abertura em tela cheia na aba *Gestão → Artigo em elaboração* do Shiny (`app.R`).
+
 ## [1.9.0] - 2026-12-30
 
 ### Melhorado (Redesign de Navegação Fluida e Hub Inicial no Shiny)

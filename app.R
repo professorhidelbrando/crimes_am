@@ -1,6 +1,6 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 1.9.0 - Navegacao Fluida, Hub Interativo & bslib 5
+# Versao 1.9.1 - Navegacao Fluida, Hub Interativo & Artigo Cientifico Reprodutivel (2015-2026)
 ############################################################
 library(shiny)
 source("global.R")
@@ -373,81 +373,35 @@ server <- function(input, output, session) {
   })
 
   output$artigo_ui <- renderUI({
-    rmd <- "ArtigoWebSrapingSegurancapublica.Rmd"
+    html_pre <- file.path("docs", "ArtigoWebSrapingSegurancapublica.html")
+    url_artigo_gh <- "https://professorhidelbrando.github.io/crimes_am/ArtigoWebSrapingSegurancapublica.html"
 
-    if (!file.exists(rmd)) {
-      return(HTML("<p><strong>Artigo indisponível:</strong> arquivo ArtigoWebSrapingSegurancapublica.Rmd não encontrado.</p>"))
+    if (file.exists(html_pre)) {
+      shiny::addResourcePath("artigo_docs", normalizePath("docs", mustWork = FALSE))
+      src_iframe <- "artigo_docs/ArtigoWebSrapingSegurancapublica.html"
+      href_btn   <- src_iframe
+    } else {
+      src_iframe <- url_artigo_gh
+      href_btn   <- url_artigo_gh
     }
 
-    render_artigo_fallback_md <- function(rmd_path) {
-      linhas <- tryCatch(
-        readLines(rmd_path, warn = FALSE, encoding = "UTF-8"),
-        error = function(e) character()
+    tagList(
+      div(
+        class = "d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2",
+        tags$small(class = "text-muted", "Artigo científico compilado com a base consolidada (2015–2026, 4 figuras e 3 tabelas dinâmicas)."),
+        tags$a(
+          href = href_btn,
+          target = "_blank",
+          rel = "noopener noreferrer",
+          class = "btn btn-outline-primary btn-sm",
+          icon("external-link-alt"), " Abrir em tela cheia"
+        )
+      ),
+      tags$iframe(
+        src = src_iframe,
+        style = "width: 100%; height: 82vh; border: 1px solid var(--cm-border); border-radius: 10px; background: #fff;"
       )
-      if (length(linhas) == 0) {
-        return(HTML("<p><strong>Artigo indisponível:</strong> falha ao ler o arquivo .Rmd.</p>"))
-      }
-
-      if (trimws(linhas[1]) == "---") {
-        pos <- which(trimws(linhas[-1]) == "---")[1]
-        if (!is.na(pos)) {
-          linhas <- linhas[-seq_len(pos + 1)]
-        }
-      }
-
-      out <- character()
-      in_chunk <- FALSE
-      for (ln in linhas) {
-        if (!in_chunk && grepl("^```\\{r", ln)) {
-          in_chunk <- TRUE
-          next
-        }
-        if (in_chunk && grepl("^```\\s*$", ln)) {
-          in_chunk <- FALSE
-          next
-        }
-        if (in_chunk) next
-        out <- c(out, ln)
-      }
-
-      tmp_md <- file.path(tempdir(), "ArtigoWebSrapingSegurancapublica_fallback.md")
-      tryCatch(writeLines(out, tmp_md, useBytes = TRUE), error = function(e) invisible(NULL))
-      if (!file.exists(tmp_md)) {
-        return(HTML("<p><strong>Artigo indisponível:</strong> falha ao gerar versão Markdown.</p>"))
-      }
-      includeMarkdown(tmp_md)
-    }
-
-    if (!requireNamespace("rmarkdown", quietly = TRUE) || !isTRUE(rmarkdown::pandoc_available())) {
-      return(render_artigo_fallback_md(rmd))
-    }
-
-    out_dir <- tempdir()
-    out_file <- file.path(out_dir, "ArtigoWebSrapingSegurancapublica.html")
-
-    precisa_render <- !file.exists(out_file) ||
-      isTRUE(file.info(out_file)$mtime < file.info(rmd)$mtime)
-
-    if (isTRUE(precisa_render)) {
-      tryCatch(
-        rmarkdown::render(
-          input = rmd,
-          output_file = basename(out_file),
-          output_dir = out_dir,
-          quiet = TRUE,
-          envir = new.env(parent = globalenv())
-        ),
-        error = function(e) {
-          warning("Falha ao renderizar ArtigoWebSrapingSegurancapublica.Rmd: ", e$message)
-        }
-      )
-    }
-
-    if (!file.exists(out_file)) {
-      return(render_artigo_fallback_md(rmd))
-    }
-
-    htmltools::includeHTML(out_file)
+    )
   })
   outputOptions(output, "artigo_ui", suspendWhenHidden = TRUE)
 
