@@ -1,6 +1,6 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 1.9.1 - Navegacao Fluida, Hub Interativo & Artigo Cientifico Reprodutivel (2015-2026)
+# Versao 1.9.2 - Capa Editorial Executiva, Navegacao Fluida & Artigo Reprodutivel
 ############################################################
 library(shiny)
 source("global.R")
@@ -49,7 +49,7 @@ ui <- bslib::page_navbar(
   ),
   footer = tags$footer(
     class = "app-footer",
-    tags$span("Monitor de Crimes Violentos — Amazonas · NuPeC / LAMAPP (UFAM / ICET) · v1.9.0"),
+    tags$span("Monitor de Crimes Violentos — Amazonas · NuPeC / LAMAPP (UFAM / ICET) · v1.9.2"),
     tags$span(
       class = "app-footer-links",
       tags$a(href = "https://professorhidelbrando.github.io/crimes_am/", target = "_blank", rel = "noopener noreferrer", "Portal HTML"),
@@ -58,7 +58,7 @@ ui <- bslib::page_navbar(
     )
   ),
 
-  # 1. INICIO (Hub de Acesso Rapido + KPIs Vivos + Metodologia Recolhivel)
+  # 1. INICIO (Capa Editorial Executiva: Header + KPIs + Grafico da Decada + Sobre)
   bslib::nav_panel(
     title = "Início",
     value = "tab_inicio",
@@ -86,105 +86,53 @@ ui <- bslib::page_navbar(
         )
       ),
       div(class = "subtitulo-projeto", "Observatório Quanti-Quali de Segurança Pública · NUPEC / LAMAPP — UFAM / ICET"),
-      div(class = "subtitulo-meta", textOutput("ultima_atualizacao", inline = TRUE))
+      div(class = "subtitulo-meta", textOutput("ultima_atualizacao", inline = TRUE)),
+      div(
+        class = "d-flex flex-wrap justify-content-center gap-2 mt-3",
+        actionButton("go_monitor", "Explorar Monitor Dinâmico", icon = icon("chart-line"), class = "btn btn-sm hero-cta-primary"),
+        actionButton("go_anual", "Evolução na Década (2015–2026)", icon = icon("calendar-alt"), class = "btn btn-sm hero-cta-secondary")
+      )
     ),
 
     # KPIs ao vivo da base
     uiOutput("home_kpis"),
 
-    # Hub de Navegacao Rapida (1 clique para qualquer modulo)
-    div(
-      class = "quick-nav-grid mb-3",
-      actionLink(
-        "go_monitor",
-        class = "quick-nav-card",
-        div(class = "quick-nav-icon qn-navy", icon("chart-line")),
-        div(
-          class = "quick-nav-body",
-          div(class = "quick-nav-title", "Monitor Dinâmico"),
-          div(class = "quick-nav-desc", "Filtros combinados, tendência temporal, curva acumulada, Zonas de Manaus, interior e evidências.")
+    # Painel Executivo da Capa: Grafico da Decada (8 cols) + Sobre o Observatorio (4 cols)
+    bslib::layout_columns(
+      col_widths = c(8, 4),
+      bslib::card(
+        full_screen = TRUE,
+        bslib::card_header(
+          class = "d-flex justify-content-between align-items-center",
+          tags$span(icon("chart-bar"), " Panorama da Década — Crimes Violentos × Letalidade"),
+          tags$small(class = "text-muted", "2016–2026 · todos os portais")
         ),
-        div(class = "quick-nav-arrow", icon("chevron-right"))
+        bslib::card_body(
+          plotly::plotlyOutput("home_plot_decada", height = "345px")
+        )
       ),
-      actionLink(
-        "go_anual",
-        class = "quick-nav-card",
-        div(class = "quick-nav-icon qn-teal", icon("calendar-alt")),
-        div(
-          class = "quick-nav-body",
-          div(class = "quick-nav-title", "Evolução na Década (Ano a Ano)"),
-          div(class = "quick-nav-desc", "Série 2015–2026 com coortes balanceadas, marcos de entrada dos portais, YoY, CAGR e Mann-Kendall.")
-        ),
-        div(class = "quick-nav-arrow", icon("chevron-right"))
-      ),
-      actionLink(
-        "go_textual",
-        class = "quick-nav-card",
-        div(class = "quick-nav-icon qn-amber", icon("align-left")),
-        div(
-          class = "quick-nav-body",
-          div(class = "quick-nav-title", "Análise Textual (Quali-Quanti)"),
-          div(class = "quick-nav-desc", "Bigramas de modus operandi, TF-IDF por portal/categoria, enquadramento temático e busca KWIC.")
-        ),
-        div(class = "quick-nav-arrow", icon("chevron-right"))
-      ),
-      actionLink(
-        "go_auditoria",
-        class = "quick-nav-card",
-        div(class = "quick-nav-icon qn-crimson", icon("clipboard-check")),
-        div(
-          class = "quick-nav-body",
-          div(class = "quick-nav-title", "Auditoria & Relatórios"),
-          div(class = "quick-nav-desc", "Validação de integridade Q01–Q10, comparação com APIs oficiais, índice de letalidade e anomalias.")
-        ),
-        div(class = "quick-nav-arrow", icon("chevron-right"))
-      )
-    ),
-
-    # Documentacao e Citacao em Acordeao Limpo (sem poluir a tela inicial)
-    bslib::accordion(
-      id = "acc_inicio",
-      open = FALSE,
-      bslib::accordion_panel(
-        title = "Sobre o Projeto, Portais Monitorados e Metodologia (v1.9.0)",
-        icon = icon("book-open"),
-        uiOutput("apresentacao_md")
-      ),
-      bslib::accordion_panel(
-        title = "Como Citar este Observatório (ABNT & BibTeX)",
-        icon = icon("quote-right"),
-        fluidRow(
-          column(
-            width = 6,
-            tags$strong("ABNT:"),
-            tags$pre(
-              id = "cite_abnt_shiny",
-              class = "p-2 bg-light border rounded small mt-1",
-              style = "white-space: pre-wrap;",
-              "RODRIGUES, Hidelbrando Ferreira; NUPEC; LAMAPP. Monitor de Crimes Violentos — Amazonas (v1.9.0). Itacoatiara: Universidade Federal do Amazonas (UFAM/ICET), 2026. Disponível em: https://professorhidelbrando.github.io/crimes_am/."
-            ),
-            tags$button(
-              type = "button",
-              class = "btn btn-outline-secondary btn-sm",
-              onclick = "navigator.clipboard.writeText(document.getElementById('cite_abnt_shiny').innerText); this.innerText='Copiado!'; setTimeout(() => this.innerText='Copiar ABNT', 1800);",
-              "Copiar ABNT"
+      bslib::card(
+        bslib::card_header(tags$span(icon("info-circle"), " Sobre o Observatório")),
+        bslib::card_body(
+          class = "d-flex flex-column justify-content-between",
+          div(
+            p(class = "small text-muted mb-2",
+              "Sistema aberto e reprodutível do NuPeC e LAMAPP (UFAM/ICET) para monitoramento automatizado, classificação semântica e análise longitudinal de notícias policiais no Amazonas."),
+            p(class = "small text-muted mb-3",
+              "Use o menu superior fixo para navegar entre o Monitor Dinâmico (filtros e território), Década (coortes balanceadas), Análise Textual (KWIC/TF-IDF) e Auditoria (Q01–Q10)."),
+            tags$div(
+              class = "mb-3",
+              tags$small(class = "fw-bold d-block mb-1", "Fontes monitoradas:"),
+              tags$span(class = "badge bg-light text-dark border me-1 mb-1", "A Crítica"),
+              tags$span(class = "badge bg-light text-dark border me-1 mb-1", "D24AM"),
+              tags$span(class = "badge bg-light text-dark border me-1 mb-1", "Em Tempo"),
+              tags$span(class = "badge bg-light text-dark border me-1 mb-1", "G1 Amazonas")
             )
           ),
-          column(
-            width = 6,
-            tags$strong("BibTeX:"),
-            tags$pre(
-              id = "cite_bib_shiny",
-              class = "p-2 bg-light border rounded small mt-1",
-              style = "white-space: pre-wrap;",
-              "@misc{rodrigues2026crimesam,\n  author = {Rodrigues, Hidelbrando Ferreira and NuPeC and LAMAPP},\n  title  = {Monitor de Crimes Violentos -- Amazonas (v1.9.0)},\n  year   = {2026},\n  publisher = {UFAM / ICET},\n  url    = {https://professorhidelbrando.github.io/crimes_am/}\n}"
-            ),
-            tags$button(
-              type = "button",
-              class = "btn btn-outline-secondary btn-sm",
-              onclick = "navigator.clipboard.writeText(document.getElementById('cite_bib_shiny').innerText); this.innerText='Copiado!'; setTimeout(() => this.innerText='Copiar BibTeX', 1800);",
-              "Copiar BibTeX"
-            )
+          div(
+            class = "d-grid gap-2",
+            actionButton("btn_modal_metodo", "Metodologia completa", icon = icon("book-open"), class = "btn btn-outline-primary btn-sm"),
+            actionButton("btn_modal_citar", "Como Citar (ABNT / BibTeX)", icon = icon("quote-right"), class = "btn btn-outline-secondary btn-sm")
           )
         )
       )
@@ -267,11 +215,90 @@ server <- function(input, output, session) {
   dados_enr <- reactiveVal(carregar_principal())
   dados_est <- reactiveVal(carregar_estaticos())
 
-  # Atalhos do Hub Inicial (navegacao em 1 clique)
-  observeEvent(input$go_monitor,   { bslib::nav_select("tabs_main", "tab_monitor",   session = session) })
-  observeEvent(input$go_anual,     { bslib::nav_select("tabs_main", "tab_anual",     session = session) })
-  observeEvent(input$go_textual,   { bslib::nav_select("tabs_main", "tab_textual",   session = session) })
-  observeEvent(input$go_auditoria, { bslib::nav_select("tabs_main", "tab_auditoria", session = session) })
+  # Atalhos limpos da Capa
+  observeEvent(input$go_monitor, { bslib::nav_select("tabs_main", "tab_monitor", session = session) })
+  observeEvent(input$go_anual,   { bslib::nav_select("tabs_main", "tab_anual",   session = session) })
+
+  observeEvent(input$btn_modal_metodo, {
+    showModal(modalDialog(
+      title = tags$span(icon("book-open"), " Sobre o Projeto e Metodologia"),
+      size = "l",
+      easyClose = TRUE,
+      footer = modalButton("Fechar"),
+      carregar_apresentacao()
+    ))
+  })
+
+  observeEvent(input$btn_modal_citar, {
+    showModal(modalDialog(
+      title = tags$span(icon("quote-right"), " Como Citar este Observatório"),
+      size = "l",
+      easyClose = TRUE,
+      footer = modalButton("Fechar"),
+      tags$strong("ABNT:"),
+      tags$pre(
+        id = "cite_abnt_modal",
+        class = "p-2 bg-light border rounded small mt-1",
+        style = "white-space: pre-wrap;",
+        "RODRIGUES, Hidelbrando Ferreira; NUPEC; LAMAPP. Monitor de Crimes Violentos — Amazonas (v1.9.2). Itacoatiara: Universidade Federal do Amazonas (UFAM/ICET), 2026. Disponível em: https://professorhidelbrando.github.io/crimes_am/."
+      ),
+      tags$button(
+        type = "button",
+        class = "btn btn-outline-primary btn-sm mb-3",
+        onclick = "navigator.clipboard.writeText(document.getElementById('cite_abnt_modal').innerText); this.innerText='Copiado!'; setTimeout(() => this.innerText='Copiar ABNT', 1800);",
+        "Copiar ABNT"
+      ),
+      tags$br(),
+      tags$strong("BibTeX:"),
+      tags$pre(
+        id = "cite_bib_modal",
+        class = "p-2 bg-light border rounded small mt-1",
+        style = "white-space: pre-wrap;",
+        "@misc{rodrigues2026crimesam,\n  author = {Rodrigues, Hidelbrando Ferreira and NuPeC and LAMAPP},\n  title  = {Monitor de Crimes Violentos -- Amazonas (v1.9.2)},\n  year   = {2026},\n  publisher = {UFAM / ICET},\n  url    = {https://professorhidelbrando.github.io/crimes_am/}\n}"
+      ),
+      tags$button(
+        type = "button",
+        class = "btn btn-outline-primary btn-sm",
+        onclick = "navigator.clipboard.writeText(document.getElementById('cite_bib_modal').innerText); this.innerText='Copiado!'; setTimeout(() => this.innerText='Copiar BibTeX', 1800);",
+        "Copiar BibTeX"
+      )
+    ))
+  })
+
+  output$home_plot_decada <- plotly::renderPlotly({
+    df <- dados_enr()
+    if (is.null(df) || nrow(df) == 0 || !exists("calcular_evolucao_anual", mode = "function")) {
+      return(plotly::plotly_empty(type = "scatter", mode = "markers"))
+    }
+    ev <- calcular_evolucao_anual(df, coorte = "todos", apenas_violentos = TRUE, eventos_unicos = FALSE)
+    tab <- ev$tabela
+    if (nrow(tab) == 0) return(plotly::plotly_empty(type = "scatter", mode = "markers"))
+
+    plotly::plot_ly(tab, x = ~ano) %>%
+      plotly::add_bars(
+        y = ~total,
+        name = "Crimes Violentos",
+        marker = list(color = "#1B365D"),
+        hovertemplate = "<b>%{x}</b><br>Crimes violentos: %{y:,}<extra></extra>"
+      ) %>%
+      plotly::add_trace(
+        y = ~letalidade_pct,
+        name = "Letalidade (%)",
+        yaxis = "y2",
+        type = "scatter",
+        mode = "lines+markers",
+        line = list(color = "#991B1B", width = 2.4),
+        marker = list(color = "#991B1B", size = 6),
+        hovertemplate = "<b>%{x}</b><br>Letalidade: %{y:.1f}%<extra></extra>"
+      ) %>%
+      plotly::layout(
+        xaxis = list(title = "", dtick = 1, showgrid = FALSE),
+        yaxis = list(title = "Crimes Violentos", rangemode = "tozero"),
+        yaxis2 = list(title = "Letalidade (%)", overlaying = "y", side = "right", rangemode = "tozero", showgrid = FALSE),
+        legend = list(orientation = "h", y = 1.12),
+        margin = list(t = 30, r = 50, b = 30)
+      )
+  })
 
   output$home_kpis <- renderUI({
     df <- dados_enr()

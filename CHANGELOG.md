@@ -2,6 +2,11 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.9.2] - 2026-12-30
+
+### Melhorado (Capa Editorial Executiva no Shiny)
+- Removidos os 4 cards de links redundantes da tela inicial (`app.R` e `www/style.css`), substituindo-os por uma **Capa Editorial Executiva**: 2 botões limpos no cabeçalho (*Explorar Monitor Dinâmico* e *Evolução na Década*), 4 KPIs vivos e um painel em 2 colunas com o **gráfico interativo Panorama da Década (Crimes Violentos × Letalidade)** já visível na abertura + card *Sobre o Observatório* com modais sob demanda para *Metodologia completa* e *Como Citar (ABNT/BibTeX)*.
+
 ## [1.9.1] - 2026-12-30
 
 ### Atualizado (Artigo Científico Reprodutível — Década 2015–2026)
