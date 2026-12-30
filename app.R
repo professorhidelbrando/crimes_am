@@ -1,6 +1,6 @@
 ############################################################
 # APP SHINY - Monitor de Crimes Violentos (Amazonas)
-# Versao 1.8.0 - Arquitetura modular bslib 5 (Editorial, Evolucao Anual, Territorio & Auditoria)
+# Versao 1.8.1 - Arquitetura modular bslib 5 (Editorial, Evolucao Anual, Territorio & Auditoria)
 ############################################################
 library(shiny)
 source("global.R")
@@ -73,6 +73,46 @@ ui <- bslib::page_navbar(
         p("1. Coleta & Padronização: scraping multiportal assíncrono (A Crítica, D24AM, Em Tempo e G1 Amazonas) com extração segura de datas ISO-8601, leitura tolerante a tipos e deduplicação configurável por janela temporal."),
         p("2. Classificação & Governança HITL: regras heurísticas refinadas e modelos NLP, combinados com persistência automática de validações manuais (validacoes_manuais_aplicadas.csv) para preservar auditorias humanas a cada reprocessamento."),
         p("3. Análise Quanti-Quali & Storytelling: indicadores de tendência (média móvel, deltas e letalidade) integrados à mineração textual qualitativa (bigramas, TF-IDF por portal/categoria, enquadramento temático Meio × Espaço × Mídia e concordância KWIC).")
+      )
+    ),
+    bslib::card(
+      class = "mt-3",
+      bslib::card_header(tags$span(icon("quote-right"), " Como Citar este Observatório (ABNT & BibTeX)")),
+      bslib::card_body(
+        fluidRow(
+          column(
+            width = 6,
+            tags$strong("ABNT:"),
+            tags$pre(
+              id = "cite_abnt_shiny",
+              class = "p-2 bg-light border rounded small mt-1",
+              style = "white-space: pre-wrap;",
+              "RODRIGUES, Hidelbrando Ferreira; NUPEC; LAMAPP. Monitor de Crimes Violentos — Amazonas (v1.8.1). Itacoatiara: Universidade Federal do Amazonas (UFAM/ICET), 2026. Disponível em: https://professorhidelbrando.github.io/crimes_am/."
+            ),
+            tags$button(
+              type = "button",
+              class = "btn btn-outline-secondary btn-sm",
+              onclick = "navigator.clipboard.writeText(document.getElementById('cite_abnt_shiny').innerText); this.innerText='Copiado!'; setTimeout(() => this.innerText='Copiar ABNT', 1800);",
+              "Copiar ABNT"
+            )
+          ),
+          column(
+            width = 6,
+            tags$strong("BibTeX:"),
+            tags$pre(
+              id = "cite_bib_shiny",
+              class = "p-2 bg-light border rounded small mt-1",
+              style = "white-space: pre-wrap;",
+              "@misc{rodrigues2026crimesam,\n  author = {Rodrigues, Hidelbrando Ferreira and NuPeC and LAMAPP},\n  title  = {Monitor de Crimes Violentos -- Amazonas (v1.8.1)},\n  year   = {2026},\n  publisher = {UFAM / ICET},\n  url    = {https://professorhidelbrando.github.io/crimes_am/}\n}"
+            ),
+            tags$button(
+              type = "button",
+              class = "btn btn-outline-secondary btn-sm",
+              onclick = "navigator.clipboard.writeText(document.getElementById('cite_bib_shiny').innerText); this.innerText='Copiado!'; setTimeout(() => this.innerText='Copiar BibTeX', 1800);",
+              "Copiar BibTeX"
+            )
+          )
+        )
       )
     )
   ),

@@ -155,9 +155,26 @@ mod_dashboard_ui <- function(id) {
             selected = "day",
             inline = TRUE
           ),
-          checkboxInput(ns("serie_mm"), "Média móvel (7 períodos)", value = TRUE)
+          checkboxInput(ns("serie_mm"), "Média móvel (7 períodos)", value = TRUE),
+          checkboxInput(ns("serie_acum"), "Curva acumulada", value = FALSE)
         ),
         plotly::plotlyOutput(ns("plot_serie"), height = "420px")
+      ),
+      bslib::nav_panel(
+        title = tagList(icon("map-marked-alt"), " Território (AM)"),
+        bslib::layout_column_wrap(
+          width = 1 / 2,
+          bslib::card(
+            full_screen = TRUE,
+            bslib::card_header("Zonas de Manaus Mais Citadas"),
+            plotly::plotlyOutput(ns("plot_zonas_manaus"), height = "400px")
+          ),
+          bslib::card(
+            full_screen = TRUE,
+            bslib::card_header("Top 10 Municípios do Interior do AM"),
+            plotly::plotlyOutput(ns("plot_municipios_am"), height = "400px")
+          )
+        )
       ),
       bslib::nav_panel(
         title = tagList(icon("chart-bar"), " Composição & Gravidade"),
@@ -548,6 +565,31 @@ mod_dashboard_server <- function(id, dados_enr) {
 
       validate(need(nrow(serie) > 0, "Sem datas válidas no recorte."))
 
+      usar_acum <- isTRUE(input$serie_acum)
+      if (usar_acum) {
+        serie$y_plot <- cumsum(serie$n)
+        return(
+          plotly::plot_ly(serie, x = ~periodo) %>%
+            plotly::add_trace(
+              y = ~y_plot,
+              type = "scatter",
+              mode = "lines",
+              fill = "tozeroy",
+              fillcolor = "rgba(27, 54, 93, 0.12)",
+              name = "Notícias (acumulado)",
+              line = list(color = "#1B365D", width = 2.5),
+              hovertemplate = "<b>%{x|%d/%m/%Y}</b><br>Acumulado: %{y:,}<extra></extra>"
+            ) %>%
+            plotly::layout(
+              xaxis = list(title = "Período", showgrid = FALSE),
+              yaxis = list(title = "Notícias acumuladas", rangemode = "tozero", gridcolor = "rgba(148,163,184,0.2)"),
+              legend = list(orientation = "h", y = 1.09),
+              hovermode = "x unified",
+              margin = list(t = 35, r = 20)
+            )
+        )
+      }
+
       media_val <- mean(serie$n)
       pico <- serie[which.max(serie$n), ]
 
@@ -605,6 +647,61 @@ mod_dashboard_server <- function(id, dados_enr) {
             )
           ),
           margin = list(t = 40, r = 20)
+        )
+    })
+
+    # Grafico Territorial 1: Zonas de Manaus
+    output$plot_zonas_manaus <- plotly::renderPlotly({
+      df <- dados_filt()
+      validate(need(!is.null(df) && nrow(df) > 0 && "zona_manaus" %in% names(df),
+                    "Sem menções explícitas às zonas de Manaus no recorte."))
+      tab <- df %>%
+        filter(!is.na(zona_manaus), zona_manaus != "Não informado") %>%
+        count(zona_manaus, sort = TRUE)
+      validate(need(nrow(tab) > 0, "Nenhuma zona de Manaus citada neste recorte."))
+
+      tab <- tab %>% mutate(
+        zona_manaus = forcats::fct_reorder(zona_manaus, n),
+        cor = ifelse(row_number() == 1L, "#991B1B", "#1B365D")
+      )
+      plotly::plot_ly(
+        tab, x = ~n, y = ~zona_manaus, type = "bar", orientation = "h",
+        marker = list(color = ~cor),
+        text = ~n, textposition = "outside",
+        hovertemplate = "<b>%{y}</b><br>Menções: %{x}<extra></extra>"
+      ) %>%
+        plotly::layout(
+          xaxis = list(title = "Menções nas manchetes", rangemode = "tozero"),
+          yaxis = list(title = ""),
+          margin = list(l = 110, r = 30, t = 15)
+        )
+    })
+
+    # Grafico Territorial 2: Top 10 Municipios do Interior do AM
+    output$plot_municipios_am <- plotly::renderPlotly({
+      df <- dados_filt()
+      validate(need(!is.null(df) && nrow(df) > 0 && "municipio_am" %in% names(df),
+                    "Sem menções a municípios do interior no recorte."))
+      tab <- df %>%
+        filter(!is.na(municipio_am), !(municipio_am %in% c("Não informado", "Manaus", "Interior (não especificado)"))) %>%
+        count(municipio_am, sort = TRUE) %>%
+        slice_head(n = 10)
+      validate(need(nrow(tab) > 0, "Nenhum município do interior citado neste recorte."))
+
+      tab <- tab %>% mutate(
+        municipio_am = forcats::fct_reorder(municipio_am, n),
+        cor = ifelse(row_number() == 1L, "#0F766E", "#64748B")
+      )
+      plotly::plot_ly(
+        tab, x = ~n, y = ~municipio_am, type = "bar", orientation = "h",
+        marker = list(color = ~cor),
+        text = ~n, textposition = "outside",
+        hovertemplate = "<b>%{y}</b><br>Menções: %{x}<extra></extra>"
+      ) %>%
+        plotly::layout(
+          xaxis = list(title = "Menções nas manchetes", rangemode = "tozero"),
+          yaxis = list(title = ""),
+          margin = list(l = 140, r = 30, t = 15)
         )
     })
 

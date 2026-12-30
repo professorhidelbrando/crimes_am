@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.8.1] - 2026-12-30
+
+### Adicionado (Paridade de Relatórios HTML → App Shiny)
+- **Aba `Território (AM)` no Monitor Dinâmico (`R/mod_dashboard.R`)**: adicionados os gráficos interativos de ranking das **Zonas de Manaus** e dos **Top 10 Municípios do Interior do AM**, reagindo a todos os filtros da barra lateral.
+- **Curva Acumulada** na aba *Tendência Temporal* (`serie_acum` em `R/mod_dashboard.R`).
+- **Bloco "Como Citar" (ABNT & BibTeX)** com botões de cópia rápida na aba *Apresentação* (`app.R`).
+
 ## [1.8.0] - 2026-12-30
 
 ### Adicionado (Análise Longitudinal Ano a Ano + Marcos de Entrada dos Portais)
