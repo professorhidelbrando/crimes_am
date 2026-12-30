@@ -4,7 +4,7 @@
 # Projeto: crimes_am - NUPEC / LAMAPP
 ############################################################
 
-executar_coleta_worker <- function(d1, d2, portais_sel, rodar_pipeline, workdir_env = "") {
+executar_coleta_worker <- function(d1, d2, portais_sel, rodar_pipeline, workdir_env = "", pular_ja_coletados = TRUE) {
   if (nzchar(workdir_env)) {
     Sys.setenv(CRIMES_AM_WORKDIR = workdir_env)
   }
@@ -28,7 +28,8 @@ executar_coleta_worker <- function(d1, d2, portais_sel, rodar_pipeline, workdir_
   df_raw <- rodar_scraping(
     data_inicio = d1,
     data_fim    = d2,
-    portais     = portais_exec
+    portais     = portais_exec,
+    pular_ja_coletados = isTRUE(pular_ja_coletados)
   )
   n_raw <- if (is.data.frame(df_raw)) nrow(df_raw) else 0L
   cat(sprintf("[%s] Scraping concluido. Registros brutos: %d\n", format(Sys.time(), "%H:%M:%S"), n_raw))
@@ -242,6 +243,7 @@ register_coleta_execucao_server <- function(
       bg_log <- tempfile("crimes_am_coleta_", fileext = ".log")
       workdir_env <- Sys.getenv("CRIMES_AM_WORKDIR", unset = "")
       rodar_pipe <- isTRUE(input$rodar_pipeline)
+      pular_flag <- if (is.null(input$pular_concluidos)) TRUE else isTRUE(input$pular_concluidos)
 
       proc <- tryCatch(
         callr::r_bg(
@@ -251,7 +253,8 @@ register_coleta_execucao_server <- function(
             d2 = d2,
             portais_sel = portais_sel,
             rodar_pipeline = rodar_pipe,
-            workdir_env = workdir_env
+            workdir_env = workdir_env,
+            pular_ja_coletados = pular_flag
           ),
           wd = getwd(),
           libpath = .libPaths(),
@@ -278,13 +281,15 @@ register_coleta_execucao_server <- function(
     }
 
     # Fallback sincrono caso callr nao esteja disponivel
+    pular_flag <- if (is.null(input$pular_concluidos)) TRUE else isTRUE(input$pular_concluidos)
     res <- tryCatch(
       executar_coleta_worker(
         d1 = d1,
         d2 = d2,
         portais_sel = portais_sel,
         rodar_pipeline = isTRUE(input$rodar_pipeline),
-        workdir_env = Sys.getenv("CRIMES_AM_WORKDIR", unset = "")
+        workdir_env = Sys.getenv("CRIMES_AM_WORKDIR", unset = ""),
+        pular_ja_coletados = pular_flag
       ),
       error = function(e) list(status = "error", message = conditionMessage(e))
     )

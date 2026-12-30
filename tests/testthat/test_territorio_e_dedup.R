@@ -71,3 +71,40 @@ test_that("obter_checkpoint_portais calcula retomada com sobreposicao segura", {
   expect_equal(unname(chk["emtempo"]),  as.Date("2026-06-07"))
   expect_equal(unname(chk["d24am"]),    as.Date("2026-06-09"))
 })
+
+test_that("calcular_subintervalos_faltantes pula periodos concluidos e recorta lacunas", {
+  tmp_raw  <- tempfile("raw_skip_")
+  tmp_proc <- tempfile("proc_skip_")
+  dir.create(tmp_raw, recursive = TRUE)
+  dir.create(tmp_proc, recursive = TRUE)
+  on.exit(unlink(c(tmp_raw, tmp_proc), recursive = TRUE), add = TRUE)
+
+  # Simula arquivo raw valido (> 100 bytes) cobrindo 2024-06-01 a 2024-06-15
+  arq_raw <- file.path(tmp_raw, "noticias_raw_acritica_20240601_20240615.csv")
+  writeLines(c("portal,data_publicacao,titulo,url", rep("acritica,2024-06-05,Noticia policial teste longo,https://ex.com/1", 4)), arq_raw)
+
+  # 1. Periodo 100% coberto -> retorna 0 sub-intervalos (pula tudo)
+  sub1 <- calcular_subintervalos_faltantes(
+    "acritica", as.Date("2024-06-01"), as.Date("2024-06-15"),
+    dir_raw = tmp_raw, dir_processed = tmp_proc
+  )
+  expect_equal(nrow(sub1), 0L)
+
+  # 2. Periodo parcialmente coberto (01/06 a 20/06) -> recorta apenas 16/06 a 20/06
+  sub2 <- calcular_subintervalos_faltantes(
+    "acritica", as.Date("2024-06-01"), as.Date("2024-06-20"),
+    dir_raw = tmp_raw, dir_processed = tmp_proc
+  )
+  expect_equal(nrow(sub2), 1L)
+  expect_equal(sub2$inicio[1], as.Date("2024-06-16"))
+  expect_equal(sub2$fim[1],    as.Date("2024-06-20"))
+
+  # 3. Portal sem cobertura -> retorna intervalo integral
+  sub3 <- calcular_subintervalos_faltantes(
+    "d24am", as.Date("2024-06-01"), as.Date("2024-06-10"),
+    dir_raw = tmp_raw, dir_processed = tmp_proc
+  )
+  expect_equal(nrow(sub3), 1L)
+  expect_equal(sub3$inicio[1], as.Date("2024-06-01"))
+  expect_equal(sub3$fim[1],    as.Date("2024-06-10"))
+})

@@ -46,6 +46,7 @@ mod_controle_coleta_ui <- function(id) {
           actionButton(ns("preset_7"), "7 dias", class = "btn btn-outline-secondary"),
           actionButton(ns("preset_30"), "30 dias", class = "btn btn-outline-secondary")
         ),
+        checkboxInput(ns("pular_concluidos"), "Não repetir períodos já concluídos (pular/recortar)", value = TRUE),
         checkboxInput(ns("rodar_pipeline"), "Rodar parse + cleaning + analises", value = TRUE),
         if (exists("PIPELINE_AUTH_ENABLED") && isTRUE(PIPELINE_AUTH_ENABLED)) {
           passwordInput(ns("pipeline_key"), "Chave administrativa:", placeholder = "Informe a chave de acesso")

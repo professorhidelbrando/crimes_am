@@ -1,20 +1,20 @@
 categoria,tipo_principal,gravidade,n
-Outros,Não classificado com precisão,indefinida,23243
-Crime Letal Violento,Homicídio,extrema,14331
-Crime Organizado,Tráfico de Drogas/Facções,alta,6813
-Roubo Violento,Roubo/Assalto,alta,2772
-Crime Letal Violento,Tentativa de Homicídio,muito alta,1817
-Violência Sexual,Estupro de Vulnerável,extrema,1522
-Violência Sexual,Estupro,extrema,1339
-Violência Doméstica,Agressão Doméstica,alta,846
-Lesão Corporal Grave,Esfaqueamento,alta,832
-Violência Sexual,Abuso Sexual,muito alta,766
+Outros,Não classificado com precisão,indefinida,23400
+Crime Letal Violento,Homicídio,extrema,14346
+Crime Organizado,Tráfico de Drogas/Facções,alta,6832
+Roubo Violento,Roubo/Assalto,alta,2782
+Crime Letal Violento,Tentativa de Homicídio,muito alta,1818
+Violência Sexual,Estupro de Vulnerável,extrema,1530
+Violência Sexual,Estupro,extrema,1348
+Violência Doméstica,Agressão Doméstica,alta,859
+Lesão Corporal Grave,Esfaqueamento,alta,833
+Violência Sexual,Abuso Sexual,muito alta,769
 Privação de Liberdade,Sequestro/Cárcere Privado,muito alta,419
-Lesão Corporal Grave,Espancamento,alta,294
+Lesão Corporal Grave,Espancamento,alta,295
 Violência Letal Contextual,Acerto de Contas,extrema,224
 Roubo Violento,Latrocínio,extrema,210
-Crime Letal Violento,Feminicídio,extrema,181
-Crime Letal Violento,Chacina,extrema,175
-Lesão Corporal Grave,Agressão com Objeto,alta,90
-Violência Sexual,Tentativa de Estupro,muito alta,57
+Crime Letal Violento,Feminicídio,extrema,184
+Crime Letal Violento,Chacina,extrema,176
+Lesão Corporal Grave,Agressão com Objeto,alta,91
+Violência Sexual,Tentativa de Estupro,muito alta,59
 Roubo Violento,Roubo à Mão Armada,muito alta,35

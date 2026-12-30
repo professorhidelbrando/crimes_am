@@ -1517,51 +1517,157 @@ registrar_log_coleta_csv <- function(portal, data_inicio, data_fim, df) {
   )
 }
 
-executar_coleta_portal <- function(portal, data_inicio, data_fim, registrar_log_csv = TRUE) {
+calcular_subintervalos_faltantes <- function(portal,
+                                             data_inicio,
+                                             data_fim,
+                                             dir_raw = NULL,
+                                             dir_processed = NULL,
+                                             sempre_recoletar_ultimos_dias = 1L) {
+  data_inicio <- as.Date(data_inicio)
+  data_fim    <- as.Date(data_fim)
+  if (is.na(data_inicio) || is.na(data_fim) || data_inicio > data_fim) {
+    return(tibble(inicio = as.Date(character()), fim = as.Date(character())))
+  }
+
+  if (is.null(dir_raw)) {
+    dir_raw <- if (exists("DIR_RAW", inherits = TRUE)) DIR_RAW else file.path("data", "raw")
+  }
+  if (is.null(dir_processed)) {
+    dir_processed <- if (exists("DIR_PROCESSED", inherits = TRUE)) DIR_PROCESSED else file.path("data", "processed")
+  }
+
+  dias_req <- seq(data_inicio, data_fim, by = "day")
+  coberto  <- rep(FALSE, length(dias_req))
+
+  # 1. Verifica intervalos ja concluidos em data/raw/ para este portal
+  if (dir.exists(dir_raw)) {
+    padrao_arq <- sprintf("^noticias_raw_%s_(\\d{8})_(\\d{8})\\.csv$", portal)
+    arqs <- list.files(dir_raw, pattern = padrao_arq, full.names = TRUE)
+    for (arq in arqs) {
+      sz <- suppressWarnings(file.info(arq)$size)
+      if (is.na(sz) || sz <= 100) next
+      m <- stringr::str_match(basename(arq), padrao_arq)
+      if (is.na(m[1, 1])) next
+      d1_f <- suppressWarnings(as.Date(m[1, 2], format = "%Y%m%d"))
+      d2_f <- suppressWarnings(as.Date(m[1, 3], format = "%Y%m%d"))
+      if (!is.na(d1_f) && !is.na(d2_f) && d1_f <= d2_f) {
+        coberto[dias_req >= d1_f & dias_req <= d2_f] <- TRUE
+      }
+    }
+  }
+
+  # 2. Complementa com dias ja presentes na base consolidada (caso data/raw/ tenha sido limpo)
+  arq_base <- file.path(dir_processed, "crimes_classificados.csv")
+  if (!all(coberto) && file.exists(arq_base)) {
+    df_meta <- tryCatch(
+      readr::read_csv(
+        arq_base,
+        col_select = dplyr::any_of(c("portal", "data_publicacao")),
+        show_col_types = FALSE
+      ),
+      error = function(e) NULL
+    )
+    if (!is.null(df_meta) && all(c("portal", "data_publicacao") %in% names(df_meta))) {
+      datas_p <- unique(stats::na.omit(suppressWarnings(as.Date(df_meta$data_publicacao[df_meta$portal == portal]))))
+      if (length(datas_p) > 0L) {
+        coberto[dias_req %in% datas_p] <- TRUE
+      }
+    }
+  }
+
+  # 3. Nunca pula dias muito recentes (hoje / ontem), que ainda recebem noticias novas
+  if (!is.null(sempre_recoletar_ultimos_dias) && sempre_recoletar_ultimos_dias >= 0L) {
+    corte_recente <- Sys.Date() - as.integer(sempre_recoletar_ultimos_dias)
+    coberto[dias_req >= corte_recente] <- FALSE
+  }
+
+  dias_falt <- dias_req[!coberto]
+  if (length(dias_falt) == 0L) {
+    return(tibble(inicio = as.Date(character()), fim = as.Date(character())))
+  }
+
+  grupos <- cumsum(c(1L, diff(dias_falt) > 1L))
+  tibble(dia = dias_falt, grp = grupos) %>%
+    group_by(grp) %>%
+    summarise(inicio = min(dia), fim = max(dia), .groups = "drop") %>%
+    select(inicio, fim)
+}
+
+executar_coleta_portal <- function(portal,
+                                   data_inicio,
+                                   data_fim,
+                                   registrar_log_csv = TRUE,
+                                   pular_ja_coletados = FALSE) {
   coletor <- obter_coletor(portal)
   if (is.null(coletor)) {
     log_event("WARN", sprintf("Coletor '%s' nao encontrado, ignorando.", portal))
     return(tibble())
   }
 
-  log_event("INFO", sprintf("Iniciando scraping para %s (%s a %s)", portal,
-                            format(data_inicio, "%d/%m/%Y"),
-                            format(data_fim, "%d/%m/%Y")))
-
-  df <- tryCatch(
-    coletor(data_inicio, data_fim),
-    error = function(e) {
-      log_event("ERROR", sprintf("[%s] Falha na coleta: %s", portal, conditionMessage(e)))
-      tibble()
+  intervalos <- if (isTRUE(pular_ja_coletados)) {
+    sub_ints <- calcular_subintervalos_faltantes(portal, data_inicio, data_fim, dir_raw = DIR_RAW)
+    if (nrow(sub_ints) == 0L) {
+      log_event("INFO", sprintf("[SKIP] [%s] Periodo %s a %s ja concluido anteriormente (nenhuma requisicao necessaria).",
+                                portal, format(data_inicio, "%d/%m/%Y"), format(data_fim, "%d/%m/%Y")))
+      return(tibble())
     }
-  )
-  if (!is.data.frame(df) || nrow(df) == 0) return(tibble())
-
-  nome_arquivo <- sprintf("noticias_raw_%s_%s_%s.csv",
-                          portal,
-                          format(data_inicio, "%Y%m%d"),
-                          format(data_fim,    "%Y%m%d"))
-  caminho <- file.path(DIR_RAW, nome_arquivo)
-  ok_salvo <- tryCatch({
-    readr::write_csv(df, caminho)
-    TRUE
-  }, error = function(e) {
-    log_event("ERROR", sprintf("[%s] Falha ao salvar CSV em %s: %s", portal, caminho, e$message))
-    FALSE
-  })
-  if (ok_salvo) log_event("INFO", sprintf("[%s] Arquivo salvo em: %s", portal, caminho))
-
-  if (isTRUE(registrar_log_csv)) {
-    registrar_log_coleta_csv(portal, data_inicio, data_fim, df)
+    if (!(nrow(sub_ints) == 1L && sub_ints$inicio[1] == data_inicio && sub_ints$fim[1] == data_fim)) {
+      resumo_sub <- paste(sprintf("%s a %s", format(sub_ints$inicio, "%d/%m/%Y"), format(sub_ints$fim, "%d/%m/%Y")), collapse = "; ")
+      log_event("INFO", sprintf("[DELTA] [%s] Recortando coleta para %d sub-intervalo(s) faltante(s): %s",
+                                portal, nrow(sub_ints), resumo_sub))
+    }
+    sub_ints
+  } else {
+    tibble(inicio = as.Date(data_inicio), fim = as.Date(data_fim))
   }
 
-  df
+  coletados <- list()
+  for (k in seq_len(nrow(intervalos))) {
+    dt_i <- intervalos$inicio[k]
+    dt_f <- intervalos$fim[k]
+
+    log_event("INFO", sprintf("Iniciando scraping para %s (%s a %s)", portal,
+                              format(dt_i, "%d/%m/%Y"),
+                              format(dt_f, "%d/%m/%Y")))
+
+    df <- tryCatch(
+      coletor(dt_i, dt_f),
+      error = function(e) {
+        log_event("ERROR", sprintf("[%s] Falha na coleta: %s", portal, conditionMessage(e)))
+        tibble()
+      }
+    )
+    if (!is.data.frame(df) || nrow(df) == 0) next
+
+    nome_arquivo <- sprintf("noticias_raw_%s_%s_%s.csv",
+                            portal,
+                            format(dt_i, "%Y%m%d"),
+                            format(dt_f, "%Y%m%d"))
+    caminho <- file.path(DIR_RAW, nome_arquivo)
+    ok_salvo <- tryCatch({
+      readr::write_csv(df, caminho)
+      TRUE
+    }, error = function(e) {
+      log_event("ERROR", sprintf("[%s] Falha ao salvar CSV em %s: %s", portal, caminho, e$message))
+      FALSE
+    })
+    if (ok_salvo) log_event("INFO", sprintf("[%s] Arquivo salvo em: %s", portal, caminho))
+
+    if (isTRUE(registrar_log_csv)) {
+      registrar_log_coleta_csv(portal, dt_i, dt_f, df)
+    }
+    coletados[[length(coletados) + 1L]] <- df
+  }
+
+  if (length(coletados) == 0L) return(tibble())
+  dplyr::bind_rows(coletados)
 }
 
 rodar_scraping <- function(data_inicio = Sys.Date(),
                            data_fim    = Sys.Date(),
                            portais     = listar_coletores(),
-                           paralelo    = get_bool_env("CRIMES_AM_PARALELO", TRUE)) {
+                           paralelo    = get_bool_env("CRIMES_AM_PARALELO", TRUE),
+                           pular_ja_coletados = get_bool_env("CRIMES_AM_PULAR_CONCLUIDOS", TRUE)) {
 
   data_fim <- as.Date(data_fim)
   if (length(portais) == 0) stop("Nenhum coletor registrado.")
@@ -1574,6 +1680,9 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
   } else {
     stats::setNames(rep(as.Date(data_inicio), length(portais)), portais)
   }
+
+  # No modo auto o checkpoint ja define o delta exato; nos demais respeita pular_ja_coletados
+  pular_efetivo <- isTRUE(pular_ja_coletados) && !modo_auto
 
   usar_paralelo <- isTRUE(paralelo) &&
     length(portais) > 1L &&
@@ -1592,7 +1701,7 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
       dt_ini_p <- datas_inicio_por_portal[[p]]
       workers[[p]] <- tryCatch(
         callr::r_bg(
-          func = function(portal_name, dt_ini, dt_fim, dir_raw_override, dir_logs_override) {
+          func = function(portal_name, dt_ini, dt_fim, dir_raw_override, dir_logs_override, pular_flag) {
             source("scripts/01_scraping.R", local = FALSE)
             if (!is.null(dir_raw_override) && nzchar(dir_raw_override)) {
               DIR_RAW <<- dir_raw_override
@@ -1603,14 +1712,19 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
               LOG_TEXTO <<- file.path(DIR_LOGS, "scraping.log")
               if (!dir.exists(DIR_LOGS)) dir.create(DIR_LOGS, recursive = TRUE, showWarnings = FALSE)
             }
-            executar_coleta_portal(portal_name, dt_ini, dt_fim, registrar_log_csv = FALSE)
+            executar_coleta_portal(
+              portal_name, dt_ini, dt_fim,
+              registrar_log_csv = FALSE,
+              pular_ja_coletados = pular_flag
+            )
           },
           args = list(
             portal_name = p,
             dt_ini = dt_ini_p,
             dt_fim = data_fim,
             dir_raw_override = DIR_RAW,
-            dir_logs_override = DIR_LOGS
+            dir_logs_override = DIR_LOGS,
+            pular_flag = pular_efetivo
           ),
           wd = wd_atual,
           libpath = libs_atuais,
@@ -1631,7 +1745,7 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
       dt_ini_p <- datas_inicio_por_portal[[p]]
       proc <- workers[[p]]
       if (is.null(proc)) {
-        return(executar_coleta_portal(p, dt_ini_p, data_fim, registrar_log_csv = TRUE))
+        return(executar_coleta_portal(p, dt_ini_p, data_fim, registrar_log_csv = TRUE, pular_ja_coletados = pular_efetivo))
       }
       proc$wait()
       res <- tryCatch(
@@ -1651,7 +1765,11 @@ rodar_scraping <- function(data_inicio = Sys.Date(),
   }
 
   resultados <- purrr::map(portais, function(portal) {
-    executar_coleta_portal(portal, datas_inicio_por_portal[[portal]], data_fim, registrar_log_csv = TRUE)
+    executar_coleta_portal(
+      portal, datas_inicio_por_portal[[portal]], data_fim,
+      registrar_log_csv = TRUE,
+      pular_ja_coletados = pular_efetivo
+    )
   })
 
   dplyr::bind_rows(resultados)

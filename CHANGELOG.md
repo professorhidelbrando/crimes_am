@@ -2,6 +2,16 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
+## [1.7.1] - 2026-12-30
+
+### Melhorado (Idempotência da Coleta — Não Repetir Períodos Concluídos)
+- Implementada `calcular_subintervalos_faltantes()` em `scripts/01_scraping.R` e parâmetro `pular_ja_coletados = TRUE` em `rodar_scraping()` e `executar_coleta_portal()`: antes de consultar a API/HTML, o coletor verifica os períodos já concluídos em `data/raw/` e `data/processed/crimes_classificados.csv`, pulando integralmente intervalos já coletados (`[SKIP]`) ou recortando automaticamente apenas os sub-intervalos faltantes (`[DELTA]`), sempre preservando os últimos 2 dias (hoje/ontem) para não perder publicações recentes.
+- Adicionado checkbox **Não repetir períodos já concluídos (pular/recortar)** na aba *Operação → Controle de Coleta* (`R/mod_controle_coleta.R` e `R/mod_coleta_execucao.R`) + testes unitários em `tests/testthat/test_territorio_e_dedup.R`.
+
+### Corrigido (Coletor Automático no GitHub Actions)
+- Corrigido `.github/workflows/coleta_diaria.yml`: substituído `Rscript --vanilla` (que ignorava `R_LIBS_USER` no Ubuntu e derrubava o passo 5 em <1 s) por `Rscript --no-save --no-restore --no-init-file` e instalação direta dos 16 binários RSPM (reduzindo o setup de ~5m26s para ~20s).
+- Executada coleta incremental até `30/12/2026` (+277 notícias novas → **56.210 registros consolidados**, **32.810 crimes violentos**).
+
 ## [1.7.0] - 2026-12-16
 
 ### Adicionado (Processo Completo de Consulta, Validação e Auditoria de Dados)
